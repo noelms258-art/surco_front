@@ -1,3 +1,4 @@
+import { esPositivo, fechaMovimiento } from '../../../src/utils/movimientos';
 import { base } from '../../../src/styles/base';
 import { formularios } from '../../../src/styles/formularios';
 import { StyleSheet, View, Text, Pressable, Modal, TouchableOpacity, TextInput, ScrollView } from 'react-native';
@@ -47,6 +48,9 @@ export default function PAñadirProducto({ navigation, route }) {
     }
 
     const guardarGasto = () => {
+        if (!date) return mostrarError('Selecciona una fecha');
+        if (!esPositivo(txtImporte)) return mostrarError('Revisa el importe');
+        if (!esPositivo(txtUnidades)) return mostrarError('Revisa las unidades');
 
         if (!selProd?.codProd) {
             mostrarError('Debe seleccionar un producto');
@@ -69,7 +73,7 @@ export default function PAñadirProducto({ navigation, route }) {
             codProd: selProd.codProd,
             txtUnd: txtUnidades,
             txtImp: txtImporte,
-            fechaGast: date ? date.toISOString() : null,
+            fechaGast: fechaMovimiento(date),
         }
 
         if (route.params?.index !== undefined) {

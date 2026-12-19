@@ -1,3 +1,4 @@
+import { esPositivo, fechaMovimiento } from '../../../src/utils/movimientos';
 import { base } from '../../../src/styles/base';
 import { formularios } from '../../../src/styles/formularios';
 import { StyleSheet, View, TouchableOpacity, Text, ScrollView, TextInput } from 'react-native';
@@ -54,7 +55,7 @@ export default function PAñadirGastoAdmin({ navigation, route }) {
 
     const obtenerCampos = async () => {
         try {
-            const data = await getCamposByUser('juan.lopez@mail.com');
+            const data = await getCamposByUser();
             setCampos(Array.isArray(data) ? data : [])
         } catch (error) {
             console.log('Error en la llamada campos:', error)
@@ -76,6 +77,8 @@ export default function PAñadirGastoAdmin({ navigation, route }) {
     };
 
     const guardarGasto = () => {
+        if (!date) return mostrarError('Selecciona una fecha');
+        if (!esPositivo(txtImporte)) return mostrarError('Revisa el importe');
         if (!selGasto?.codTipGasto) {
             mostrarError('Debe seleccionar un gasto');
             return;
@@ -94,7 +97,7 @@ export default function PAñadirGastoAdmin({ navigation, route }) {
             txtImp: txtImporte,
             codCampo: selCampo?.codCampo,
             nomCampo: selCampo?.nomCampo,
-            fechaGast: date ? date.toISOString() : null,
+            fechaGast: fechaMovimiento(date),
         };
 
         if (route.params?.index !== undefined) {

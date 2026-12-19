@@ -1,3 +1,4 @@
+import { esPositivo, fechaMovimiento } from '../../../src/utils/movimientos';
 import { base } from '../../../src/styles/base';
 import { formularios } from '../../../src/styles/formularios';
 import { StyleSheet, View, TouchableOpacity, Text, ScrollView, TextInput } from 'react-native';
@@ -33,6 +34,13 @@ export default function PAñadirIngreso({ navigation, route }) {
 
     const [openTipIngreso, setOpenTipIngreso] = useState(false);
     const [openCampo, setOpenCampo] = useState(false);
+
+    const [openCultivo, setOpenCultivo] = useState(false);
+    const [codCultivo, setCodCultivo] = useState(ingresoEditar?.codFruta ?? null);
+    const cultivos = selCampo?.frutas ?? [];
+    const cultivo = cultivos.length === 1 ? cultivos[0]
+        : cultivos.find(c => String(c.codFruta) === String(codCultivo));
+    const nombreCultivo = c => [c.nomFruta, c.variedad].filter(Boolean).join(' - ');
 
     const obtenerIngresos = async () => {
         try {
@@ -174,6 +182,13 @@ export default function PAñadirIngreso({ navigation, route }) {
     };
 
     const guardarIngreso = () => {
+        if (!date) return mostrarError('Selecciona una fecha');
+        if (!selTipIngreso) return mostrarError('Selecciona un ingreso');
+        if (campoHabilitado && !cultivo) return mostrarError('Selecciona campo y cultivo');
+        const forma = selTipIngreso.fromIngreso ?? '';
+        const valores = forma.includes('H') ? [txtHoras, txtImpHoras]
+            : forma.includes('K') && !forma.includes('I') ? [txtKgs, txtImpKgs] : [txtImporte];
+        if (!valores.every(esPositivo)) return mostrarError('Revisa las cantidades y el importe');
         console.log(selTipIngreso?.iva)
         const ingreso = {
             codTipIngreso: selTipIngreso?.codTipIngreso,
@@ -181,14 +196,16 @@ export default function PAñadirIngreso({ navigation, route }) {
             tipCobro: selTipIngreso?.fromIngreso,
             usoActivo: selTipIngreso?.usoActivo,
             campoEsp: selTipIngreso?.campoEsp,
-            codCampo: selCampo?.codCampo,
-            nomCampo: selCampo?.nomCampo,
+            codCampo: campoHabilitado ? selCampo?.codCampo : null,
+            codFruta: campoHabilitado ? cultivo.codFruta : null,
+            nomCultivo: campoHabilitado ? nombreCultivo(cultivo) : null,
+            nomCampo: campoHabilitado ? selCampo?.nomCampo : null,
             txtHoras: txtHoras,
             txtImpHoras: txtImpHoras,
             txtImporte: txtImporte,
             txtKgs: txtKgs,
             txtImpKgs: txtImpKgs,
-            fecIngreso: date ? date.toISOString() : null,
+            fecIngreso: fechaMovimiento(date),
             iva: selTipIngreso?.iva
         };
 
@@ -248,6 +265,7 @@ export default function PAñadirIngreso({ navigation, route }) {
             {...cerrarSelectoresFuera(
                 openTipIngreso && setOpenTipIngreso,
                 openCampo && setOpenCampo,
+                openCultivo && setOpenCultivo,
             )}
             style={styles.container}
             contentContainerStyle={styles.content}
@@ -291,6 +309,10 @@ export default function PAñadirIngreso({ navigation, route }) {
                                     ingreso => String(ingreso.codTipIngreso) === String(codTipIngreso)
                                 );
 
+                                if (!ingresoFind?.fromIngreso?.includes('C')) {
+                                    setSelCampo(null);
+                                    setCodCultivo(null);
+                                }
                                 setSelTipIngreso(ingresoFind ?? null);
                             }}
 
@@ -327,6 +349,7 @@ export default function PAñadirIngreso({ navigation, route }) {
                                         : null;
 
                                 const codCampo = callback(valorActual);
+                                if (codCampo !== valorActual) setCodCultivo(null);
 
                                 if (!codCampo) {
                                     setSelCampo(null);
@@ -348,6 +371,25 @@ export default function PAñadirIngreso({ navigation, route }) {
                             {...selectorProps(setOpenCampo)} />
                     </View>
                 </View>
+
+                {campoHabilitado && selCampo && (
+                    <View style={[styles.objeto, { zIndex: 1000 }]}>
+                        <View style={styles.fila}>
+                            <Text style={styles.texto}>Cultivo</Text>
+                        </View>
+                        <View style={styles.pickerContainer}>
+                            <DropDownPicker
+                                open={openCultivo}
+                                setOpen={setOpenCultivo}
+                                value={cultivo?.codFruta ?? null}
+                                items={cultivos.map(c => ({ label: nombreCultivo(c), value: c.codFruta }))}
+                                setValue={setCodCultivo}
+                                disabled={cultivos.length < 2}
+                                placeholder={cultivos.length ? 'Seleccione un cultivo' : 'Sin cultivos disponibles'}
+                                {...selectorProps(setOpenCultivo)} />
+                        </View>
+                    </View>
+                )}
 
                 {activoPagoIngreso()}
 

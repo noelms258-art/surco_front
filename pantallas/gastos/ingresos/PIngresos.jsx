@@ -93,6 +93,7 @@ export default function PIngresos({ navigation, route }) {
                                 primeraEntrada: false
                             })}>
                     <Text style={styles.textCard}>{ingreso.nomIngreso}</Text>
+                    {ingreso.nomCultivo && <Text style={styles.textCard}>{ingreso.nomCampo} · {ingreso.nomCultivo}</Text>}
                 </TouchableOpacity>
             ))}
 

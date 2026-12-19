@@ -1,3 +1,4 @@
+import { esPositivo, fechaMovimiento } from '../../../src/utils/movimientos';
 import { base } from '../../../src/styles/base';
 import { formularios } from '../../../src/styles/formularios';
 import { StyleSheet, View, Text, Pressable, Modal, Platform, TextInput, TouchableOpacity, ScrollView } from 'react-native';
@@ -66,6 +67,8 @@ export default function PAñadirTarea({ navigation, route }) {
     }
 
     const guardarTarea = () => {
+        if (!date) return mostrarError('Selecciona una fecha');
+        if (!esPositivo(txtHoras)) return mostrarError('Revisa las horas');
         console.log(selTarea?.usaActivo)
         if (!selTercero) {
             mostrarError('Se debe selecionar un Terecero')
@@ -88,10 +91,10 @@ export default function PAñadirTarea({ navigation, route }) {
             codTarea: selTarea?.codTarea,
             nomTarea: selTarea?.nomTarea,
             usaActivo: selTarea?.usaActivo,
-            codActivo: selActivo?.codActivo,
+            codActivo: selTarea.usaActivo ? selActivo?.codActivo : null,
             nomActivo: selActivo?.nomActivo,
             txtHoras: txtHoras,
-            fechaTarea: date ? date.toISOString() : null,
+            fechaTarea: fechaMovimiento(date),
         };
 
         if (route.params?.index !== undefined) {

@@ -1,3 +1,4 @@
+import { esPositivo, fechaMovimiento } from '../../../src/utils/movimientos';
 import { base } from '../../../src/styles/base';
 import { formularios } from '../../../src/styles/formularios';
 import { StyleSheet, View, Text, TouchableOpacity, TextInput, ScrollView } from 'react-native';
@@ -36,6 +37,9 @@ export default function PAñadirActivo({ navigation, route }) {
     }
 
     const guardarActivo = () => {
+        if (!date) return mostrarError('Selecciona una fecha');
+        if (!esPositivo(txtImporte)) return mostrarError('Revisa el importe');
+        if (!txtNomActivo.trim() || !/^[1-9][0-9]*$/.test(txtVidaUtil)) return mostrarError('Revisa el nombre y la vida en años');
 
         if (!selTipActivo?.codTipActivo) {
             mostrarError('Debe seleccionar un activo');
@@ -47,7 +51,7 @@ export default function PAñadirActivo({ navigation, route }) {
             nomActivo: txtNomActivo,
             txtImp: txtImporte,
             txtVidaUtil: txtVidaUtil,
-            fechaActivo: date ? date.toISOString() : null,
+            fechaActivo: fechaMovimiento(date),
         };
 
         if (route.params?.index !== undefined) {

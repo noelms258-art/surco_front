@@ -39,7 +39,7 @@ export default function PTareas({ navigation, route }) {
 
     const guardar = async () => {
         try {
-            await insertTareas(tareas);
+            await insertTareas(tareas.map(t => ({ ...t, codCampo: route.params.codCampo })));
 
             navigation.navigate('Campo', { guardado: true, codCampo: route.params?.codCampo, tienePlan: route.params?.tienePlan });
 

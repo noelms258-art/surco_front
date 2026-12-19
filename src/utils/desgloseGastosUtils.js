@@ -33,6 +33,8 @@ export const prepararDesgloseGastos = (desgloseGastos) => {
     if (!desgloseGastos) return [];
 
     const categorias = {
+        operativos: { label: "Operativos", color: "#44799C" },
+        administrativos: { label: "Administrativos", color: "#84659D" },
         salarios: {
             label: "Salarios",
             color: "#E69B59"
