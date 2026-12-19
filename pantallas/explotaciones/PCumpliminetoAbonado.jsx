@@ -1,9 +1,109 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { View, Text, StyleSheet, TouchableOpacity, Platform, ScrollView } from 'react-native';
-import { CartesianChart, BarGroup } from 'victory-native';
-import { useFont } from '@shopify/react-native-skia';
+import { useFonts } from 'expo-font';
+import SvgChart, { SVGRenderer } from '@wuba/react-native-echarts/svgChart';
+import * as echarts from 'echarts/core';
+import { BarChart } from 'echarts/charts';
+import { GridComponent } from 'echarts/components';
 import Svg, { Circle } from 'react-native-svg';
 import { getCumplimientoMacros, getCumplimientoProductos, getCumplimientoTotal } from '../../src/services/cumplimientoService';
+
+echarts.use([SVGRenderer, BarChart, GridComponent]);
+
+const ALTURA_GRAFICA = 320;
+
+function GraficaCumplimientoMensual({ datos }) {
+    const chartRef = useRef(null);
+    const [anchoGrafica, setAnchoGrafica] = useState(0);
+
+    const opciones = useMemo(() => ({
+        animation: true,
+        animationDuration: 550,
+        grid: {
+            left: 39,
+            right: 10,
+            top: 20,
+            bottom: 29,
+            containLabel: false,
+        },
+        xAxis: {
+            type: 'category',
+            data: datos.map(item => item.mes),
+            axisTick: { show: false },
+            axisLine: {
+                show: true,
+                lineStyle: { color: '#D9D4C9' },
+            },
+            axisLabel: {
+                color: '#777268',
+                fontFamily: 'Roboto',
+                fontSize: 10,
+                interval: 0,
+            },
+        },
+        yAxis: {
+            type: 'value',
+            min: 0,
+            splitNumber: 5,
+            axisLine: { show: false },
+            axisTick: { show: false },
+            axisLabel: {
+                color: '#777268',
+                fontFamily: 'Roboto',
+                fontSize: 10,
+                formatter: value => `${Math.round(value)}%`,
+            },
+            splitLine: {
+                show: true,
+                lineStyle: { color: '#EEECE4', width: 1 },
+            },
+        },
+        series: [
+            {
+                name: 'Objetivo',
+                type: 'bar',
+                data: datos.map(item => item.objetivo),
+                barWidth: 8,
+                barGap: '15%',
+                itemStyle: { color: '#C49A6C' },
+            },
+            {
+                name: 'Cumplimiento',
+                type: 'bar',
+                data: datos.map(item => item.cumplimiento),
+                barWidth: 8,
+                itemStyle: { color: '#37653A' },
+            },
+        ],
+    }), [datos]);
+
+    useEffect(() => {
+        if (!chartRef.current || anchoGrafica <= 0) return;
+
+        const chart = echarts.init(chartRef.current, 'light', {
+            renderer: 'svg',
+            width: anchoGrafica,
+            height: ALTURA_GRAFICA,
+        });
+
+        chart.setOption(opciones);
+
+        return () => chart.dispose();
+    }, [anchoGrafica, opciones]);
+
+    return (
+        <View
+            style={styles.chartContainer}
+            onLayout={event => {
+                const ancho = event.nativeEvent.layout.width;
+                setAnchoGrafica(actual =>
+                    Math.abs(actual - ancho) > 0.5 ? ancho : actual
+                );
+            }}>
+            {anchoGrafica > 0 && <SvgChart ref={chartRef} />}
+        </View>
+    );
+}
 
 export default function PCumplimientoAbonado({ route }) {
 
@@ -12,7 +112,9 @@ export default function PCumplimientoAbonado({ route }) {
     const [vista, setVista] = useState('nutrientes');
     const [productosPendientes, setProductosPendientes] = useState([]);
 
-    const font = useFont(require('../../assets/fonts/Roboto-Regular.ttf'), 10);
+    const [fuentesCargadas] = useFonts({
+        Roboto: require('../../assets/fonts/Roboto-Regular.ttf'),
+    });
 
     const pctMensual = Number(route.params?.pctMensual ?? 0);
     const pctAnual = Number(route.params?.pctAnual ?? 0);
@@ -92,7 +194,7 @@ export default function PCumplimientoAbonado({ route }) {
         obtenerCumplimientoProductos();
     }, []);
 
-    if (!font && Platform.OS !== 'web') {
+    if (!fuentesCargadas && Platform.OS !== 'web') {
         return (
             <View style={styles.container}>
                 <Text>Cargando...</Text>
@@ -200,32 +302,8 @@ export default function PCumplimientoAbonado({ route }) {
                     </View>
                 </View>
 
-                {dataGrafica.length > 0 && Platform.OS !== 'web' && (
-                    <View style={styles.chartContainer}>
-                        <CartesianChart
-                            data={dataGrafica}
-                            xKey="mes"
-                            yKeys={['cumplimiento', 'objetivo']}
-                            padding={{ top: 20, bottom: 10 }}
-                            axisOptions={{
-                                font,
-                                formatXLabel: (value) => String(value),
-                                formatYLabel: (value) => `${Math.round(value)}%`,
-                                labelColor: '#777268',
-                                lineColor: '#D9D4C9',
-                                tickCount: 12,
-                            }}>
-                            {({ points, chartBounds }) => {
-                                if (!points?.cumplimiento || !points?.objetivo || !chartBounds) return null;
-                                return (
-                                    <BarGroup chartBounds={chartBounds}>
-                                        <BarGroup.Bar points={points.objetivo} color="#C49A6C" />
-                                        <BarGroup.Bar points={points.cumplimiento} color="#37653A" />
-                                    </BarGroup>
-                                );
-                            }}
-                        </CartesianChart>
-                    </View>
+                {fuentesCargadas && dataGrafica.length > 0 && (
+                    <GraficaCumplimientoMensual datos={dataGrafica} />
                 )}
             </View>
         </ScrollView>

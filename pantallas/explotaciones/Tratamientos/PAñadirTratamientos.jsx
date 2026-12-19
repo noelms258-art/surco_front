@@ -10,10 +10,10 @@ import {
     ScrollView
 } from 'react-native';
 import { useState, useEffect } from 'react';
-import { Picker } from '@react-native-picker/picker';
 import DateTimePicker from '@react-native-community/datetimepicker';
 import { getProductosUser } from '../../../src/services/productosService';
 import DropDownPicker from 'react-native-dropdown-picker';
+import { getTipoProblemas, getProblemas } from '../../../src/services/tratamientosService';
 
 export default function PAñadirTratamientos({ navigation, route }) {
     const tratEditar = route.params?.trat;
@@ -34,6 +34,77 @@ export default function PAñadirTratamientos({ navigation, route }) {
     const [showDatePicker, setShowDatePicker] = useState(false);
 
     const [openProd, setOpenProd] = useState(false);
+
+    const [openTipoProblema, setOpenTipoProblema] = useState(false);
+    const [openProblema, setOpenProblema] = useState(false);
+    const [selTipoProblema, setSelTipoProblema] = useState(
+        tratEditar?.codTipoProblema != null ? String(tratEditar.codTipoProblema) : null
+    );
+    const [selProblema, setSelProblema] = useState(
+        tratEditar?.codProblema != null ? String(tratEditar.codProblema) : null
+    );
+    const [tiposProblemas, setTiposProblemas] = useState([]);
+    const [problemas, setProblemas] = useState([]);
+    const [tipoProblemasCargado, setTipoProblemasCargado] = useState(null);
+    const [cargandoProblemas, setCargandoProblemas] = useState(false);
+
+    const obtenerTiposProblemas = async () => {
+        try {
+            const data = await getTipoProblemas();
+            setTiposProblemas(Array.isArray(data) ? data : []);
+        } catch (error) {
+            console.log('Error en la llamada tipos de problemas:', error);
+        }
+    };
+
+    useEffect(() => {
+        let vigente = true;
+        setProblemas([]);
+        setTipoProblemasCargado(null);
+        setOpenProblema(false);
+
+        if (selTipoProblema == null) {
+            setCargandoProblemas(false);
+            return;
+        }
+
+        setCargandoProblemas(true);
+        const obtenerProblemas = async () => {
+            try {
+                const data = await getProblemas(selTipoProblema);
+                if (vigente) {
+                    const listado = Array.isArray(data) ? data : [];
+                    setProblemas(listado);
+                    setTipoProblemasCargado(selTipoProblema);
+                    setSelProblema(actual => listado.some(
+                        problema => String(problema.codProblema) === actual
+                    ) ? actual : null);
+                }
+            } catch (error) {
+                if (vigente) {
+                    console.log('Error en la llamada problemas:', error);
+                }
+            } finally {
+                if (vigente) setCargandoProblemas(false);
+            }
+        };
+
+        obtenerProblemas();
+        return () => { vigente = false; };
+    }, [selTipoProblema]);
+
+    const cambiarTipoProblema = (item) => {
+        if (item.value !== selTipoProblema) {
+            setSelProblema(null);
+            setProblemas([]);
+            setTipoProblemasCargado(null);
+            setOpenProblema(false);
+        }
+    };
+
+    const problemaDesactivado = selTipoProblema == null
+        || cargandoProblemas
+        || tipoProblemasCargado !== selTipoProblema;
 
     const obtenerProductos = async () => {
         try {
@@ -56,6 +127,9 @@ export default function PAñadirTratamientos({ navigation, route }) {
             codGasto: selProd.codGasto,
             cantTrat: txCant,
             fechaTrat: date ? date.toISOString() : null,
+            codTipoProblema: selTipoProblema == null ? null : Number(selTipoProblema),
+            codProblema: problemaDesactivado || selProblema == null
+                ? null : Number(selProblema),
         };
         console.log(trat)
 
@@ -78,6 +152,7 @@ export default function PAñadirTratamientos({ navigation, route }) {
 
     useEffect(() => {
         obtenerProductos();
+        obtenerTiposProblemas();
     }, []);
 
     useEffect(() => {
@@ -93,22 +168,23 @@ export default function PAñadirTratamientos({ navigation, route }) {
     }, [tratEditar, valorProd]);
 
     const mostrarError = (mensaje) => {
-            Toast.show({
-                type: 'error',
-                text1: mensaje,
-                visibilityTime: 2000,
-            });
-        }
+        Toast.show({
+            type: 'error',
+            text1: mensaje,
+            visibilityTime: 2000,
+        });
+    }
 
     return (
         <ScrollView
             style={styles.container}
             contentContainerStyle={styles.content}
             showsVerticalScrollIndicator={false}
-            keyboardShouldPersistTaps="handled">
+            keyboardShouldPersistTaps="handled"
+            nestedScrollEnabled={true}>
 
             <View style={styles.card}>
-                <View style={[styles.objeto, { zIndex: 3000 }]}>
+                <View style={styles.objeto}>
                     <View style={styles.fila}>
                         <Text style={styles.texto}>Clase de producto</Text>
                         <Pressable style={styles.infoIcon} onPress={() => setVisible(true)}>
@@ -120,6 +196,10 @@ export default function PAñadirTratamientos({ navigation, route }) {
                         <DropDownPicker
                             open={openProd}
                             setOpen={setOpenProd}
+                            onOpen={() => {
+                                setOpenTipoProblema(false);
+                                setOpenProblema(false);
+                            }}
 
                             value={
                                 selProd?.codProd != null
@@ -133,19 +213,15 @@ export default function PAñadirTratamientos({ navigation, route }) {
                             }))}
 
                             setValue={(callback) => {
-
                                 const valorActual =
                                     selProd?.codProd != null
                                         ? String(selProd.codProd)
                                         : null;
-
                                 const codProd = callback(valorActual);
-
                                 if (!codProd) {
                                     setSelProd(null);
                                     return;
                                 }
-
                                 const trataFind = valorProd.find(
                                     trat =>
                                         String(trat.codProd) === String(codProd)
@@ -153,24 +229,20 @@ export default function PAñadirTratamientos({ navigation, route }) {
 
                                 setSelProd(trataFind ?? null);
                             }}
-
                             placeholder="Seleccione un producto"
-
                             placeholderStyle={{
                                 color: '#AFA99D',
                             }}
-
                             style={styles.picker}
-
-                            dropDownContainerStyle={{
-                                backgroundColor: '#FFFFFF',
-                                borderColor: '#ddd',
-                                borderWidth: 1,
-                                borderRadius: 8,
-                            }}
-
+                            dropDownContainerStyle={styles.dropDownContainer}
                             listMode="SCROLLVIEW"
-                        />
+                            dropDownDirection="BOTTOM"
+                            maxHeight={250}
+                            scrollViewProps={{
+                                nestedScrollEnabled: true,
+                                keyboardShouldPersistTaps: 'handled',
+                                showsVerticalScrollIndicator: true,
+                            }} />
                     </View>
 
                     <Modal
@@ -197,6 +269,82 @@ export default function PAñadirTratamientos({ navigation, route }) {
 
                 <View style={styles.objeto}>
                     <View style={styles.fila}>
+                        <Text style={styles.texto}>Tipo de problema</Text>
+                    </View>
+                    <View style={styles.pickerContainer}>
+                        <DropDownPicker
+                            open={openTipoProblema}
+                            setOpen={setOpenTipoProblema}
+                            onOpen={() => {
+                                setOpenProd(false);
+                                setOpenProblema(false);
+                            }}
+                            value={selTipoProblema}
+                            setValue={setSelTipoProblema}
+                            onSelectItem={cambiarTipoProblema}
+                            items={tiposProblemas.map(tipo => ({
+                                label: String(tipo.nomTipoProblema),
+                                value: String(tipo.codTipoProblema),
+                            }))}
+                            placeholder="Seleccione un tipo de problema"
+                            placeholderStyle={{ color: '#AFA99D' }}
+                            style={styles.picker}
+                            dropDownContainerStyle={styles.dropDownContainer}
+                            listMode="SCROLLVIEW"
+                            dropDownDirection="BOTTOM"
+                            maxHeight={250}
+                            scrollViewProps={{
+                                nestedScrollEnabled: true,
+                                keyboardShouldPersistTaps: 'handled',
+                                showsVerticalScrollIndicator: true,
+                            }} />
+                    </View>
+                </View>
+
+                <View style={styles.objeto}>
+                    <View style={styles.fila}>
+                        <Text style={styles.texto}>Problema</Text>
+                    </View>
+                    <View style={styles.pickerContainer}>
+                        <DropDownPicker
+                            open={openProblema}
+                            setOpen={setOpenProblema}
+                            onOpen={() => {
+                                setOpenProd(false);
+                                setOpenTipoProblema(false);
+                            }}
+                            value={selProblema}
+                            setValue={setSelProblema}
+                            items={problemas.map(problema => ({
+                                label: String(problema.nomProblema),
+                                value: String(problema.codProblema),
+                            }))}
+                            disabled={problemaDesactivado}
+                            loading={cargandoProblemas}
+                            disabledStyle={styles.pickerDisabled}
+                            placeholder={selTipoProblema == null
+                                ? 'Seleccione primero un tipo de problema'
+                                : cargandoProblemas
+                                    ? 'Cargando problemas...'
+                                    : 'Seleccione un problema'}
+                            placeholderStyle={{ color: '#AFA99D' }}
+                            searchable={true}
+                            searchPlaceholder="Buscar problema..."
+                            style={styles.picker}
+                            dropDownContainerStyle={styles.dropDownContainer}
+                            listMode="SCROLLVIEW"
+                            dropDownDirection="BOTTOM"
+                            maxHeight={250}
+                            scrollViewProps={{
+                                nestedScrollEnabled: true,
+                                keyboardShouldPersistTaps: 'handled',
+                                showsVerticalScrollIndicator: true,
+                            }} />
+                    </View>
+                </View>
+
+                <View style={styles.objeto}>
+                    <View style={styles.fila}>
                         <Text style={styles.texto}>Unidades</Text>
                     </View>
                     <View style={styles.inputContainer}>
@@ -205,8 +353,7 @@ export default function PAñadirTratamientos({ navigation, route }) {
                             style={styles.inputCantidad}
                             value={txCant}
                             onChangeText={setTxtCant}
-                            keyboardType="numeric"
-                        />
+                            keyboardType="numeric" />
                         <Text style={styles.unidad}>ml</Text>
                     </View>
                 </View>
@@ -222,8 +369,7 @@ export default function PAñadirTratamientos({ navigation, route }) {
                             value={date ? new Date(date).toISOString().split('T')[0] : ''}
                             onChange={(e) => {
                                 if (e.target.value) setDate(new Date(e.target.value));
-                            }}
-                        />
+                            }} />
                     ) : (
                         <>
                             <TouchableOpacity style={styles.textInput} onPress={() => setShowDatePicker(true)}>
@@ -237,8 +383,7 @@ export default function PAñadirTratamientos({ navigation, route }) {
                                     value={date || new Date()}
                                     mode="date"
                                     display="default"
-                                    onChange={onChangeFecha}
-                                />
+                                    onChange={onChangeFecha} />
                             )}
                         </>
                     )}
@@ -284,8 +429,7 @@ const styles = StyleSheet.create({
         shadowRadius: 4,
     },
     objeto: {
-        flex: 1,
-        marginBottom: 15
+        marginBottom: 15,
     },
     fila: {
         flexDirection: 'row',
@@ -302,14 +446,23 @@ const styles = StyleSheet.create({
     picker: {
         width: '100%',
         height: 47,
-
         backgroundColor: '#FFFFFF',
-
         borderWidth: 1,
         borderColor: '#ddd',
         borderRadius: 8,
-
         paddingHorizontal: 12,
+    },
+    pickerDisabled: {
+        backgroundColor: '#F0ECE2',
+        opacity: 0.75,
+    },
+    dropDownContainer: {
+        position: 'relative',
+        top: 0,
+        backgroundColor: '#FFFFFF',
+        borderColor: '#ddd',
+        borderWidth: 1,
+        borderRadius: 8,
     },
     textInput: {
         backgroundColor: '#fff',

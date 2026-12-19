@@ -332,6 +332,13 @@ export default function PCrearPlanAbon({ navigation, route }) {
                 }}
 
                 style={styles.picker}
+                searchable={true}
+                searchPlaceholder="Buscar variedad..."
+                searchTextInputStyle={{
+                                borderColor: '#ddd',
+                                borderRadius: 8,
+                                color: '#333',
+                            }}
 
                 dropDownContainerStyle={{
                   backgroundColor: '#FFFFFF',

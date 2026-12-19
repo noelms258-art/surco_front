@@ -1,287 +1,271 @@
-import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
-import { useEffect, useState } from 'react';
-import { CartesianChart, HorizontalBarGroup } from 'victory-native';
-import { useFont } from '@shopify/react-native-skia';
-import { useNavigation } from '@react-navigation/native';
+import { View, Text, StyleSheet } from 'react-native';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { useFonts } from 'expo-font';
 
+import SvgChart, { SVGRenderer } from '@wuba/react-native-echarts/svgChart';
+import * as echarts from 'echarts/core';
+import { BarChart } from 'echarts/charts';
+import { GridComponent } from 'echarts/components';
 
-export default function PGraficaRendimientoCampos({ graficaCampos = [] }) {
-    
-    const navigation = useNavigation();
+echarts.use([SVGRenderer, BarChart, GridComponent]);
 
-    const font = useFont(
-        require('../../../assets/fonts/Roboto-Regular.ttf'),
-        10
-    );
+const COLOR_RENDIMIENTO = '#356B3D';
+const ALTO_POR_CAMPO = 34;
+const MIN_CAMPOS_VISUALES = 4;
+const CAMPOS_VACIOS = [];
 
-    const ALTO_POR_CAMPO = 34;
-    const MIN_CAMPOS_VISUALES = 4;
+const formatearNumero = (valor) =>
+    Number(valor).toLocaleString('es-ES', {
+        maximumFractionDigits: 2,
+    });
 
-    const datosRendimineto = graficaCampos.map((campo) => {
-        console.log(campo)
-        const ingresos = Number(campo.ingresos || 0);
-        const gastos = Number(campo.gastos || 0);
-        const superficie = Number(campo.superficie || 0);
+const calcularLimite = (valor) => {
+    if (valor === 0) return 10;
 
-        console.log("ingresos: " + ingresos)
-        console.log("gastos: " + gastos)
-        console.log("superficie: " + superficie)
+    const absoluto = Math.abs(valor);
+    const magnitud = Math.pow(10, Math.floor(Math.log10(absoluto)));
+    const normalizado = absoluto / magnitud;
 
+    let salto;
+    if (normalizado <= 1) {
+        salto = 1;
+    } else if (normalizado <= 2) {
+        salto = 2;
+    } else if (normalizado <= 5) {
+        salto = 5;
+    } else {
+        salto = 10;
+    }
 
-        const rendimiento = ingresos > 0 ? ((ingresos - gastos) / superficie) : 0;
+    return salto * magnitud;
+};
 
-        console.log("redimiento: " + rendimiento)
+const calcularEje = (datos) => {
+    const valores = datos
+        .map(campo => Number(campo.rendimiento))
+        .filter(Number.isFinite);
+
+    if (!valores.length) {
+        return { minEje: 0, maxEje: 10 };
+    }
+
+    const maxValor = Math.max(...valores, 0);
+    const minValor = Math.min(...valores, 0);
+    const maxEje = calcularLimite(maxValor);
+
+    return {
+        minEje: minValor < 0 ? -calcularLimite(minValor) : 0,
+        maxEje,
+    };
+};
+
+function GraficaBarrasRendimiento({ datos, ancho, altura, minEje, maxEje }) {
+    const chartRef = useRef(null);
+    const opciones = useMemo(() => ({
+        animation: true,
+        animationDuration: 600,
+
+        grid: {
+            top: 10,
+            bottom: 24,
+            left: 115,
+            right: 50,
+            containLabel: false,
+        },
+        xAxis: {
+            type: 'value',
+            min: minEje,
+            max: maxEje,
+            splitNumber: 2,
+            axisLine: {
+                show: true,
+                lineStyle: { color: '#EEE9E1' },
+            },
+            axisTick: { show: false },
+            axisLabel: {
+                color: '#9A978F',
+                fontSize: 10,
+                fontFamily: 'Roboto',
+                formatter: valor => formatearNumero(valor),
+            },
+            splitLine: { show: false },
+        },
+        yAxis: {
+            type: 'category',
+            inverse: true,
+            data: datos.map(campo => campo.nomCampo),
+            axisLine: { show: false },
+            axisTick: { show: false },
+            axisLabel: {
+                color: '#77736D',
+                fontSize: 10,
+                fontFamily: 'Roboto',
+                width: 105,
+                overflow: 'truncate',
+                margin: 8,
+            },
+        },
+        series: [
+            {
+                name: 'Rendimiento',
+                type: 'bar',
+                barWidth: 8,
+                data: datos.map(campo => ({
+                    value: campo.rendimiento,
+                    label: {
+                        position: campo.rendimiento < 0 ? 'left' : 'right',
+                    },
+                })),
+                itemStyle: { color: COLOR_RENDIMIENTO },
+                label: {
+                    show: true,
+                    distance: 4,
+                    color: '#77736D',
+                    fontSize: 10,
+                    fontFamily: 'Roboto',
+                    formatter: params => {
+                        const valor = Number(params.value);
+                        return Number.isFinite(valor) && valor !== 0
+                            ? formatearNumero(valor)
+                            : '';
+                    },
+                },
+            },
+        ],
+    }), [datos, minEje, maxEje]);
+
+    useEffect(() => {
+        if (!chartRef.current || ancho <= 0) return;
+
+        const chart = echarts.init(chartRef.current, 'light', {
+            renderer: 'svg',
+            width: ancho,
+            height: altura,
+        });
+
+        chart.setOption(opciones);
+
+        return () => chart.dispose();
+    }, [opciones, ancho, altura]);
+
+    if (ancho <= 0) return null;
+
+    return <SvgChart ref={chartRef} />;
+}
+
+export default function PGraficaRendimientoCampos({ graficaCampos = CAMPOS_VACIOS }) {
+    const [anchoGrafica, setAnchoGrafica] = useState(0);
+
+    const [fuentesCargadas] = useFonts({
+        Roboto: require('../../../assets/fonts/Roboto-Regular.ttf'),
+    });
+
+    const datosRendimiento = useMemo(() => graficaCampos.map(campo => {
+        const ingresos = Number(campo.ingresos ?? 0);
+        const gastos = Number(campo.gastos ?? 0);
+        const superficie = Number(campo.superficie ?? 0);
+
+        const rendimiento = ingresos > 0 && superficie > 0
+            ? (ingresos - gastos) / superficie
+            : 0;
 
         return {
             ...campo,
-            rendimiento,
+            rendimiento: Number.isFinite(rendimiento) ? rendimiento : 0,
         };
-    });
+    }), [graficaCampos]);
 
     const numeroCamposVisuales = Math.max(
-        datosRendimineto.length,
+        datosRendimiento.length,
         MIN_CAMPOS_VISUALES
     );
-    const alturaGrafica =
-        numeroCamposVisuales * ALTO_POR_CAMPO;
-
-    const calcularEje = (datos) => {
-        if (!datos.length) {
-            return {
-                minEje: 0,
-                maxEje: 10,
-                ticks: [0, 5, 10],
-            };
-        }
-
-        const valores = datos
-            .map(campo => Number(campo.rendimiento))
-            .filter(Number.isFinite);
-
-        if (!valores.length) {
-            return {
-                minEje: 0,
-                maxEje: 10,
-                ticks: [0, 5, 10],
-            };
-        }
-
-        const maxValor = Math.max(...valores, 0);
-        const minValor = Math.min(...valores, 0);
-
-        const calcularLimite = (valor) => {
-            if (valor === 0) return 10;
-
-            const absoluto = Math.abs(valor);
-
-            const magnitud = Math.pow(
-                10,
-                Math.floor(Math.log10(absoluto))
-            );
-
-            const normalizado = absoluto / magnitud;
-
-            let salto;
-
-            if (normalizado <= 1) {
-                salto = 1;
-            } else if (normalizado <= 2) {
-                salto = 2;
-            } else if (normalizado <= 5) {
-                salto = 5;
-            } else {
-                salto = 10;
-            }
-
-            return salto * magnitud;
-        };
-
-        const maxEje = calcularLimite(maxValor);
-
-        // Solo ponemos eje negativo si realmente hay beneficios negativos
-        if (minValor < 0) {
-            const minEje = -calcularLimite(minValor);
-
-            return {
-                minEje,
-                maxEje,
-                ticks: [
-                    minEje,
-                    0,
-                    maxEje
-                ],
-            };
-        }
-
-        return {
-            minEje: 0,
-            maxEje,
-            ticks: [
-                0,
-                maxEje / 2,
-                maxEje
-            ],
-        };
-    };
-
-    const { minEje, maxEje, ticks } = calcularEje(datosRendimineto);
-    const hayDatosEconomicos = datosRendimineto.some(
-        campo => campo.rendimiento !== 0
+    const alturaGrafica = numeroCamposVisuales * ALTO_POR_CAMPO;
+    const { minEje, maxEje } = useMemo(
+        () => calcularEje(datosRendimiento),
+        [datosRendimiento]
     );
+    const hayDatosEconomicos = datosRendimiento.some(campo => campo.rendimiento !== 0);
 
     return (
-        <TouchableOpacity>
-            <View style={styles.contenedor}>
-                <View style={styles.cardGrafica}>
-                    <View style={styles.cabecera}>
-                        <Text style={styles.titulo}></Text>
-                    </View>
-                    <View style={[styles.grafica, { height: alturaGrafica }]} >
+        <View style={styles.contenedor}>
+            <View style={styles.cardGrafica}>
+                <View style={styles.cabecera}>
+                    <Text style={styles.titulo}>{''}</Text>
+                </View>
 
-                        {font && graficaCampos.length > 0 && (
-
-                            hayDatosEconomicos ? (
-
-                                <CartesianChart
-                                    data={datosRendimineto}
-                                    xKey="nomCampo"
-                                    yKeys={["rendimiento"]}
-                                    orientation="horizontal"
-                                    domain={{ x: [minEje, maxEje] }}
-                                    domainPadding={{
-                                        top: 50,
-                                        bottom: 50,
-                                    }}
-                                    padding={{
-                                        top: 10,
-                                        bottom: 20,
-                                        left: 5,
-                                        right: 25,
-                                    }}
-                                    xAxis={{
-                                        font,
-                                        tickValues: ticks,
-                                        labelColor: "#9A978F",
-                                        lineColor: "#EEE9E1",
-                                        formatXLabel: (value) =>
-                                            `${Math.round(Number(value))}`
-                                    }}
-                                    yAxis={[{
-                                        font,
-                                        yKeys: ["beneficio"],
-                                        tickCount: datosRendimineto.length,
-                                        lineWidth: 0,
-                                        labelColor: "#77736D",
-                                        formatYLabel: (value) =>
-                                            String(value),
-                                    }]}>
-                                    {({ points, chartBounds }) => (
-                                        <HorizontalBarGroup
-                                            chartBounds={chartBounds}
-                                            barWidth={8}
-                                            betweenGroupPadding={0.65}
-                                            withinGroupPadding={0}>
-                                            <HorizontalBarGroup.Bar
-                                                points={points.rendimiento}
-                                                color="#356B3D"
-                                                labels={{
-                                                    font,
-                                                    position: "right",
-                                                    color: "#77736D",
-                                                }} />
-                                        </HorizontalBarGroup>
-                                    )}
-                                </CartesianChart>
-                            ) : (
-                                <View style={styles.sinDatos}>
-                                    <Text style={styles.sinDatosTitulo}>
-                                        No hay datos económicos por campo
-                                    </Text>
-
-                                    <Text style={styles.sinDatosTexto}>
-                                        El margen aparecerá aquí cuando haya movimientos registrados.
-                                    </Text>
-                                </View>
-                            )
-                        )}
-                    </View>
+                <View
+                    style={[styles.grafica, { height: alturaGrafica }]}
+                    onLayout={event => {
+                        setAnchoGrafica(event.nativeEvent.layout.width);
+                    }}>
+                    {fuentesCargadas && (
+                        hayDatosEconomicos ? (
+                            <GraficaBarrasRendimiento
+                                datos={datosRendimiento}
+                                ancho={anchoGrafica}
+                                altura={alturaGrafica}
+                                minEje={minEje}
+                                maxEje={maxEje}/>
+                        ) : (
+                            <View style={styles.sinDatos}>
+                                <Text style={styles.sinDatosTitulo}>
+                                    No hay datos económicos por campo
+                                </Text>
+                                <Text style={styles.sinDatosTexto}>
+                                    El rendimiento aparecerá aquí cuando haya movimientos registrados.
+                                </Text>
+                            </View>
+                        )
+                    )}
                 </View>
             </View>
-        </TouchableOpacity>
+        </View>
     );
 }
 
-
 const styles = StyleSheet.create({
-
     contenedor: {
-        alignItems: "center",
+        alignItems: 'center',
         paddingBottom: 10,
     },
-
     cardGrafica: {
-        width: "100%",
-        backgroundColor: "white",
+        width: '100%',
+        backgroundColor: 'white',
         borderRadius: 18,
         padding: 16,
-        borderColor: "#e5e2da",
+        borderColor: '#e5e2da',
     },
-
     cabecera: {
-        flexDirection: "row",
-        justifyContent: "space-between",
-        alignItems: "center",
+        flexDirection: 'row',
+        justifyContent: 'space-between',
+        alignItems: 'center',
         marginBottom: 5,
     },
-
     titulo: {
         fontSize: 13,
-        color: "#444",
+        color: '#444',
     },
-
-    leyenda: {
-        flexDirection: "row",
-        gap: 10,
-    },
-
-    leyendaItem: {
-        flexDirection: "row",
-        alignItems: "center",
-        gap: 4,
-    },
-
-    cuadroLeyenda: {
-        width: 9,
-        height: 9,
-        borderRadius: 2,
-    },
-
-    textoLeyenda: {
-        fontSize: 10,
-        color: "#77736D",
-    },
-
     grafica: {
         marginTop: 4,
-        width: "100%",
+        width: '100%',
     },
     sinDatos: {
         flex: 1,
         minHeight: 140,
-        justifyContent: "center",
-        alignItems: "center",
+        justifyContent: 'center',
+        alignItems: 'center',
         paddingHorizontal: 20,
     },
     sinDatosTitulo: {
         fontSize: 13,
-        color: "#555",
+        color: '#555',
         marginBottom: 6,
-        textAlign: "center",
+        textAlign: 'center',
     },
     sinDatosTexto: {
         fontSize: 11,
-        color: "#99958D",
-        textAlign: "center",
+        color: '#99958D',
+        textAlign: 'center',
         lineHeight: 16,
     },
 });

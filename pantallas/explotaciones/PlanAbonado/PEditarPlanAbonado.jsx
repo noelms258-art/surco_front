@@ -97,27 +97,27 @@ export default function PEditarPlanAbonado({ navigation, route }) {
     }
   };
 
-   const guardarPlan = async () => {
-      try {
-        const data = await guardarPlanAbon(route.params?.codCampo, route.params?.nomCampo, plan);
-        Toast.show({
-          type: 'success',
-          text1: 'Plan guardado',
-          text2: 'Se ha guardado correctamente',
-          visibilityTime: 2000,
-        });
+  const guardarPlan = async () => {
+    try {
+      const data = await guardarPlanAbon(route.params?.codCampo, route.params?.nomCampo, plan);
+      Toast.show({
+        type: 'success',
+        text1: 'Plan guardado',
+        text2: 'Se ha guardado correctamente',
+        visibilityTime: 2000,
+      });
 
-      } catch (error) {
-        console.log('No se podido insertar en plan de abonados:', error);
-        Toast.show({
-          type: 'error',
-          text1: 'Error',
-          text2: 'No se pudo guardar el plan',
-          visibilityTime: 3000,
-        });
-      }
-      navigation.goBack()
+    } catch (error) {
+      console.log('No se podido insertar en plan de abonados:', error);
+      Toast.show({
+        type: 'error',
+        text1: 'Error',
+        text2: 'No se pudo guardar el plan',
+        visibilityTime: 3000,
+      });
     }
+    navigation.goBack()
+  }
 
   useEffect(() => {
     obtenerProductos();
@@ -225,12 +225,12 @@ export default function PEditarPlanAbonado({ navigation, route }) {
                   <View>
                     {(plan[mes]?.productos || []).map(
                       (item, i) => (
-                      <TouchableOpacity key={i} style={styles.card}>
-                        <Text style={styles.texto}>
-                          {item.nomProd} - {item.cant}
-                        </Text>
-                      </TouchableOpacity>
-                    ))}
+                        <TouchableOpacity key={i} style={styles.card}>
+                          <Text style={styles.texto}>
+                            {item.nomProd} - {item.cant}
+                          </Text>
+                        </TouchableOpacity>
+                      ))}
 
                     <TouchableOpacity
                       style={styles.addButton}
@@ -363,7 +363,13 @@ export default function PEditarPlanAbonado({ navigation, route }) {
                 }}
 
                 style={styles.picker}
-
+                searchable={true}
+                searchPlaceholder="Buscar variedad..."
+                searchTextInputStyle={{
+                  borderColor: '#ddd',
+                  borderRadius: 8,
+                  color: '#333',
+                }}
                 dropDownContainerStyle={{
                   backgroundColor: '#FFFFFF',
                   borderColor: '#ddd',

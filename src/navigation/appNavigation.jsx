@@ -42,6 +42,12 @@ import PAñadirTercero from '../../pantallas/registro/registroTerceros/PAñadirT
 import PRegistroContra from '../../pantallas/registro/PRegistroContra';
 import PDetelleCultivos from '../../pantallas/reportes/ReportesEconomicos/PDetelleCultivos';
 import PDetelleCultivo from '../../pantallas/reportes/ReportesEconomicos/PDetalleCultivo';
+import PDatos from '../../pantallas/datos/PDatos';
+import PListaExplotaciones from '../../pantallas/datos/datosExplotaciones/PListaExplotaciones';
+import PModificarExplotacion from '../../pantallas/datos/datosExplotaciones/PModificarExplotacion';
+import PDatosExplotacion from '../../pantallas/datos/datosExplotaciones/PDatosExplotacion';
+import PAñadirCultivo from '../../pantallas/datos/datosExplotaciones/PAñadirCultivo';
+import PTratamientosFito from '../../pantallas/explotaciones/Tratamientos/PTratamientosFito';
 
 
 const Stack = createNativeStackNavigator();
@@ -419,7 +425,7 @@ export default function AppNavigation() {
             component={PRegistro} />
           <Stack.Screen
             name='Registro explotaciones'
-            component={PRegistroExplotaciones} 
+            component={PRegistroExplotaciones}
             options={({ navigation }) => ({
               title: 'Registro explotaciones',
 
@@ -438,10 +444,10 @@ export default function AppNavigation() {
                     color="#fff" />
                 </TouchableOpacity>
               )
-            })}/>
-            <Stack.Screen
+            })} />
+          <Stack.Screen
             name='Añadir explotacion'
-            component={PAñadirExplotacion} 
+            component={PAñadirExplotacion}
             options={({ navigation, route }) => ({
               title: 'Registro explotaciones',
 
@@ -466,10 +472,10 @@ export default function AppNavigation() {
                   />
                 </TouchableOpacity>
               ),
-            })}/>
-            <Stack.Screen
+            })} />
+          <Stack.Screen
             name='Registro activos'
-            component={PRegistroActivos} 
+            component={PRegistroActivos}
             options={({ navigation }) => ({
               title: 'Registro activos',
 
@@ -488,10 +494,10 @@ export default function AppNavigation() {
                     color="#fff" />
                 </TouchableOpacity>
               )
-            })}/>
-            <Stack.Screen
+            })} />
+          <Stack.Screen
             name='Registro terceros'
-            component={PRegistroTerceros} 
+            component={PRegistroTerceros}
             options={({ navigation }) => ({
               title: 'Registro terceros',
 
@@ -510,10 +516,10 @@ export default function AppNavigation() {
                     color="#fff" />
                 </TouchableOpacity>
               )
-            })}/>
-            <Stack.Screen
+            })} />
+          <Stack.Screen
             name='Añadir tercero'
-            component={PAñadirTercero} 
+            component={PAñadirTercero}
             options={({ navigation, route }) => ({
               title: 'Añadir tercero',
 
@@ -538,16 +544,42 @@ export default function AppNavigation() {
                   />
                 </TouchableOpacity>
               ),
-            })}/>
-            <Stack.Screen
+            })} />
+          <Stack.Screen
             name='Protege tu cuenta'
             component={PRegistroContra} />
-            <Stack.Screen
+          <Stack.Screen
             name='Detalle cultivos'
-            component={PDetelleCultivos}/>
-            <Stack.Screen
+            component={PDetelleCultivos} />
+          <Stack.Screen
             name='Detalle cultivo'
-            component={PDetelleCultivo}/>
+            component={PDetelleCultivo} />
+          <Stack.Screen
+            name='Datos'
+            component={PDatos} />
+          <Stack.Screen
+            name='Datos explotaciones'
+            component={PListaExplotaciones} />
+          <Stack.Screen
+            name='Datos explotacion'
+            component={PDatosExplotacion} />
+          <Stack.Screen
+            name='Modificar explotacion'
+            component={PModificarExplotacion} />
+          <Stack.Screen
+            name="Añadir Cultivo"
+            component={PAñadirCultivo}
+            options={{
+              presentation: 'transparentModal',
+              headerShown: false,
+              animation: 'fade',
+              contentStyle: {
+                backgroundColor: 'transparent',
+              },
+            }}/>
+            <Stack.Screen 
+            name='Fitosanitarios'
+            component={PTratamientosFito}/>
         </Stack.Navigator>
 
       </NavigationContainer>

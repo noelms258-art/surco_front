@@ -77,16 +77,16 @@ export default function PReportesEconomicos({ navigation }) {
 
             <Text style={styles.sectionTitle}>RENDIMIENTO POR CAMPO</Text>
             <View style={{ alignItems: "center", paddingBottom: 10 }}>
-                <View style={styles.cardGrafica}>
-                    <PGraficaCampos style={styles.graficaCampo} />
-                </View>
+                    <View style={styles.cardGrafica}>
+                        <PGraficaCampos style={styles.graficaCampo} />
+                    </View>
             </View>
 
             <Text style={styles.sectionTitle}>RENDIMIENTO POR CULTIVO</Text>
             <View style={{ alignItems: "center", paddingBottom: 10 }}>
-                <View style={styles.cardGrafica}>
-                    <PGraficaCultivos style={styles.graficaCultivo} />
-                </View>
+                    <View style={styles.cardGrafica}>
+                        <PGraficaCultivos style={styles.graficaCultivo} />
+                    </View>
             </View>
         </ScrollView>
     );

@@ -1,176 +1,190 @@
-import { StyleSheet, View, TouchableOpacity, Text, ScrollView} from 'react-native';
-import { useState, useEffect } from 'react';
-import { Ionicons } from '@expo/vector-icons';
-import Toast from 'react-native-toast-message';
-import { insertTratamiento } from '../../../src/services/tratamientosService';
+import { View, Text, StyleSheet, Pressable, ScrollView } from 'react-native';
+import { Entypo, FontAwesome5, MaterialIcons } from '@expo/vector-icons';
 
+export default function PTratamientos({ navigation }) {
 
-export default function PTratamientos({ navigation, route }) {
+  return (
+    <ScrollView
+      style={styles.container}
+      contentContainerStyle={styles.content}
+      showsVerticalScrollIndicator={false}>
 
-    const [tratamientos, setTratamientos] = useState([]);
+      <Pressable style={({ pressed }) => [styles.button, pressed && styles.buttonPressed]}
+        onPress={() => navigation.navigate("Fitosanitarios")}>
 
-    const addTratamiento = (trat) => {
-        setTratamientos((prev) => [...prev, trat]);
+        <View style={[styles.iconContainer, styles.iconGastos]}>
+          <MaterialIcons
+            name="euro-symbol"
+            size={23}
+            color="#37653A" />
+        </View>
 
-        Toast.show({
-            type: 'success',
-            text1: 'Tratamiento guardado correctamente',
-            visibilityTime: 2000,
-        });
-    };
+        <View style={styles.textContainer}>
+          <Text style={styles.textButton}>Fitosanitarios</Text>
+          <Text style={styles.description} numberOfLines={2}>
+          </Text>
+        </View>
 
-    const updateTratamiento = (index, tratamientoActu) => {
-        setTratamientos((prev) =>
-            prev.map((p, i) => (
-                i === index ? tratamientoActu : p
-            ))
-        );
+        <View style={styles.arrow}>
+          <MaterialIcons
+            name="chevron-right"
+            size={20}
+            color="#9A968C" />
+        </View>
+      </Pressable>
 
-        Toast.show({
-            type: 'success',
-            text1: 'Traramiento guardado correctamente',
-            visibilityTime: 2000,
-        });
-    };
+      <Pressable style={({ pressed }) => [styles.button, pressed && styles.buttonPressed]}
+        onPress={() => navigation.navigate("Campos")}>
+        <View style={[styles.iconContainer, styles.iconCampos]}>
+          <FontAwesome5
+            name="tractor"
+            size={21}
+            color="#AB7F4B" />
+        </View>
 
-    const guardar = async () => {
-        try {
-            await insertTratamiento(tratamientos, route.params?.codCampo);
+        <View style={styles.textContainer}>
+          <Text style={styles.textButton}>Fertilizantes / Abonados</Text>
 
-            navigation.navigate('Campo', { guardado: true,  codCampo: route.params?.codCampo, tienePlan: route.params?.tienePlan});
+          <Text style={styles.description} numberOfLines={2}>
+          </Text>
+        </View>
 
-        } catch (error) {
-            console.log('Error en la llamada campos:', error);
-        }
-    };
+        <View style={styles.arrow}>
+          <MaterialIcons
+            name="chevron-right"
+            size={20}
+            color="#9A968C" />
+        </View>
+      </Pressable>
 
-    useEffect(() => {
+      <Pressable style={({ pressed }) => [styles.button, pressed && styles.buttonPressed]}
+        onPress={() => navigation.navigate("Reportes")}>
 
-        if (tratamientos.length === 0 && !route.params?.tratamiento) {
-            navigation.navigate('Añadir Tratamientos', {
-                onAdd: addTratamiento,
-                primeraEntrada: true
-            });
-        }
+        <View style={[styles.iconContainer, styles.iconReportes]}>
+          <MaterialIcons
+            name="bar-chart"
+            size={25}
+            color="#C99A11" />
+        </View>
 
-    }, [tratamientos.length, route.params?.tratamiento, navigation]);
+        <View style={styles.textContainer}>
+          <Text style={styles.textButton}>Riego</Text>
 
-    return (
-        <ScrollView
-            style={styles.container}
-            contentContainerStyle={styles.content}
-            showsVerticalScrollIndicator={false}>
-            {tratamientos.map((tratamiento, index) => (
-                <TouchableOpacity
-                    key={`${tratamiento}-${index}`}
-                    style={styles.card}
-                    onPress={() =>
-                        navigation.navigate(
-                            'Añadir Tratamientos',
-                            {
-                                trat: tratamiento,
-                                index,
-                                onUpdate: updateTratamiento,
-                                primeraEntrada: false
-                            })}>
-                    <Text style={styles.textCard}>{tratamiento.nomProd}</Text>
-                </TouchableOpacity>
-            ))}
+          <Text style={styles.description} numberOfLines={2}>
+          </Text>
+        </View>
 
-            <View style={styles.addIcono}>
-                <TouchableOpacity
-                    style={styles.icon}
-                    activeOpacity={0.7}
-                    onPress={() =>
-                        navigation.navigate(
-                            'Añadir Tratamientos',
-                            {
-                                onAdd: addTratamiento,
-                                primeraEntrada: false
-                            })}>
-                    <Ionicons
-                        name="add"
-                        size={25}
-                        color="#69B878" />
-                </TouchableOpacity>
-
-
-                <Text style={styles.textNvProd}>Introducir nuevo tratamiento</Text>
-
-            </View>
-
-            <TouchableOpacity
-                onPress={guardar}
-                style={styles.buttonGuardar}
-                activeOpacity={0.8}>
-                <Text style={styles.textGuardar}> Guardar </Text>
-            </TouchableOpacity>
-
-            <Toast />
-
-        </ScrollView>
-    );
+        <View style={styles.arrow}>
+          <MaterialIcons
+            name="chevron-right"
+            size={20}
+            color="#9A968C" />
+        </View>
+      </Pressable>
+    </ScrollView>
+  );
 }
 
-const styles = StyleSheet.create({
-    container: {
-        flex: 1,
-        backgroundColor: '#F7F4EB',
-        padding: 16,
-    },
-    content: {
-        paddingTop: 17,
-        paddingBottom: 30,
-    },
-    card: {
-        width: '70%',
-        backgroundColor: '#FFFFFF',
-        padding: 15,
-        borderRadius: 8,
-        alignItems: 'center',
-        alignSelf: 'center',
-        marginTop: 10,
-        marginBottom: 20,
-    },
-    textCard: {
-        color: '#444',
-        fontWeight: 'bold',
-    },
-    addIcono: {
-        alignItems: 'center',
-        justifyContent: 'center',
-        paddingVertical: 14,
-    },
-    icon: {
-        width: 42,
-        height: 42,
-        borderRadius: 21,
-        borderWidth: 1,
-        borderColor: '#69B878',
-        alignItems: 'center',
-        justifyContent: 'center',
-        marginBottom: 9,
-    },
-    textNvProd: {
-        color: '#99968E',
-        fontSize: 12,
 
-        fontStyle: 'italic',
-        fontWeight: '400',
-    },
-    buttonGuardar: {
-        width: '100%',
-        height: 49,
-        backgroundColor: '#E1EEDC',
-        borderRadius: 11,
-        alignItems: 'center',
-        justifyContent: 'center',
-        marginTop: 11,
-    },
-    textGuardar: {
-        color: '#37653A',
-        fontWeight: '700',
-        fontSize: 15,
-    },
+const styles = StyleSheet.create({
+
+  container: {
+    flex: 1, backgroundColor: '#F7F4EB',
+  },
+  content: {
+    paddingTop: 17, paddingBottom: 30,
+  },
+  button: {
+    width: '92%', minHeight: 80,
+    alignSelf: 'center',
+    backgroundColor: '#FFFFFF',
+    borderRadius: 16,
+    flexDirection: 'row', alignItems: 'center',
+    paddingHorizontal: 13, paddingVertical: 10,
+    marginBottom: 11,
+    borderWidth: 1, borderColor: '#F0ECE2',
+    elevation: 2,
+    shadowColor: '#000', shadowOffset: {
+      width: 0, height: 2,
+    }, shadowOpacity: 0.05, shadowRadius: 4,
+  },
+  buttonPressed: {
+    opacity: 0.7,
+  },
+  iconContainer: {
+    width: 48, height: 48,
+    borderRadius: 14,
+    alignItems: 'center', justifyContent: 'center',
+    marginRight: 13,
+  },
+  iconGastos: {
+    backgroundColor: '#E4EFE0',
+  },
+  iconCampos: {
+    backgroundColor: '#F5EADF',
+  },
+  iconReportes: {
+    backgroundColor: '#FDF3D6',
+  },
+  iconDatos: {
+    backgroundColor: '#F2EFEF',
+  },
+  textContainer: {
+    flex: 1,
+  },
+  textButton: {
+    fontSize: 16, fontWeight: '700', color: '#1F2A24', marginBottom: 1,
+  },
+  description: {
+    fontSize: 12, fontStyle: 'italic', color: '#918B7F', lineHeight: 16,
+  },
+  arrow: {
+    width: 30, height: 30,
+    borderRadius: 15,
+    borderWidth: 1, borderColor: '#DFDBCF',
+    alignItems: 'center', justifyContent: 'center',
+    marginLeft: 8,
+  },
+  buttonDisabled: {
+    backgroundColor: '#FAF8F3', elevation: 0,
+    shadowOpacity: 0,
+    marginBottom: 16,
+  },
+  textDisabled: {
+    fontSize: 16, fontWeight: '700', color: '#A0A39B',
+  },
+  accountCard: {
+    width: '92%', alignSelf: 'center',
+    backgroundColor: '#FBFAF5',
+    borderWidth: 1, borderColor: '#E5DFD1',
+    borderRadius: 17,
+    padding: 15,
+  },
+  accountHeader: {
+    flexDirection: 'row', alignItems: 'center',
+  },
+  userIcon: {
+    width: 36, height: 36,
+    borderRadius: 10,
+    backgroundColor: '#E4EFE0',
+    alignItems: 'center', justifyContent: 'center',
+    marginRight: 8,
+  },
+  accountInfo: {
+    flex: 1,
+  },
+  accountName: {
+    fontSize: 13, fontWeight: '700', color: '#1F2A24',
+  },
+  accountDescription: {
+    fontSize: 12, color: '#918B7F', marginTop: 2,
+  },
+  divider: {
+    height: 1, backgroundColor: '#E5DFD1',
+    marginVertical: 9,
+  },
+  exerciseText: {
+    fontSize: 12, lineHeight: 18, color: '#918B7F',
+  },
 
 });

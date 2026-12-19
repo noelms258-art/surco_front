@@ -85,7 +85,9 @@ export default function PMenuPrincipal({ navigation }) {
         </View>
       </Pressable>
 
-      <View style={[styles.button, styles.buttonDisabled]}>
+      <Pressable style={({ pressed }) => [styles.button, pressed && styles.buttonPressed]}
+        onPress={() => navigation.navigate("Datos")}>
+
         <View style={[styles.iconContainer, styles.iconDatos]}>
           <Entypo
             name="folder"
@@ -94,10 +96,20 @@ export default function PMenuPrincipal({ navigation }) {
         </View>
 
         <View style={styles.textContainer}>
-          <Text style={styles.textDisabled}> Datos </Text>
-        </View>
-      </View>
+          <Text style={styles.textButton}>Datos</Text>
 
+          <Text style={styles.description} numberOfLines={2}>
+            Modificación de datos
+          </Text>
+        </View>
+
+        <View style={styles.arrow}>
+          <MaterialIcons
+            name="chevron-right"
+            size={20}
+            color="#9A968C" />
+        </View>
+      </Pressable>
     </ScrollView>
   );
 }
