@@ -12,7 +12,7 @@ import PGraficaRendimientoCampos from './Graficas/PGraficaRendimientoCampos';
 
 export default function PDetalleCampos({ route, navigation }) {
 
-    const { campos = [] } = route.params ?? {};
+    const { anioInicio, campos = [] } = route.params ?? {};
 
     const [tipoGrafica, setTipoGrafica] = useState("beneficio");
 
@@ -85,7 +85,7 @@ export default function PDetalleCampos({ route, navigation }) {
                         ? (beneficio / ingresos) * 100
                         : 0;
                 return (
-                    <TouchableOpacity onPress={() => navigation.navigate("Detalle campo", { campo: campo })}
+                    <TouchableOpacity onPress={() => navigation.navigate("Detalle campo", { anioInicio, campo })}
                         key={campo.codCampo ?? campo.campo}>
                         <View style={styles.cardCampo} >
                             <View style={styles.iconoCampo}>

@@ -80,6 +80,7 @@ export default function PTratamientosFito({ navigation, route }) {
                             'Añadir Tratamientos',
                             {
                                 codCampo: route.params.codCampo, trat: tratamiento,
+                                pendientes: tratamientos.filter((_, i) => i !== index),
                                 index,
                                 onUpdate: updateTratamiento,
                                 primeraEntrada: false
@@ -99,6 +100,7 @@ export default function PTratamientosFito({ navigation, route }) {
                             'Añadir Tratamientos',
                             {
                                 codCampo: route.params.codCampo, onAdd: addTratamiento,
+                                pendientes: tratamientos,
                                 primeraEntrada: false
                             })}>
                     <Ionicons

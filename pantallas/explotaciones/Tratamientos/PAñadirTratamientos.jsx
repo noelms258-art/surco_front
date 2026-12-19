@@ -203,6 +203,16 @@ export default function PAñadirTratamientos({ navigation, route }) {
         return () => { vigente = false; };
     }, [route.params.codCampo]);
 
+    // Trabajar en diezmilésimas evita errores al restar varias cantidades decimales.
+    const pendientes = route.params?.pendientes ?? [];
+    const saldo = compra => {
+        const reservado = pendientes.reduce((total, t) => t.codGasto === compra.codGasto
+            ? total + Math.round(Number(t.cantTrat) * 10000) : total, 0);
+        return (Math.round(Number(compra.disponible) * 10000) - reservado) / 10000;
+    };
+    const disponibles = valorProd.filter(p => saldo(p) > 0);
+    const mostrarSaldo = p => String(saldo(p)).replace('.', ',') + ' ' + (p.unidad ?? '');
+
     const guardarTratamiento = () => {
         if (!selProd) {
             setError('Debes seleccionar un producto');
@@ -210,7 +220,8 @@ export default function PAñadirTratamientos({ navigation, route }) {
         }
 
         const cantidad = txCant.trim().replace(',', '.');
-        if (!/^\d+(\.\d+)?$/.test(cantidad) || Number(cantidad) <= 0) return setError('Indica una cantidad positiva');
+        if (!/^\d+(\.\d{1,4})?$/.test(cantidad) || Number(cantidad) <= 0) return setError('Indica una cantidad positiva con hasta cuatro decimales');
+        if (Number(cantidad) > saldo(selProd)) return setError('Disponible para esta compra: ' + mostrarSaldo(selProd));
         if (fin < inicio) return setError('Revisa la fecha de fin');
         if (problemaDesactivado || selProblema == null) return setError('Selecciona el problema');
         if (motivo == null) return setError('Selecciona la justificación');
@@ -307,8 +318,8 @@ export default function PAñadirTratamientos({ navigation, route }) {
                             }}
 
                             value={selProd ? String(selProd.codGasto) : null}
-                            items={valorProd.map(p => ({
-                                label: p.nomProd + ' · ' + p.fecha + ' · #' + p.codGasto,
+                            items={disponibles.map(p => ({
+                                label: p.nomProd + ' · ' + mostrarSaldo(p) + ' · ' + p.fecha + ' · #' + p.codGasto,
                                 value: String(p.codGasto),
                             }))}
                             loading={cargando}
@@ -318,7 +329,7 @@ export default function PAñadirTratamientos({ navigation, route }) {
                                 const id = callback(selProd ? String(selProd.codGasto) : null);
                                 setSelProd(valorProd.find(p => String(p.codGasto) === id) ?? null);
                             }}
-                            placeholder="Seleccione un producto"
+                            placeholder={!cargando && !disponibles.length ? 'Sin existencias disponibles' : 'Seleccione un producto'}
                             {...selectorProps(setOpenProd)} />
                     </View>
 
@@ -496,6 +507,7 @@ export default function PAñadirTratamientos({ navigation, route }) {
                 <View style={styles.objeto}>
                     <View style={styles.fila}>
                         <Text style={styles.texto}>Cantidad utilizada</Text>
+                        {selProd && <Text style={styles.unidad}>Disponible: {mostrarSaldo(selProd)}</Text>}
                     </View>
                     <View style={styles.inputContainer}>
                         <TextInput

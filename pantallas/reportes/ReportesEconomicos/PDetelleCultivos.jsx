@@ -13,7 +13,7 @@ import { useState } from 'react';
 
 export default function PDetalleCultivos({ route, navigation }) {
 
-    const { cultivos = [] } = route.params ?? {};
+    const { anioInicio, cultivos = [] } = route.params ?? {};
 
     const [tipoGrafica, setTipoGrafica] = useState("beneficio");
 
@@ -127,7 +127,7 @@ export default function PDetalleCultivos({ route, navigation }) {
                         onPress={() =>
                             navigation.navigate(
                                 "Detalle cultivo",
-                                { cultivo: cultivo }
+                                { anioInicio, cultivo }
                             )
                         }>
                         <View style={styles.cardCultivo}>

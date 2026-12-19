@@ -10,7 +10,7 @@ import PListadoDesgloseGastos from '../PListadoDesgloseGastos';
 
 export default function PDetalleCultivo({ route }) {
 
-    const { cultivo = [] } = route.params ?? {};
+    const { anioInicio, cultivo = [] } = route.params ?? {};
 
 
     const [desgloseGastos, setDesgloseGastos] = useState({
@@ -21,9 +21,7 @@ export default function PDetalleCultivo({ route }) {
 
     const obtenerDesgloseGastos = async () => {
         try {
-            const data = await getDesgloseGastosCultivo(
-                cultivo.codFruta
-            );
+            const data = await getDesgloseGastosCultivo(cultivo.codFruta, anioInicio);
 
             console.log("DESGLOSE CULTIVO BACKEND:", data);
 
@@ -45,7 +43,7 @@ export default function PDetalleCultivo({ route }) {
         if (cultivo.codFruta != null) {
             obtenerDesgloseGastos();
         }
-    }, [cultivo.codFruta]);
+    }, [cultivo.codFruta, anioInicio]);
 
     const ingresos = Number(cultivo.ingresos || 0) * 1000;
     const gastos = Number(cultivo.gastos || 0) * 1000;

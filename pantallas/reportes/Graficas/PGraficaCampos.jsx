@@ -203,7 +203,7 @@ function GraficaBarrasCampos({
     return <SvgChart ref={chartRef} />;
 }
 
-export default function PGraficaCampos() {
+export default function PGraficaCampos({ anioInicio }) {
     const navigation = useNavigation();
 
     const [graficaCampos, setGraficaCampos] = useState([]);
@@ -218,7 +218,7 @@ export default function PGraficaCampos() {
 
     const obtenerGraficaCampos = async () => {
         try {
-            const data = await getGraficaCampos();
+            const data = await getGraficaCampos(anioInicio);
             const list = Object.values(data ?? {});
 
             const chartData = list.map(campo => ({
@@ -240,7 +240,7 @@ export default function PGraficaCampos() {
 
     useEffect(() => {
         obtenerGraficaCampos();
-    }, []);
+    }, [anioInicio]);
 
     const { maxEje } = calcularEje(graficaCampos);
 
@@ -253,7 +253,7 @@ export default function PGraficaCampos() {
             activeOpacity={0.9}
             onPress={() =>
                 navigation.navigate('Detalle campos', {
-                    campos: graficaCampos,
+                    anioInicio, campos: graficaCampos,
                 })
             }>
             <View style={styles.contenedor}>

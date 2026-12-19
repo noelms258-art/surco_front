@@ -1,9 +1,9 @@
 import { API_URL } from "./api";
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
-export async function getIngresosTotales() {
+export async function getIngresosTotales(anioInicio) {
   const token = await AsyncStorage.getItem("token");
-  const response = await fetch(`${API_URL}/ingresosTotales`, {
+  const response = await fetch(`${API_URL}/ingresosTotales?anioInicio=${anioInicio}`, {
     method: 'GET',
     headers: {
       'Content-Type': 'application/json',
@@ -18,9 +18,9 @@ export async function getIngresosTotales() {
   return await response.json();
 }
 
-export async function getGastosTotales() {
+export async function getGastosTotales(anioInicio) {
   const token = await AsyncStorage.getItem("token");
-  const response = await fetch(`${API_URL}/gastossTotales`, {
+  const response = await fetch(`${API_URL}/gastossTotales?anioInicio=${anioInicio}`, {
     method: 'GET',
     headers: {
       'Content-Type': 'application/json',
@@ -35,9 +35,9 @@ export async function getGastosTotales() {
   return await response.json();
 }
 
-export async function getGraficaCampos() {
+export async function getGraficaCampos(anioInicio) {
   const token = await AsyncStorage.getItem("token");
-  const response = await fetch(`${API_URL}/graficaCampos`, {
+  const response = await fetch(`${API_URL}/graficaCampos?anioInicio=${anioInicio}`, {
     method: 'GET',
     headers: {
       'Content-Type': 'application/json',
@@ -55,9 +55,9 @@ export async function getGraficaCampos() {
   return data;
 }
 
-export async function getDesgloseGastos(codCampo) {
+export async function getDesgloseGastos(codCampo, anioInicio) {
   const token = await AsyncStorage.getItem("token");
-  const response = await fetch(`${API_URL}/desgloseGastosCampo?codCampo=${codCampo}`, {
+  const response = await fetch(`${API_URL}/desgloseGastosCampo?codCampo=${codCampo}&anioInicio=${anioInicio}`, {
     method: 'GET',
     headers: {
       'Content-Type': 'application/json',
@@ -76,9 +76,9 @@ export async function getDesgloseGastos(codCampo) {
   return data;
 }
 
-export async function getGraficaCultivos() {
+export async function getGraficaCultivos(anioInicio) {
   const token = await AsyncStorage.getItem("token");
-  const response = await fetch(`${API_URL}/graficaCultivos`, {
+  const response = await fetch(`${API_URL}/graficaCultivos?anioInicio=${anioInicio}`, {
     method: 'GET',
     headers: {
       'Content-Type': 'application/json',
@@ -96,9 +96,9 @@ export async function getGraficaCultivos() {
   return data;
 }
 
-export async function getDesgloseGastosCultivo(codFruta) {
+export async function getDesgloseGastosCultivo(codFruta, anioInicio) {
   const token = await AsyncStorage.getItem("token");
-  const response = await fetch(`${API_URL}/desgloseGastosCultivo?codFruta=${codFruta}`, {
+  const response = await fetch(`${API_URL}/desgloseGastosCultivo?codFruta=${codFruta}&anioInicio=${anioInicio}`, {
     method: 'GET',
     headers: {
       'Content-Type': 'application/json',

@@ -10,14 +10,14 @@ import PListadoDesgloseGastos from './PListadoDesgloseGastos';
 
 export default function PDetalleCampo({ route }) {
 
-    const { campo = [] } = route.params ?? {};
+    const { anioInicio, campo = [] } = route.params ?? {};
 
 
     const [desgloseGastos, setDesgloseGastos] = useState({});
 
     const obtenerDesgloseGastos = async () => {
         try {
-            const data = await getDesgloseGastos(campo.campo);
+            const data = await getDesgloseGastos(campo.campo, anioInicio);
             setDesgloseGastos(data[String(campo.campo)] ?? null)
         } catch (error) {
             console.log('Error en la llamada desglose de gastos:', error)
@@ -26,7 +26,7 @@ export default function PDetalleCampo({ route }) {
 
     useEffect(() => {
         obtenerDesgloseGastos();
-    }, []);
+    }, [campo.campo, anioInicio]);
 
     const ingresos = Number(campo.ingresos || 0) * 1000;
     const gastos = Number(campo.gastos || 0) * 1000;
