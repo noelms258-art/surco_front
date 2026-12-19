@@ -1,6 +1,13 @@
+import { base } from '../../../src/styles/base';
+import { listas } from '../../../src/styles/listas';
+import { paleta } from '../../../src/styles/paleta';
+import { reportes } from '../../../src/styles/reportes';
 
 import { View, Text, StyleSheet, TouchableOpacity, ScrollView} from 'react-native';
 import { MaterialIcons, MaterialCommunityIcons } from '@expo/vector-icons';
+import PGraficaMargenCultivos from '../Graficas/PGraficaMargenCultivos';
+import PGraficaRendimientoCultivos from '../Graficas/PGraficaRendimientoCultivos';
+import PGraficaBeneficiosCultivos from '../Graficas/PGraficaBeneficiosCultivos';
 import { useState } from 'react';
 
 
@@ -69,24 +76,16 @@ export default function PDetalleCultivos({ route, navigation }) {
                         <Text style={styles.tituloGrafica}>
                             Beneficio por cultivo en €
                         </Text>
-
-                        {/* GRÁFICA PENDIENTE DE CREAR */}
-                        {/* <PGraficaBeneficiosCultivos
-                            graficaCultivos={cultivos}
-                        /> */}
+                        <PGraficaBeneficiosCultivos graficaCultivos={cultivos} />
                     </View>
                 )}
 
                 {tipoGrafica === "rendimiento" && (
                     <View>
                         <Text style={styles.tituloGrafica}>
-                            Rendimiento por cultivo
+                            Rendimiento por cultivo (miles de €/hng)
                         </Text>
-
-                        {/* GRÁFICA PENDIENTE DE CREAR */}
-                        {/* <PGraficaRendimientoCultivos
-                            graficaCultivos={cultivos}
-                        /> */}
+                        <PGraficaRendimientoCultivos graficaCultivos={cultivos} />
                     </View>
                 )}
 
@@ -95,11 +94,7 @@ export default function PDetalleCultivos({ route, navigation }) {
                         <Text style={styles.tituloGrafica}>
                             Margen por cultivo
                         </Text>
-
-                        {/* GRÁFICA PENDIENTE DE CREAR */}
-                        {/* <PGraficaMargenCultivos
-                            graficaCultivos={cultivos}
-                        /> */}
+                        <PGraficaMargenCultivos graficaCultivos={cultivos} />
                     </View>
                 )}
 
@@ -140,7 +135,7 @@ export default function PDetalleCultivos({ route, navigation }) {
                                 <MaterialCommunityIcons
                                     name="sprout"
                                     size={25}
-                                    color="#356B3D"/>
+                                    color={paleta.verde}/>
                             </View>
 
                             <View style={styles.infoCultivo}>
@@ -174,7 +169,7 @@ export default function PDetalleCultivos({ route, navigation }) {
                                 <MaterialIcons
                                     name="chevron-right"
                                     size={20}
-                                    color="#9A968C"/>
+                                    color={paleta.gris}/>
                             </View>
 
                         </View>
@@ -186,123 +181,25 @@ export default function PDetalleCultivos({ route, navigation }) {
 }
 
 const styles = StyleSheet.create({
-    container: {
-        flex: 1,
-        backgroundColor: '#F7F4EB'
-    },
-    contenido: {
-        padding: 12,
-        paddingBottom: 40,
-    },
-    tabs: {
-        flexDirection: "row",
-        gap: 10,
-        marginBottom: 16,
-    },
-    tab: {
-        flex: 1,
-        height: 50,
-        borderRadius: 14,
-        backgroundColor: "#FFFFFF",
-        borderWidth: 1,
-        borderColor: "#DDD8CE",
-        justifyContent: "center",
-        alignItems: "center",
-    },
-    tabActivo: {
-        backgroundColor: "#356B3D",
-        borderColor: "#356B3D",
-    },
-    textoTab: {
-        fontSize: 15,
-        color: "#928D82",
-    },
-    textoTabActivo: {
-        color: "#FFFFFF",
-        fontWeight: "bold",
-    },
-    cardGrafica: {
-        backgroundColor: "#FFFFFF",
-        borderRadius: 22,
-        padding: 16,
-        minHeight: 210,
-        marginBottom: 28,
-    },
-    tituloGrafica: {
-        fontSize: 13,
-        fontStyle: "italic",
-        color: "#928D82",
-    },
-    cabeceraDetalle: {
-        flexDirection: "row",
-        justifyContent: "space-between",
-        alignItems: "center",
-        marginBottom: 14,
-    },
-    tituloDetalle: {
-        fontSize: 22,
-        fontWeight: "bold",
-        color: "#356B3D",
-    },
-    textoEntrar: {
-        fontSize: 12,
-        fontStyle: "italic",
-        color: "#C18A4E",
-    },
-    cardCultivo: {
-        minHeight: 82,
-        backgroundColor: "#FFFFFF",
-        borderRadius: 20,
-        flexDirection: "row",
-        alignItems: "center",
-        paddingHorizontal: 16,
-        paddingVertical: 12,
-        marginBottom: 12,
-    },
-    iconoCultivo: {
-        width: 48,
-        height: 48,
-        borderRadius: 13,
-        backgroundColor: "#E3F0E1",
-        justifyContent: "center",
-        alignItems: "center",
-        marginRight: 14,
-    },
-    infoCultivo: {
-        flex: 1,
-    },
-    nombreCultivo: {
-        fontSize: 17,
-        fontWeight: "bold",
-        color: "#25302A",
-    },
-    descripcionCultivo: {
-        fontSize: 13,
-        color: "#99958D",
-        marginTop: 3,
-    },
-    datosCultivo: {
-        alignItems: "flex-end",
-        marginRight: 12,
-    },
-    beneficioCultivo: {
-        fontSize: 17,
-        fontWeight: "bold",
-        color: "#25302A",
-    },
-    margenCultivo: {
-        fontSize: 12,
-        color: "#99958D",
-        marginTop: 3,
-    },
-    arrow: {
-        width: 30,
-        height: 30,
-        borderRadius: 15,
-        borderWidth: 1,
-        borderColor: '#DFDBCF',
-        alignItems: 'center',
-        justifyContent: 'center',
-        marginLeft: 8,
-    },
+    container: base.pantalla,
+    contenido: reportes.contenido,
+    tabs: reportes.tabs,
+    tab: reportes.tab,
+    tabActivo: reportes.tabActivo,
+    textoTab: reportes.textoTab,
+    textoTabActivo: base.textoTabActivo,
+    cardGrafica: reportes.cardGrafica,
+    tituloGrafica: reportes.tituloGrafica,
+    cabeceraDetalle: reportes.cabeceraDetalle,
+    tituloDetalle: reportes.tituloDetalle,
+    textoEntrar: reportes.textoEntrar,
+    cardCultivo: reportes.tarjetaDetalle,
+    iconoCultivo: reportes.iconoDetalle,
+    infoCultivo: base.flexible,
+    nombreCultivo: reportes.textoResultado,
+    descripcionCultivo: reportes.descripcionDetalle,
+    datosCultivo: reportes.datosDetalle,
+    beneficioCultivo: reportes.textoResultado,
+    margenCultivo: reportes.margenDetalle,
+    arrow: listas.flecha,
 });

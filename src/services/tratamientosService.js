@@ -20,10 +20,20 @@ export async function insertTratamiento(tratamientos, codCampo) {
     const data = await response.json();
 
     console.log("RESPUESTA REAL:", data);
-    throw new Error("Error al insertar activos");
+    throw new Error(data.error || "No se pudieron guardar los tratamientos");
   }
 
   return await response.json();
+}
+
+export async function getOpcionesFito(campo) {
+  const token = await AsyncStorage.getItem('token');
+  const response = await fetch(`${API_URL}/tratamientos/opciones/${campo}`, {
+    headers: { Authorization: `Bearer ${token}` }
+  });
+  const data = await response.json();
+  if (!response.ok) throw new Error(data.error || 'No se pudieron cargar las compras');
+  return data;
 }
 
 export async function getProblemas(tipProblema) {
@@ -46,7 +56,7 @@ export async function getProblemas(tipProblema) {
   return await response.json();
 }
 
-export async function  getTipoProblemas() {
+export async function getTipoProblemas() {
   const token = await AsyncStorage.getItem("token");
   const response = await fetch(`${API_URL}/tipoProblemas`, {
     method: 'GET',
@@ -66,7 +76,7 @@ export async function  getTipoProblemas() {
   return await response.json();
 }
 
-export async function  getJustificaciones() {
+export async function getJustificaciones() {
   const token = await AsyncStorage.getItem("token");
   const response = await fetch(`${API_URL}/justificaciones`, {
     method: 'GET',
@@ -84,4 +94,24 @@ export async function  getJustificaciones() {
   }
 
   return await response.json();
+}
+
+export async function getEficacias() {
+  const token = await AsyncStorage.getItem("token");
+  const response = await fetch(`${API_URL}/eficaciaTrat`, {
+    method: 'GET',
+    headers: {
+      'Content-Type': 'application/json',
+      "Authorization": `Bearer ${token}`
+    },
+  });
+  const data = await response.json();
+
+  console.log("RESPUESTA REAL:", data);
+
+  if (!response.ok) {
+    throw new Error("Error al obtener las eficacias");
+  }
+
+  return data;
 }

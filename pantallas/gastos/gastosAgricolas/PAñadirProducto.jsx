@@ -1,9 +1,12 @@
+import { base } from '../../../src/styles/base';
+import { formularios } from '../../../src/styles/formularios';
 import { StyleSheet, View, Text, Pressable, Modal, TouchableOpacity, TextInput, ScrollView } from 'react-native';
 import { useState, useEffect } from 'react';
 import { getProductos, getProductosClases } from '../../../src/services/productosService';
 import Toast from 'react-native-toast-message';
 import DateTimePicker from '@react-native-community/datetimepicker';
 import DropDownPicker from 'react-native-dropdown-picker';
+import { selectorProps, cerrarSelectoresFuera } from '../../../src/utils/selectorScroll';
 
 
 export default function PAñadirProducto({ navigation, route }) {
@@ -144,9 +147,15 @@ export default function PAñadirProducto({ navigation, route }) {
     }, [gastoEditar, valorProd]);
 
     return (
-        <ScrollView style={styles.container}
+        <ScrollView
+            {...cerrarSelectoresFuera(
+                openClase && setOpenClase,
+                openProd && setOpenProd,
+            )} style={styles.container}
             contentContainerStyle={styles.content}
-            showsVerticalScrollIndicator={false}>
+            showsVerticalScrollIndicator={false}
+            nestedScrollEnabled={true}
+            keyboardShouldPersistTaps="handled">
             <View style={styles.card}>
                 <View style={[styles.objeto, { zIndex: 3000 }]}>
                     <View style={styles.fila}>
@@ -173,20 +182,7 @@ export default function PAñadirProducto({ navigation, route }) {
 
                             placeholder="Seleccione una clase"
 
-                            placeholderStyle={{
-                                color: '#AFA99D',
-                            }}
-
-                            style={styles.picker}
-
-                            dropDownContainerStyle={{
-                                backgroundColor: '#FFFFFF',
-                                borderColor: '#ddd',
-                                borderWidth: 1,
-                                borderRadius: 8,
-                            }}
-
-                            listMode="SCROLLVIEW" />
+                            {...selectorProps(setOpenClase)} />
                     </View>
 
                     <Modal
@@ -260,20 +256,8 @@ export default function PAñadirProducto({ navigation, route }) {
 
                             disabled={!selClase}
                             placeholder="Seleccione un producto"
-                            placeholderStyle={{
-                                color: '#AFA99D',
-                            }}
 
-                            style={styles.picker}
-
-                            dropDownContainerStyle={{
-                                backgroundColor: '#FFFFFF',
-                                borderColor: '#ddd',
-                                borderWidth: 1,
-                                borderRadius: 8,
-                            }}
-
-                            listMode="SCROLLVIEW"/>
+                            {...selectorProps(setOpenProd)}/>
                     </View>
 
                     <Modal
@@ -387,158 +371,29 @@ export default function PAñadirProducto({ navigation, route }) {
 }
 
 const styles = StyleSheet.create({
-    container: {
-        flex: 1, backgroundColor: '#F7F4EB',
-        // justifyContent: 'center',
-        padding: 16
-    },
-    content: {
-        paddingTop: 17, paddingBottom: 30,
-    },
-    pickerContainer: {
-        width: '100%',
-    },
-    picker: {
-        width: '100%',
-        height: 47,
-        backgroundColor: '#FFFFFF',
-        borderWidth: 1,
-        borderColor: '#ddd',
-        borderRadius: 8,
-        paddingHorizontal: 12,
-    },
-    texto: {
-        fontSize: 16,
-        marginBottom: 5,
-        color: '#333',
-        fontWeight: '500'
-    },
-    objeto: {
-        flex: 1
-    },
-    fila: {
-        flexDirection: 'row',
-        alignItems: 'center'
-    },
-    infoIcon: {
-        width: 22,
-        height: 22,
-        borderRadius: 11,
-        borderWidth: 1,
-        borderColor: '#2F5D3A',
-        alignItems: 'center',
-        justifyContent: 'center',
-        marginLeft: 4
-    },
-    modalInfo: {
-        flex: 1,
-        backgroundColor: 'rgba(0,0,0,0.3)',
-        justifyContent: 'center',
-        padding: 20
-    },
-    modalContent: {
-        backgroundColor: '#F7F3EE',
-        borderRadius: 14,
-        padding: 16,
-        borderWidth: 1,
-        borderColor: '#2F5D3A'
-    },
-    modalCabecera: {
-        flexDirection: 'row',
-        justifyContent: 'space-between',
-        alignItems: 'center',
-        marginBottom: 8
-    },
-    textoInfo: {
-        fontSize: 13,
-        color: '#444'
-    },
-    cerrar: {
-        fontSize: 16,
-        color: '#2F5D3A'
-    },
-    textInput: {
-        backgroundColor: '#fff',
-        padding: 12,
-        borderRadius: 8,
-        borderWidth: 1,
-        borderColor: '#ddd',
-        alignItems: 'center'
-    },
-    buttonGuardar: {
-        width: '100%',
-        height: 49,
+    container: base.pantallaConMargen,
+    content: base.contenido,
+    pickerContainer: base.anchoCompleto,
+    texto: formularios.etiqueta,
+    objeto: base.flexible,
+    fila: base.filaCentrada,
+    infoIcon: formularios.iconoAyuda,
+    modalInfo: formularios.fondoModal,
+    modalContent: formularios.modalAyuda,
+    modalCabecera: base.cabeceraFila,
+    textoInfo: formularios.textoInfo,
+    cerrar: formularios.cerrarAyuda,
+    textInput: formularios.entrada,
+    buttonGuardar: formularios.guardar,
+    buttonCancelar: formularios.cancelar,
+    textGuardar: formularios.textoGuardar,
+    textCancelar: formularios.textoCancelar,
+    card: formularios.tarjetaFormulario,
+    dobleFila: formularios.dobleFila,
+    divider: formularios.separador,
+    totalContainer: formularios.totalContainer,
 
-        backgroundColor: '#E1EEDC',
+    totalLabel: base.textoSecundario,
 
-        borderRadius: 11,
-
-        alignItems: 'center',
-        justifyContent: 'center',
-
-        marginTop: 11,
-    },
-    buttonCancelar: {
-        height: 55,
-        alignItems: 'center',
-        justifyContent: 'center',
-        marginTop: 5,
-    },
-    textGuardar: {
-        color: '#37653A',
-        fontWeight: '700',
-        fontSize: 15,
-    },
-    textCancelar: {
-        fontSize: 15,
-        fontWeight: '600',
-        color: '#918B7F',
-    },
-    card: {
-        backgroundColor: '#FFFFFF',
-        borderRadius: 18,
-        paddingHorizontal: 16,
-        paddingTop: 17,
-        paddingBottom: 16,
-        borderWidth: 1,
-        borderColor: '#F0ECE2',
-        elevation: 2,
-        shadowColor: '#000',
-        shadowOffset: {
-            width: 0,
-            height: 2,
-        },
-        shadowOpacity: 0.05,
-        shadowRadius: 4,
-    },
-    dobleFila: {
-        flexDirection: 'row',
-        gap: 11,
-    },
-    divider: {
-        height: 1,
-        backgroundColor: '#E5DFD1',
-
-        marginTop: 15,
-        marginBottom: 12,
-    },
-    totalContainer: {
-        flexDirection: 'row',
-
-        justifyContent: 'flex-end',
-        alignItems: 'center',
-
-        gap: 10,
-    },
-
-    totalLabel: {
-        fontSize: 12,
-        color: '#918B7F',
-    },
-
-    totalValue: {
-        fontSize: 20,
-        fontWeight: '700',
-        color: '#37653A',
-    },
+    totalValue: formularios.totalValue,
 })

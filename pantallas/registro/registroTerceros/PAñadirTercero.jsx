@@ -1,3 +1,5 @@
+import { base } from '../../../src/styles/base';
+import { formularios } from '../../../src/styles/formularios';
 import { StyleSheet, View, Text, TouchableOpacity, TextInput, ScrollView } from 'react-native';
 import { useState, useEffect } from 'react';
 import Toast from 'react-native-toast-message';
@@ -225,130 +227,24 @@ export default function PAñadirTercero({ navigation, route }) {
 }
 
 const styles = StyleSheet.create({
-    container: {
-        flex: 1, backgroundColor: '#F7F4EB',
-        // justifyContent: 'center',
-        padding: 16
-    },
-    content: {
-        paddingTop: 17, paddingBottom: 30,
-    },
-    pickerContainer: {
-        width: '100%',
-    },
-    texto: {
-        fontSize: 16,
-        marginBottom: 5,
-        color: '#333',
-        fontWeight: '500'
-    },
-    objeto: {
-        flex: 1,
-        marginBottom: 15,
-    },
-    fila: {
-        flexDirection: 'row',
-        alignItems: 'center'
-    },
-    infoIcon: {
-        width: 22,
-        height: 22,
-        borderRadius: 11,
-        borderWidth: 1,
-        borderColor: '#2F5D3A',
-        alignItems: 'center',
-        justifyContent: 'center',
-        marginLeft: 4
-    },
+    container: base.pantallaConMargen,
+    content: base.contenido,
+    pickerContainer: base.anchoCompleto,
+    texto: formularios.etiqueta,
+    objeto: formularios.campo,
+    fila: base.filaCentrada,
+    infoIcon: formularios.iconoAyuda,
 
-    textoInfo: {
-        fontSize: 13,
-        color: '#444'
-    },
-    cerrar: {
-        fontSize: 16,
-        color: '#2F5D3A'
-    },
-    picker: {
-        width: '100%',
-        height: 47,
-
-        backgroundColor: '#FFFFFF',
-
-        borderWidth: 1,
-        borderColor: '#ddd',
-        borderRadius: 8,
-
-        paddingHorizontal: 12,
-    },
-    textInput: {
-        backgroundColor: '#fff',
-        padding: 12,
-        borderRadius: 8,
-        borderWidth: 1,
-        borderColor: '#ddd',
-        alignItems: 'center'
-    },
-    card: {
-        backgroundColor: '#FFFFFF',
-        borderRadius: 18,
-        paddingHorizontal: 16,
-        paddingTop: 17,
-        paddingBottom: 16,
-        borderWidth: 1,
-        borderColor: '#F0ECE2',
-        elevation: 2,
-        shadowColor: '#000',
-        shadowOffset: {
-            width: 0,
-            height: 2,
-        },
-        shadowOpacity: 0.05,
-        shadowRadius: 4,
-    },
-    dobleFila: {
-        flexDirection: 'row',
-        gap: 11,
-    },
-    divider: {
-        height: 1,
-        backgroundColor: '#E5DFD1',
-
-        marginTop: 15,
-        marginBottom: 12,
-    },
-    buttonGuardar: {
-        width: '100%',
-        height: 49,
-
-        backgroundColor: '#E1EEDC',
-
-        borderRadius: 11,
-
-        alignItems: 'center',
-        justifyContent: 'center',
-
-        marginTop: 11,
-    },
-    buttonCancelar: {
-        height: 55,
-        alignItems: 'center',
-        justifyContent: 'center',
-        marginTop: 5,
-    },
-    textGuardar: {
-        color: '#37653A',
-        fontWeight: '700',
-        fontSize: 15,
-    },
-    textCancelar: {
-        fontSize: 15,
-        fontWeight: '600',
-        color: '#918B7F',
-    },
-    inputError: {
-        borderColor: '#DC3545',
-        borderWidth: 2,
-        backgroundColor: '#FFF5F5',
-    },
+    textoInfo: formularios.textoInfo,
+    cerrar: formularios.cerrarAyuda,
+    picker: formularios.picker,
+    textInput: formularios.entrada,
+    card: formularios.tarjetaFormulario,
+    dobleFila: formularios.dobleFila,
+    divider: formularios.separador,
+    buttonGuardar: formularios.guardar,
+    buttonCancelar: formularios.cancelar,
+    textGuardar: formularios.textoGuardar,
+    textCancelar: formularios.textoCancelar,
+    inputError: formularios.error,
 })

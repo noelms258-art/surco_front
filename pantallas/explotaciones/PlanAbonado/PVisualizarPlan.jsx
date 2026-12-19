@@ -1,3 +1,6 @@
+import { base } from '../../../src/styles/base';
+import { listas } from '../../../src/styles/listas';
+import { paleta } from '../../../src/styles/paleta';
 import React, { useState, useEffect } from 'react';
 import {
     View,
@@ -118,7 +121,7 @@ export default function PVisualizarPlan({ navigation, route }) {
                                     )}>
                                 <Text style={styles.tituloMes}> {mes} </Text>
                                 <View style={styles.arrow}>
-                                    <Ionicons name="chevron-forward" size={17} color="#9A968C" />
+                                    <Ionicons name="chevron-forward" size={17} color={paleta.gris} />
                                 </View>
                             </Pressable>
                             {abierto && (
@@ -206,7 +209,7 @@ export default function PVisualizarPlan({ navigation, route }) {
 const styles = StyleSheet.create({
     container: {
         flex: 1,
-        backgroundColor: '#F7F4EB',
+        backgroundColor: paleta.fondo,
         paddingHorizontal: 14,
         paddingTop: 14,
     },
@@ -214,13 +217,13 @@ const styles = StyleSheet.create({
         flexDirection: 'row',
         alignSelf: 'center',
         marginBottom: 14,
-        backgroundColor: '#FFFFFF',
+        backgroundColor: paleta.superficie,
         borderWidth: 1,
-        borderColor: '#DFDBCF',
+        borderColor: paleta.bordeIcono,
         borderRadius: 7,
         padding: 3,
         elevation: 1,
-        shadowColor: '#000',
+        shadowColor: paleta.negro,
         shadowOffset: {
             width: 0,
             height: 1,
@@ -234,32 +237,25 @@ const styles = StyleSheet.create({
         alignItems: 'center',
         justifyContent: 'center',
         borderRadius: 5,
-        backgroundColor: '#FFFFFF',
+        backgroundColor: paleta.superficie,
     },
-    tabActiva: {
-        backgroundColor: '#78B77B',
-    },
+    tabActiva: base.tabActiva,
     textoTab: {
         fontSize: 13,
         color: '#AAA69C',
     },
-    textoTabActivo: {
-        color: '#FFFFFF',
-        fontWeight: '700',
-    },
-    contenido: {
-        flex: 1,
-    },
+    textoTabActivo: base.textoActivo,
+    contenido: base.flexible,
     accordion: {
         width: '100%',
-        backgroundColor: '#FFFFFF',
+        backgroundColor: paleta.superficie,
         borderRadius: 10,
         borderWidth: 1,
         borderColor: '#DDD9D0',
         marginBottom: 9,
         overflow: 'hidden',
         elevation: 1,
-        shadowColor: '#000',
+        shadowColor: paleta.negro,
         shadowOffset: {
             width: 0,
             height: 1,
@@ -273,7 +269,7 @@ const styles = StyleSheet.create({
         flexDirection: 'row',
         alignItems: 'center',
         justifyContent: 'space-between',
-        backgroundColor: '#FFFFFF',
+        backgroundColor: paleta.superficie,
     },
     tituloMes: {
         fontSize: 17,
@@ -285,7 +281,7 @@ const styles = StyleSheet.create({
         height: 27,
         borderRadius: 14,
         backgroundColor: '#E8F5E9',
-        color: '#37653A',
+        color: paleta.primario,
         fontSize: 17,
         fontWeight: '700',
         textAlign: 'center',
@@ -306,24 +302,20 @@ const styles = StyleSheet.create({
         borderBottomWidth: 1,
         borderBottomColor: '#EEE8DC',
     },
-    filaFinal: {
-        borderBottomWidth: 0,
-    },
+    filaFinal: base.ultimaFila,
     textoProducto: {
         flex: 1,
         fontSize: 13,
         fontWeight: '600',
-        color: '#1F2A24',
+        color: paleta.texto,
         marginRight: 12,
     },
     valor: {
         fontSize: 13,
         fontWeight: '700',
-        color: '#37653A',
+        color: paleta.primario,
     },
-    seccionNutr: {
-        marginTop: 8,
-    },
+    seccionNutr: base.margenSuperior,
     subtituloNutr: {
         fontSize: 15,
         fontWeight: '700',
@@ -333,17 +325,9 @@ const styles = StyleSheet.create({
     },
     sinDatos: {
         fontSize: 13,
-        color: '#918B7F',
+        color: paleta.secundario,
         textAlign: 'center',
         paddingVertical: 14,
     },
-    arrow: {
-        width: 30,
-        height: 30,
-        borderRadius: 15,
-        borderWidth: 1,
-        borderColor: '#DFDBCF',
-        alignItems: 'center',
-        justifyContent: 'center',
-    },
+    arrow: listas.flechaCampo,
 });

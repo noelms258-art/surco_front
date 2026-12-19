@@ -1,3 +1,7 @@
+import { base } from '../../../src/styles/base';
+import { formularios } from '../../../src/styles/formularios';
+import { listas } from '../../../src/styles/listas';
+import { paleta } from '../../../src/styles/paleta';
 import {
     StyleSheet,
     View,
@@ -104,7 +108,7 @@ export default function PRegistroActivos({ navigation, route }) {
                     <Ionicons
                         name="add"
                         size={25}
-                        color="#69B878"/>
+                        color={paleta.iconoNuevo}/>
                 </TouchableOpacity>
 
 
@@ -127,64 +131,14 @@ export default function PRegistroActivos({ navigation, route }) {
 
 const styles = StyleSheet.create({
 
-    container: {
-        flex: 1,
-        backgroundColor: '#F7F4EB',
-        padding: 16,
-    },
-    content: {
-        paddingTop: 17,
-        paddingBottom: 30,
-    },
-    card: {
-        width: '70%',
-        backgroundColor: '#FFFFFF',
-        padding: 15,
-        borderRadius: 8,
-        alignItems: 'center',
-        alignSelf: 'center',
-        marginTop: 10,
-        marginBottom: 20,
-    },
-    textCard: {
-        color: '#444',
-        fontWeight: 'bold',
-    },
-    addIcono: {
-        alignItems: 'center',
-        justifyContent: 'center',
-        paddingVertical: 14,
-    },
-    icon: {
-        width: 42,
-        height: 42,
-        borderRadius: 21,
-        borderWidth: 1,
-        borderColor: '#69B878',
-        alignItems: 'center',
-        justifyContent: 'center',
-        marginBottom: 9,
-    },
-    textNvProd: {
-        color: '#99968E',
-        fontSize: 12,
-
-        fontStyle: 'italic',
-        fontWeight: '400',
-    },
-    buttonGuardar: {
-        width: '100%',
-        height: 49,
-        backgroundColor: '#E1EEDC',
-        borderRadius: 11,
-        alignItems: 'center',
-        justifyContent: 'center',
-        marginTop: 11,
-    },
-    textGuardar: {
-        color: '#37653A',
-        fontWeight: '700',
-        fontSize: 15,
-    },
+    container: base.pantallaConMargen,
+    content: base.contenido,
+    card: base.tarjeta,
+    textCard: listas.textoTarjeta,
+    addIcono: listas.agregar,
+    icon: listas.icono,
+    textNvProd: listas.textoNuevo,
+    buttonGuardar: formularios.guardar,
+    textGuardar: formularios.textoGuardar,
 
 });

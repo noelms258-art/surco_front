@@ -1,3 +1,5 @@
+import { graficas } from '../../../src/styles/graficas';
+import { paleta } from '../../../src/styles/paleta';
 import { View, Text, StyleSheet } from 'react-native';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import SvgChart, { SVGRenderer } from '@wuba/react-native-echarts/svgChart';
@@ -70,11 +72,11 @@ function GraficaBarrasMargen({ datos, ancho, altura, minEje, maxEje }) {
             axisLine: {
                 show: true,
                 onZero: true,
-                lineStyle: { color: '#EEE9E1' },
+                lineStyle: { color: paleta.arena },
             },
             axisTick: { show: false },
             axisLabel: {
-                color: '#9A978F',
+                color: paleta.grisSuave,
                 fontSize: 10,
                 formatter: value => String(Math.round(Number(value))),
             },
@@ -83,11 +85,11 @@ function GraficaBarrasMargen({ datos, ancho, altura, minEje, maxEje }) {
         yAxis: {
             type: 'category',
             inverse: true,
-            data: datos.map(campo => campo.nomCampo),
+            data: datos.map(campo => campo.nombre),
             axisLine: { show: false },
             axisTick: { show: false },
             axisLabel: {
-                color: '#77736D',
+                color: paleta.grisOscuro,
                 fontSize: 10,
                 width: 105,
                 overflow: 'truncate',
@@ -110,7 +112,7 @@ function GraficaBarrasMargen({ datos, ancho, altura, minEje, maxEje }) {
                 label: {
                     show: true,
                     distance: 4,
-                    color: '#77736D',
+                    color: paleta.grisOscuro,
                     fontSize: 10,
                     formatter: params => {
                         const valor = Number(params.value);
@@ -142,18 +144,26 @@ function GraficaBarrasMargen({ datos, ancho, altura, minEje, maxEje }) {
 }
 
 export default function PGraficaMargenCampo({ graficaCampos = [] }) {
+    return <GraficaMargen registros={graficaCampos} categoria="campo" />;
+}
+
+export function GraficaMargen({ registros, categoria }) {
     const [anchoGrafica, setAnchoGrafica] = useState(0);
 
-    const datosMargen = useMemo(() => graficaCampos.map((campo) => {
-        const ingresos = Number(campo.ingresos || 0);
-        const gastos = Number(campo.gastos || 0);
+    const datosMargen = useMemo(() => registros.map((registro) => {
+        const ingresos = Number(registro.ingresos || 0);
+        const gastos = Number(registro.gastos || 0);
 
         const margen = ingresos > 0
             ? ((ingresos - gastos) / ingresos) * 100
             : 0;
 
-        return { ...campo, margen };
-    }), [graficaCampos]);
+        const nombre = categoria === 'cultivo'
+            ? (registro.nomFruta ?? `Cultivo ${registro.codFruta}`)
+            : registro.nomCampo;
+
+        return { nombre, margen };
+    }), [registros, categoria]);
 
     const numeroCamposVisuales = Math.max(
         datosMargen.length,
@@ -193,7 +203,7 @@ export default function PGraficaMargenCampo({ graficaCampos = [] }) {
                     ) : (
                         <View style={styles.sinDatos}>
                             <Text style={styles.sinDatosTitulo}>
-                                No hay datos económicos por campo
+                                No hay datos económicos por {categoria}
                             </Text>
                             <Text style={styles.sinDatosTexto}>
                                 El margen aparecerá aquí cuando haya movimientos registrados.
@@ -207,48 +217,12 @@ export default function PGraficaMargenCampo({ graficaCampos = [] }) {
 }
 
 const styles = StyleSheet.create({
-    contenedor: {
-        alignItems: 'center',
-        paddingBottom: 10,
-    },
-    cardGrafica: {
-        width: '100%',
-        backgroundColor: 'white',
-        borderRadius: 18,
-        padding: 16,
-        borderColor: '#e5e2da',
-    },
-    cabecera: {
-        flexDirection: 'row',
-        justifyContent: 'space-between',
-        alignItems: 'center',
-        marginBottom: 5,
-    },
-    titulo: {
-        fontSize: 13,
-        color: '#444',
-    },
-    grafica: {
-        marginTop: 4,
-        width: '100%',
-    },
-    sinDatos: {
-        flex: 1,
-        minHeight: 140,
-        justifyContent: 'center',
-        alignItems: 'center',
-        paddingHorizontal: 20,
-    },
-    sinDatosTitulo: {
-        fontSize: 13,
-        color: '#555',
-        marginBottom: 6,
-        textAlign: 'center',
-    },
-    sinDatosTexto: {
-        fontSize: 11,
-        color: '#99958D',
-        textAlign: 'center',
-        lineHeight: 16,
-    },
+    contenedor: graficas.contenedor,
+    cardGrafica: graficas.cardGrafica,
+    cabecera: graficas.cabecera,
+    titulo: graficas.titulo,
+    grafica: graficas.grafica,
+    sinDatos: graficas.sinDatos,
+    sinDatosTitulo: graficas.sinDatosTitulo,
+    sinDatosTexto: graficas.sinDatosTexto,
 });

@@ -1,3 +1,5 @@
+import { base } from '../../../src/styles/base';
+import { formularios } from '../../../src/styles/formularios';
 import { StyleSheet, View, TouchableOpacity, Text, ScrollView, TextInput } from 'react-native';
 import { useState, useEffect } from 'react';
 import Toast from 'react-native-toast-message';
@@ -6,6 +8,7 @@ import { getTipIngresos } from '../../../src/services/ingresosService';
 import { getCamposByUser } from '../../../src/services/usuariosServices';
 import DateTimePicker from '@react-native-community/datetimepicker';
 import DropDownPicker from 'react-native-dropdown-picker';
+import { selectorProps, cerrarSelectoresFuera } from '../../../src/utils/selectorScroll';
 
 export default function PAñadirIngreso({ navigation, route }) {
 
@@ -242,10 +245,15 @@ export default function PAñadirIngreso({ navigation, route }) {
 
     return (
         <ScrollView
+            {...cerrarSelectoresFuera(
+                openTipIngreso && setOpenTipIngreso,
+                openCampo && setOpenCampo,
+            )}
             style={styles.container}
             contentContainerStyle={styles.content}
             showsVerticalScrollIndicator={false}
-            keyboardShouldPersistTaps="handled">
+            keyboardShouldPersistTaps="handled"
+            nestedScrollEnabled={true}>
             <View style={styles.card}>
                 <View style={[styles.objeto, { zIndex: 3000 }]}>
                     <View style={styles.fila}>
@@ -287,18 +295,7 @@ export default function PAñadirIngreso({ navigation, route }) {
                             }}
 
                             placeholder="Seleccione un ingreso"
-
-                            placeholderStyle={{
-                                color: '#AFA99D',
-                            }}
-                            style={styles.picker}
-                            dropDownContainerStyle={{
-                                backgroundColor: '#FFFFFF',
-                                borderColor: '#ddd',
-                                borderWidth: 1,
-                                borderRadius: 8,
-                            }}
-                            listMode="SCROLLVIEW" />
+                            {...selectorProps(setOpenTipIngreso)} />
                     </View>
                 </View>
 
@@ -348,20 +345,7 @@ export default function PAñadirIngreso({ navigation, route }) {
 
                             placeholder="Seleccione un campo"
 
-                            placeholderStyle={{
-                                color: '#AFA99D',
-                            }}
-
-                            style={styles.picker}
-
-                            dropDownContainerStyle={{
-                                backgroundColor: '#FFFFFF',
-                                borderColor: '#ddd',
-                                borderWidth: 1,
-                                borderRadius: 8,
-                            }}
-
-                            listMode="SCROLLVIEW" />
+                            {...selectorProps(setOpenCampo)} />
                     </View>
                 </View>
 
@@ -409,124 +393,25 @@ export default function PAñadirIngreso({ navigation, route }) {
 
 const styles = StyleSheet.create({
 
-    container: {
-        flex: 1,
-        backgroundColor: '#F7F4EB',
-        padding: 16,
-    },
-    content: {
-        paddingTop: 17,
-        paddingBottom: 30,
-    },
-    card: {
-        backgroundColor: '#FFFFFF',
-        borderRadius: 18,
-        paddingHorizontal: 16,
-        paddingTop: 17,
-        paddingBottom: 16,
-        borderWidth: 1,
-        borderColor: '#F0ECE2',
-        elevation: 2,
-        shadowColor: '#000',
-        shadowOffset: {
-            width: 0,
-            height: 2,
-        },
-        shadowOpacity: 0.05,
-        shadowRadius: 4,
-    },
-    objeto: {
-        flex: 1,
-        marginBottom: 15
-    },
-    fila: {
-        flexDirection: 'row',
-        alignItems: 'center'
-    },
-    texto: {
-        fontSize: 15,
-        color: '#37653A',
-        fontWeight: '700',
-    },
-    pickerContainer: {
-        width: '100%',
-    },
-    picker: {
-        width: '100%',
-        height: 47,
-        backgroundColor: '#FFFFFF',
-        borderWidth: 1,
-        borderColor: '#ddd',
-        borderRadius: 8,
-        paddingHorizontal: 12,
-    },
-    dobleFila: {
-        flexDirection: 'row',
-        gap: 11,
-    },
-    textInput: {
-        backgroundColor: '#fff',
-        padding: 12,
-        borderRadius: 8,
-        borderWidth: 1,
-        borderColor: '#ddd',
-        alignItems: 'center'
-    },
-    divider: {
-        height: 1,
-        backgroundColor: '#E5DFD1',
+    container: base.pantallaConMargen,
+    content: base.contenido,
+    card: formularios.tarjetaFormulario,
+    objeto: formularios.campo,
+    fila: base.filaCentrada,
+    texto: formularios.etiquetaCampo,
+    pickerContainer: base.anchoCompleto,
+    dobleFila: formularios.dobleFila,
+    textInput: formularios.entrada,
+    divider: formularios.separador,
+    totalContainer: formularios.totalContainer,
 
-        marginTop: 15,
-        marginBottom: 12,
-    },
-    totalContainer: {
-        flexDirection: 'row',
+    totalLabel: base.textoSecundario,
 
-        justifyContent: 'flex-end',
-        alignItems: 'center',
-
-        gap: 10,
-    },
-
-    totalLabel: {
-        fontSize: 12,
-        color: '#918B7F',
-    },
-
-    totalValue: {
-        fontSize: 20,
-        fontWeight: '700',
-        color: '#37653A',
-    },
+    totalValue: formularios.totalValue,
 
     //BOTONES
-    buttonGuardar: {
-        width: '100%',
-        height: 49,
-
-        backgroundColor: '#E1EEDC',
-
-        borderRadius: 11,
-
-        alignItems: 'center',
-        justifyContent: 'center',
-
-        marginTop: 11,
-    },
-    buttonCancelar: {
-        height: 55,
-        alignItems: 'center',
-        justifyContent: 'center',
-        marginTop: 5,
-    },
-    textGuardar: {
-        color: '#37653A',
-        fontWeight: '700',
-        fontSize: 15,
-    },
-    textCancelar: {
-        fontSize: 15,
-        fontWeight: '600',
-        color: '#918B7F',
-    },
+    buttonGuardar: formularios.guardar,
+    buttonCancelar: formularios.cancelar,
+    textGuardar: formularios.textoGuardar,
+    textCancelar: formularios.textoCancelar,
 });

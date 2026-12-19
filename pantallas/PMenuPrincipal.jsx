@@ -1,3 +1,6 @@
+import { base } from '../src/styles/base';
+import { listas } from '../src/styles/listas';
+import { paleta } from '../src/styles/paleta';
 import { View, Text, StyleSheet, Pressable, ScrollView } from 'react-native';
 import { Entypo, FontAwesome5, MaterialIcons } from '@expo/vector-icons';
 
@@ -16,7 +19,7 @@ export default function PMenuPrincipal({ navigation }) {
           <MaterialIcons
             name="euro-symbol"
             size={23}
-            color="#37653A" />
+            color={paleta.primario} />
         </View>
 
         <View style={styles.textContainer}>
@@ -30,7 +33,7 @@ export default function PMenuPrincipal({ navigation }) {
           <MaterialIcons
             name="chevron-right"
             size={20}
-            color="#9A968C" />
+            color={paleta.gris} />
         </View>
       </Pressable>
 
@@ -55,7 +58,7 @@ export default function PMenuPrincipal({ navigation }) {
           <MaterialIcons
             name="chevron-right"
             size={20}
-            color="#9A968C" />
+            color={paleta.gris} />
         </View>
       </Pressable>
 
@@ -81,7 +84,7 @@ export default function PMenuPrincipal({ navigation }) {
           <MaterialIcons
             name="chevron-right"
             size={20}
-            color="#9A968C" />
+            color={paleta.gris} />
         </View>
       </Pressable>
 
@@ -92,7 +95,7 @@ export default function PMenuPrincipal({ navigation }) {
           <Entypo
             name="folder"
             size={21}
-            color="#C0BBD0" />
+            color={paleta.lavanda} />
         </View>
 
         <View style={styles.textContainer}>
@@ -107,7 +110,7 @@ export default function PMenuPrincipal({ navigation }) {
           <MaterialIcons
             name="chevron-right"
             size={20}
-            color="#9A968C" />
+            color={paleta.gris} />
         </View>
       </Pressable>
     </ScrollView>
@@ -117,103 +120,28 @@ export default function PMenuPrincipal({ navigation }) {
 
 const styles = StyleSheet.create({
 
-  container: {
-    flex: 1, backgroundColor: '#F7F4EB',
-  },
-  content: {
-    paddingTop: 17, paddingBottom: 30,
-  },
-  button: {
-    width: '92%', minHeight: 80,
-    alignSelf: 'center',
-    backgroundColor: '#FFFFFF',
-    borderRadius: 16,
-    flexDirection: 'row', alignItems: 'center',
-    paddingHorizontal: 13, paddingVertical: 10,
-    marginBottom: 11,
-    borderWidth: 1, borderColor: '#F0ECE2',
-    elevation: 2,
-    shadowColor: '#000', shadowOffset: {
-      width: 0, height: 2,
-    }, shadowOpacity: 0.05, shadowRadius: 4,
-  },
-  buttonPressed: {
-    opacity: 0.7,
-  },
-  iconContainer: {
-    width: 48, height: 48,
-    borderRadius: 14,
-    alignItems: 'center', justifyContent: 'center',
-    marginRight: 13,
-  },
-  iconGastos: {
-    backgroundColor: '#E4EFE0',
-  },
-  iconCampos: {
-    backgroundColor: '#F5EADF',
-  },
-  iconReportes: {
-    backgroundColor: '#FDF3D6',
-  },
-  iconDatos: {
-    backgroundColor: '#F2EFEF',
-  },
-  textContainer: {
-    flex: 1,
-  },
-  textButton: {
-    fontSize: 16, fontWeight: '700', color: '#1F2A24', marginBottom: 1,
-  },
-  description: {
-    fontSize: 12, fontStyle: 'italic', color: '#918B7F', lineHeight: 16,
-  },
-  arrow: {
-    width: 30, height: 30,
-    borderRadius: 15,
-    borderWidth: 1, borderColor: '#DFDBCF',
-    alignItems: 'center', justifyContent: 'center',
-    marginLeft: 8,
-  },
-  buttonDisabled: {
-    backgroundColor: '#FAF8F3', elevation: 0,
-    shadowOpacity: 0,
-    marginBottom: 16,
-  },
-  textDisabled: {
-    fontSize: 16, fontWeight: '700', color: '#A0A39B',
-  },
-  accountCard: {
-    width: '92%', alignSelf: 'center',
-    backgroundColor: '#FBFAF5',
-    borderWidth: 1, borderColor: '#E5DFD1',
-    borderRadius: 17,
-    padding: 15,
-  },
-  accountHeader: {
-    flexDirection: 'row', alignItems: 'center',
-  },
-  userIcon: {
-    width: 36, height: 36,
-    borderRadius: 10,
-    backgroundColor: '#E4EFE0',
-    alignItems: 'center', justifyContent: 'center',
-    marginRight: 8,
-  },
-  accountInfo: {
-    flex: 1,
-  },
-  accountName: {
-    fontSize: 13, fontWeight: '700', color: '#1F2A24',
-  },
-  accountDescription: {
-    fontSize: 12, color: '#918B7F', marginTop: 2,
-  },
-  divider: {
-    height: 1, backgroundColor: '#E5DFD1',
-    marginVertical: 9,
-  },
-  exerciseText: {
-    fontSize: 12, lineHeight: 18, color: '#918B7F',
-  },
+  container: base.pantalla,
+  content: base.contenido,
+  button: listas.botonMenu,
+  buttonPressed: listas.pulsado,
+  iconContainer: listas.iconoMenu,
+  iconGastos: listas.iconGastos,
+  iconCampos: listas.iconCampos,
+  iconReportes: listas.iconReportes,
+  iconDatos: listas.iconoDatos,
+  textContainer: base.flexible,
+  textButton: listas.textoAccion,
+  description: listas.descripcion,
+  arrow: listas.flecha,
+  buttonDisabled: listas.buttonDisabled,
+  textDisabled: listas.textDisabled,
+  accountCard: listas.accountCard,
+  accountHeader: base.filaCentrada,
+  userIcon: listas.userIcon,
+  accountInfo: base.flexible,
+  accountName: base.textoDestacado,
+  accountDescription: listas.accountDescription,
+  divider: listas.separadorCuenta,
+  exerciseText: listas.exerciseText,
 
 });

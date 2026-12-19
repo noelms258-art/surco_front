@@ -1,3 +1,6 @@
+import { base } from '../../../src/styles/base';
+import { formularios } from '../../../src/styles/formularios';
+import { planAbonado } from '../../../src/styles/planAbonado';
 import React, { useState, useEffect } from 'react';
 import {
   View,
@@ -14,6 +17,7 @@ import Toast from 'react-native-toast-message';
 import { getProductos } from '../../../src/services/productosService';
 import { guardarPlanAbon } from '../../../src/services/planAbonadoService';
 import DropDownPicker from 'react-native-dropdown-picker';
+import { selectorProps, cerrarSelectoresFuera } from '../../../src/utils/selectorScroll';
 
 export default function PCrearPlanAbon({ navigation, route }) {
 
@@ -108,6 +112,7 @@ export default function PCrearPlanAbon({ navigation, route }) {
   };
 
   const closeDialogProduct = () => {
+    setOpenProd(false);
     setDigProduct(false);
   };
 
@@ -179,7 +184,9 @@ export default function PCrearPlanAbon({ navigation, route }) {
         </Pressable>
       </View>
 
-      <ScrollView style={styles.contenido}>
+      <ScrollView style={styles.contenido}
+          nestedScrollEnabled={true}
+          keyboardShouldPersistTaps="handled">
         {meses.map((mes, index) => (
           <View key={index} style={styles.accordion}>
             <Pressable style={styles.accordionHeader} onPress={() => toggleMes(mes)}>
@@ -306,7 +313,8 @@ export default function PCrearPlanAbon({ navigation, route }) {
         animationType="slide"
         onRequestClose={closeDialogProduct}
       >
-        <View style={styles.modalOverlay}>
+        <View style={styles.modalOverlay}
+          {...cerrarSelectoresFuera(openProd && setOpenProd)}>
           <View style={styles.modalContent}>
             <Text style={styles.modalTitulo}>Agregar producto</Text>
 
@@ -326,32 +334,14 @@ export default function PCrearPlanAbon({ navigation, route }) {
                 setValue={setSelProd}
 
                 placeholder="Seleccione un producto"
-
-                placeholderStyle={{
-                  color: '#AFA99D',
-                }}
-
-                style={styles.picker}
                 searchable={true}
-                searchPlaceholder="Buscar variedad..."
-                searchTextInputStyle={{
-                                borderColor: '#ddd',
-                                borderRadius: 8,
-                                color: '#333',
-                            }}
-
-                dropDownContainerStyle={{
-                  backgroundColor: '#FFFFFF',
-                  borderColor: '#ddd',
-                  borderWidth: 1,
-                  borderRadius: 8,
-                }}
-                dropDownDirection="AUTO"
-                listMode="SCROLLVIEW"
+                searchPlaceholder="Buscar producto..."
+                {...selectorProps(setOpenProd)}
+                maxHeight={220}
               />
             </View>
 
-            <View style={{ zIndex: 1 }}>
+            <View style={planAbonado.campoModal}>
               <Text style={styles.label}>Cantidad utilizada</Text>
               <TextInput
                 style={styles.input}
@@ -361,13 +351,13 @@ export default function PCrearPlanAbon({ navigation, route }) {
                 keyboardType="numeric"
               />
 
-              <View style={styles.modalButtons}>
-                <TouchableOpacity style={styles.cancelButton} onPress={closeDialogProduct}>
-                  <Text style={styles.cancelButtonText}>Cancelar</Text>
-                </TouchableOpacity>
-
+              <View>
                 <TouchableOpacity style={styles.saveButton} onPress={guardarMes}>
                   <Text style={styles.saveButtonText}>Guardar producto</Text>
+                </TouchableOpacity>
+
+                <TouchableOpacity style={styles.cancelButton} onPress={closeDialogProduct}>
+                  <Text style={styles.cancelButtonText}>Cancelar</Text>
                 </TouchableOpacity>
               </View>
             </View>
@@ -385,217 +375,35 @@ export default function PCrearPlanAbon({ navigation, route }) {
 }
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: '#F7F4EB',
-    padding: 16,
-  },
-  content: {
-    paddingTop: 17,
-    paddingBottom: 30,
-  },
-  tabs: {
-    flexDirection: 'row',
-    alignSelf: 'center',
-    marginBottom: 12,
-    borderWidth: 1,
-    borderColor: '#d8d8d8',
-    borderRadius: 4,
-    overflow: 'hidden',
-  },
-  tab: {
-    width: 105,
-    paddingVertical: 5,
-    alignItems: 'center',
-    backgroundColor: '#FFFFFF',
-  },
-  tabActiva: {
-    backgroundColor: '#78B77B',
-  },
-  textoTab: {
-    color: '#999',
-    fontSize: 12,
-  },
-  textoTabActivo: {
-    color: '#FFFFFF',
-    fontWeight: 'bold',
-  },
-  contenido: {
-    marginTop: 0,
-  },
-  accordion: {
-    backgroundColor: '#FFFFFF',
-    borderRadius: 6,
-    borderWidth: 1,
-    borderColor: '#D5D5D5',
-    marginBottom: 6,
-    overflow: 'hidden',
-    elevation: 1,
-  },
-  accordionHeader: {
-    minHeight: 43,
-    paddingVertical: 8,
-    paddingHorizontal: 10,
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    backgroundColor: '#FFFFFF',
-  },
-  accordionBody: {
-    paddingHorizontal: 10,
-    paddingTop: 4,
-    paddingBottom: 10,
-    borderTopWidth: 1,
-    borderTopColor: '#EEEEEE',
-  },
-  tituloMes: {
-    fontSize: 14,
-    fontWeight: 'bold',
-    color: '#276A37',
-  },
-  iconoAccordion: {
-    fontSize: 16,
-    fontWeight: 'bold',
-    color: '#4E9A58',
-    minWidth: 23,
-    height: 23,
-    textAlign: 'center',
-    textAlignVertical: 'center',
-    backgroundColor: '#E8F5E9',
-    borderRadius: 12,
-  },
-  texto: {
-    fontSize: 12,
-    color: '#333333',
-    fontWeight: '600',
-    marginBottom: 0,
-  },
-  card: {
-    width: '100%',
-    backgroundColor: '#FFFFFF',
-    paddingVertical: 7,
-    paddingHorizontal: 4,
-    borderBottomWidth: 1,
-    borderBottomColor: '#E5E5E5',
-    alignSelf: 'center',
-    marginTop: 0,
-    marginBottom: 2,
-  },
-  addButton: {
-    backgroundColor: '#4E7D4E',
-    paddingVertical: 12,
-    paddingHorizontal: 16,
-    borderRadius: 8,
-    alignSelf: 'center',
-    marginTop: 10,
-  },
-  addButtonText: {
-    color: '#fff',
-    fontWeight: 'bold',
-  },
-  button: {
-    width: '100%',
-    backgroundColor: '#DDF0DF',
-    paddingVertical: 10,
-    borderRadius: 5,
-    alignItems: 'center',
-    alignSelf: 'center',
-    marginTop: 10,
-    marginBottom: 20,
-  },
-  textButton: {
-    color: '#17652B',
-    fontSize: 13,
-    fontWeight: 'bold',
-  },
-  modalOverlay: {
-    flex: 1,
-    backgroundColor: 'rgba(0,0,0,0.35)',
-    justifyContent: 'center',
-    padding: 20,
-  },
-  modalContent: {
-    backgroundColor: '#fff',
-    borderRadius: 14,
-    padding: 20,
-  },
-  modalTitulo: {
-    fontSize: 20,
-    fontWeight: 'bold',
-    marginBottom: 16,
-    textAlign: 'center',
-  },
-  label: {
-    fontWeight: '600',
-    marginBottom: 8,
-    color: '#333',
-  },
-  pickerContainer: {
-    width: '100%',
-  },
-  picker: {
-    width: '100%',
-    height: 47,
-
-    backgroundColor: '#FFFFFF',
-
-    borderWidth: 1,
-    borderColor: '#ddd',
-    borderRadius: 8,
-
-    paddingHorizontal: 12,
-  },
-  input: {
-    borderWidth: 1,
-    borderColor: '#ccc',
-    borderRadius: 8,
-    paddingHorizontal: 12,
-    paddingVertical: 10,
-    marginBottom: 20,
-  },
-  modalButtons: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    gap: 10,
-  },
-  cancelButton: {
-    flex: 1,
-    backgroundColor: '#ccc',
-    padding: 12,
-    borderRadius: 8,
-    alignItems: 'center',
-  },
-  cancelButtonText: {
-    fontWeight: 'bold',
-    color: '#333',
-  },
-  saveButton: {
-    flex: 1,
-    backgroundColor: '#C19A6B',
-    padding: 12,
-    borderRadius: 8,
-    alignItems: 'center',
-  },
-  saveButtonText: {
-    fontWeight: 'bold',
-    color: '#fff',
-  },
-  fila: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center'
-  },
-  inputPequeno: {
-    width: 55,
-    height: 30,
-    borderWidth: 1,
-    borderColor: '#d0d0d0',
-    borderRadius: 14,
-    backgroundColor: '#fff',
-    textAlign: 'center',
-    color: '#000',
-    fontSize: 18,
-    textAlignVertical: 'center', // 👈 CLAVE en Android
-    paddingVertical: 0,          // 👈 evita que suba el texto
-  },
+  container: base.pantallaConMargen,
+  content: base.contenido,
+  tabs: planAbonado.tabs,
+  tab: planAbonado.tab,
+  tabActiva: base.tabActiva,
+  textoTab: planAbonado.textoTab,
+  textoTabActivo: base.textoTabActivo,
+  contenido: planAbonado.contenido,
+  accordion: planAbonado.accordion,
+  accordionHeader: planAbonado.accordionHeader,
+  accordionBody: planAbonado.accordionBody,
+  tituloMes: planAbonado.tituloMes,
+  iconoAccordion: planAbonado.iconoAccordion,
+  texto: planAbonado.texto,
+  card: planAbonado.card,
+  addButton: planAbonado.addButton,
+  addButtonText: planAbonado.addButtonText,
+  button: planAbonado.button,
+  textButton: planAbonado.textButton,
+  modalOverlay: planAbonado.modalOverlay,
+  modalContent: planAbonado.modalContent,
+  modalTitulo: planAbonado.modalTitulo,
+  label: planAbonado.label,
+  pickerContainer: base.anchoCompleto,
+  input: planAbonado.input,
+  cancelButton: formularios.cancelar,
+  cancelButtonText: formularios.textoCancelar,
+  saveButton: formularios.guardar,
+  saveButtonText: formularios.textoGuardar,
+  fila: planAbonado.fila,
+  inputPequeno: planAbonado.inputPequeno,
 });

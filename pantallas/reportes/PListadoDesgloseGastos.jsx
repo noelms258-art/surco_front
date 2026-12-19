@@ -1,3 +1,6 @@
+import { base } from '../../src/styles/base';
+import { paleta } from '../../src/styles/paleta';
+import { reportes } from '../../src/styles/reportes';
 
 import { View, Text, StyleSheet } from 'react-native';
 import { prepararDesgloseGastos } from '../../src/utils/desgloseGastosUtils';
@@ -93,20 +96,17 @@ export default function PListadoDesgloseGastos({
 
 const styles = StyleSheet.create({
 
-    contenedor: {
-        width: '100%',
-        paddingBottom: 10,
-    },
+    contenedor: reportes.contenedorDesglose,
 
     titulo: {
         fontSize: 13,
         fontWeight: '600',
-        color: '#444',
+        color: paleta.textoInfo,
         marginBottom: 8,
     },
 
     card: {
-        backgroundColor: '#FFFFFF',
+        backgroundColor: paleta.superficie,
         borderRadius: 18,
         paddingHorizontal: 16,
     },
@@ -116,12 +116,10 @@ const styles = StyleSheet.create({
         alignItems: 'center',
         paddingVertical: 16,
         borderBottomWidth: StyleSheet.hairlineWidth,
-        borderBottomColor: '#e5e2da',
+        borderBottomColor: paleta.linea,
     },
 
-    ultimaFila: {
-        borderBottomWidth: 0,
-    },
+    ultimaFila: base.ultimaFila,
 
     indicador: {
         width: 23,
@@ -130,9 +128,7 @@ const styles = StyleSheet.create({
         marginRight: 13,
     },
 
-    informacion: {
-        flex: 1,
-    },
+    informacion: base.flexible,
 
     nombre: {
         fontSize: 12,
@@ -142,7 +138,7 @@ const styles = StyleSheet.create({
 
     porcentaje: {
         fontSize: 10,
-        color: '#99958D',
+        color: paleta.grisCalido,
         marginTop: 5,
     },
 
@@ -158,24 +154,24 @@ const styles = StyleSheet.create({
         justifyContent: 'space-between',
         paddingVertical: 16,
         borderTopWidth: 1,
-        borderTopColor: '#e5e2da',
+        borderTopColor: paleta.linea,
     },
 
     textoTotal: {
         fontSize: 12,
         fontWeight: 'bold',
-        color: '#356B3D',
+        color: paleta.verde,
     },
 
     importeTotal: {
         fontSize: 13,
         fontWeight: 'bold',
-        color: '#356B3D',
+        color: paleta.verde,
     },
 
     sinDatos: {
         fontSize: 12,
-        color: '#99958D',
+        color: paleta.grisCalido,
         textAlign: 'center',
         paddingVertical: 20,
     },

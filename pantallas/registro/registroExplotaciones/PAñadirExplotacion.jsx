@@ -1,8 +1,11 @@
+import { base } from '../../../src/styles/base';
+import { formularios } from '../../../src/styles/formularios';
 import { StyleSheet, View, Text, TouchableOpacity, TextInput, ScrollView } from 'react-native';
 import { useState, useEffect } from 'react';
 import Toast from 'react-native-toast-message';
 import { getCultivos, getVariedades } from '../../../src/services/cultivosService';
 import DropDownPicker from 'react-native-dropdown-picker';
+import { selectorProps, cerrarSelectoresFuera } from '../../../src/utils/selectorScroll';
 
 
 export default function PAñadirExplotacion({ navigation, route }) {
@@ -170,9 +173,15 @@ export default function PAñadirExplotacion({ navigation, route }) {
     }, [exploEditar, variedades]);
 
     return (
-        <ScrollView style={styles.container}
+        <ScrollView
+            {...cerrarSelectoresFuera(
+                openCultivos && setOpenCultivos,
+                openVariedades && setOpenVariedades,
+            )} style={styles.container}
             contentContainerStyle={styles.content}
-            showsVerticalScrollIndicator={false}>
+            showsVerticalScrollIndicator={false}
+            nestedScrollEnabled={true}
+            keyboardShouldPersistTaps="handled">
             <View style={styles.card}>
                 <View style={styles.objeto}>
                     <View style={styles.fila}>
@@ -211,26 +220,8 @@ export default function PAñadirExplotacion({ navigation, route }) {
 
                             searchable={true}
                             searchPlaceholder="Buscar cultivo..."
-                            searchTextInputStyle={{
-                                borderColor: '#ddd',
-                                borderRadius: 8,
-                                color: '#333',
-                            }}
 
-                            placeholderStyle={{
-                                color: '#AFA99D',
-                            }}
-
-                            style={[styles.picker, errores.nomFruta && styles.inputError]}
-
-                            dropDownContainerStyle={{
-                                backgroundColor: '#FFFFFF',
-                                borderColor: '#ddd',
-                                borderWidth: 1,
-                                borderRadius: 8,
-                            }}
-
-                            listMode="SCROLLVIEW"
+                            {...selectorProps(setOpenCultivos, errores.nomFruta && styles.inputError)}
                             modalTitle='Seleccionar cultivo' />
                     </View>
                 </View>
@@ -279,26 +270,8 @@ export default function PAñadirExplotacion({ navigation, route }) {
 
                             searchable={true}
                             searchPlaceholder="Buscar variedad..."
-                            searchTextInputStyle={{
-                                borderColor: '#ddd',
-                                borderRadius: 8,
-                                color: '#333',
-                            }}
 
-                            placeholderStyle={{
-                                color: '#AFA99D',
-                            }}
-
-                            style={[styles.picker, errores.variedad && styles.inputError]}
-                            
-                            dropDownContainerStyle={{
-                                backgroundColor: '#FFFFFF',
-                                borderColor: '#ddd',
-                                borderWidth: 1,
-                                borderRadius: 8,
-                            }}
-
-                            listMode="SCROLLVIEW" />
+                            {...selectorProps(setOpenVariedades, errores.variedad && styles.inputError)} />
                     </View>
                 </View>
 
@@ -326,7 +299,7 @@ export default function PAñadirExplotacion({ navigation, route }) {
 
                         <TouchableOpacity style={[styles.fila, { marginBottom: 3 }]}
                             onPress={() => setAlquilado(alquilado === true ? null : true)}>
-                            <Text style={{ marginRight: 10 }}>Si</Text>
+                            <Text style={formularios.margenDerecho}>Si</Text>
                             <View style={styles.checkbox}>
                                 {alquilado === true && (
                                     <Text>✓</Text>
@@ -337,7 +310,7 @@ export default function PAñadirExplotacion({ navigation, route }) {
 
                         <TouchableOpacity style={styles.fila}
                             onPress={() => setAlquilado(alquilado === false ? null : false)}>
-                            <Text style={{ marginRight: 10 }}>No</Text>
+                            <Text style={formularios.margenDerecho}>No</Text>
                             <View style={styles.checkbox}>
                                 {alquilado === false && (
                                     <Text>✓</Text>
@@ -387,7 +360,7 @@ export default function PAñadirExplotacion({ navigation, route }) {
 
                         <TouchableOpacity style={[styles.fila, { marginBottom: 3 }]}
                             onPress={() => setUltimoCierre(ultimoCierre === true ? null : true)}>
-                            <Text style={{ marginRight: 10 }}>Si</Text>
+                            <Text style={formularios.margenDerecho}>Si</Text>
                             <View style={styles.checkbox}>
                                 {ultimoCierre === true && (
                                     <Text>✓</Text>
@@ -398,7 +371,7 @@ export default function PAñadirExplotacion({ navigation, route }) {
 
                         <TouchableOpacity style={styles.fila}
                             onPress={() => setUltimoCierre(ultimoCierre === false ? null : false)}>
-                            <Text style={{ marginRight: 10 }}>No</Text>
+                            <Text style={formularios.margenDerecho}>No</Text>
                             <View style={styles.checkbox}>
                                 {ultimoCierre === false && (
                                     <Text>✓</Text>
@@ -428,150 +401,25 @@ export default function PAñadirExplotacion({ navigation, route }) {
 }
 
 const styles = StyleSheet.create({
-    container: {
-        flex: 1, backgroundColor: '#F7F4EB',
-        // justifyContent: 'center',
-        padding: 16
-    },
-    content: {
-        paddingTop: 17, paddingBottom: 30,
-    },
-    pickerContainer: {
-        width: '100%',
-    },
-    texto: {
-        fontSize: 16,
-        marginBottom: 5,
-        color: '#333',
-        fontWeight: '500'
-    },
-    objeto: {
-        flex: 1,
-        marginBottom: 15,
-    },
-    fila: {
-        flexDirection: 'row',
-        alignItems: 'center'
-    },
-    infoIcon: {
-        width: 22,
-        height: 22,
-        borderRadius: 11,
-        borderWidth: 1,
-        borderColor: '#2F5D3A',
-        alignItems: 'center',
-        justifyContent: 'center',
-        marginLeft: 4
-    },
-    modalInfo: {
-        flex: 1,
-        backgroundColor: 'rgba(0,0,0,0.3)',
-        justifyContent: 'center',
-        padding: 20
-    },
-    modalContent: {
-        backgroundColor: '#F7F3EE',
-        borderRadius: 14,
-        padding: 16,
-        borderWidth: 1,
-        borderColor: '#2F5D3A'
-    },
-    modalCabecera: {
-        flexDirection: 'row',
-        justifyContent: 'space-between',
-        alignItems: 'center',
-        marginBottom: 8
-    },
-    textoInfo: {
-        fontSize: 13,
-        color: '#444'
-    },
-    cerrar: {
-        fontSize: 16,
-        color: '#2F5D3A'
-    },
-    picker: {
-        width: '100%',
-        height: 47,
-
-        backgroundColor: '#FFFFFF',
-
-        borderWidth: 1,
-        borderColor: '#ddd',
-        borderRadius: 8,
-
-        paddingHorizontal: 12,
-    },
-    textInput: {
-        backgroundColor: '#fff',
-        padding: 12,
-        borderRadius: 8,
-        borderWidth: 1,
-        borderColor: '#ddd',
-        alignItems: 'center'
-    },
-    buttonGuardar: {
-        width: '100%',
-        height: 49,
-
-        backgroundColor: '#E1EEDC',
-
-        borderRadius: 11,
-
-        alignItems: 'center',
-        justifyContent: 'center',
-
-        marginTop: 11,
-    },
-    buttonCancelar: {
-        height: 55,
-        alignItems: 'center',
-        justifyContent: 'center',
-        marginTop: 5,
-    },
-    textGuardar: {
-        color: '#37653A',
-        fontWeight: '700',
-        fontSize: 15,
-    },
-    textCancelar: {
-        fontSize: 15,
-        fontWeight: '600',
-        color: '#918B7F',
-    },
-    card: {
-        backgroundColor: '#FFFFFF',
-        borderRadius: 18,
-        paddingHorizontal: 16,
-        paddingTop: 17,
-        paddingBottom: 16,
-        borderWidth: 1,
-        borderColor: '#F0ECE2',
-        elevation: 2,
-        shadowColor: '#000',
-        shadowOffset: {
-            width: 0,
-            height: 2,
-        },
-        shadowOpacity: 0.05,
-        shadowRadius: 4,
-    },
-    inputError: {
-        borderColor: '#DC3545',
-        borderWidth: 2,
-        backgroundColor: '#FFF5F5',
-    },
-    dobleFila: {
-        flexDirection: 'row',
-        gap: 11,
-    },
-    checkbox: {
-        width: 18,
-        height: 18,
-        borderWidth: 1,
-        borderColor: '#CCCCCC',
-        borderRadius: 4,
-        alignItems: 'center',
-        justifyContent: 'center',
-    },
+    container: base.pantallaConMargen,
+    content: base.contenido,
+    pickerContainer: base.anchoCompleto,
+    texto: formularios.etiqueta,
+    objeto: formularios.campo,
+    fila: base.filaCentrada,
+    infoIcon: formularios.iconoAyuda,
+    modalInfo: formularios.fondoModal,
+    modalContent: formularios.modalAyuda,
+    modalCabecera: base.cabeceraFila,
+    textoInfo: formularios.textoInfo,
+    cerrar: formularios.cerrarAyuda,
+    textInput: formularios.entrada,
+    buttonGuardar: formularios.guardar,
+    buttonCancelar: formularios.cancelar,
+    textGuardar: formularios.textoGuardar,
+    textCancelar: formularios.textoCancelar,
+    card: formularios.tarjetaFormulario,
+    inputError: formularios.error,
+    dobleFila: formularios.dobleFila,
+    checkbox: formularios.checkbox,
 })

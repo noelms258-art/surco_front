@@ -1,7 +1,10 @@
+import { base } from '../../../src/styles/base';
+import { paleta } from '../../../src/styles/paleta';
 import { useEffect, useState } from 'react';
 import { View, Text, StyleSheet, Pressable, ScrollView, TextInput, ActivityIndicator, Keyboard } from 'react-native';
 import { MaterialIcons } from '@expo/vector-icons';
 import DropDownPicker from 'react-native-dropdown-picker';
+import { selectorProps, cerrarSelectoresFuera } from '../../../src/utils/selectorScroll';
 import { getCultivos, getVariedades } from '../../../src/services/cultivosService';
 
 export default function PAñadirCultivo({ navigation, route }) {
@@ -146,7 +149,11 @@ export default function PAñadirCultivo({ navigation, route }) {
     };
 
     return (
-        <View style={styles.overlay}>
+        <View style={styles.overlay}
+            {...cerrarSelectoresFuera(
+                openCultivo && setOpenCultivo,
+                openVariedad && setOpenVariedad,
+            )}>
             <View style={styles.dialog}>
                 <View style={styles.header}>
                     <Text style={styles.title}>
@@ -158,7 +165,7 @@ export default function PAñadirCultivo({ navigation, route }) {
                         <MaterialIcons
                             name="close"
                             size={24}
-                            color="#1F2A24"/>
+                            color={paleta.texto}/>
                     </Pressable>
                 </View>
 
@@ -210,25 +217,9 @@ export default function PAñadirCultivo({ navigation, route }) {
                                 placeholder="Seleccionar cultivo"
                                 searchable={true}
                                 searchPlaceholder="Buscar cultivo..."
-                                listMode="SCROLLVIEW"
+                                {...selectorProps(setOpenCultivo)}
                                 maxHeight={180}
-                                closeAfterSelecting={true}
-                                style={styles.dropdown}
-                                dropDownContainerStyle={
-                                    styles.dropdownContainer
-                                }
-                                textStyle={styles.dropdownText}
-                                selectedItemContainerStyle={
-                                    styles.dropdownSelected
-                                }
-                                searchTextInputStyle={
-                                    styles.dropdownSearch
-                                }
-                                placeholderStyle={
-                                    styles.dropdownPlaceholder
-                                }
-                                arrowIconStyle={styles.dropdownIcon}
-                                tickIconStyle={styles.dropdownIcon}/>
+                                closeAfterSelecting={true}/>
                         </View>
 
                         <View style={styles.selectorVariedad}>
@@ -264,26 +255,9 @@ export default function PAñadirCultivo({ navigation, route }) {
                                     cargandoVariedades ||
                                     errorVariedades
                                 }
-                                listMode="SCROLLVIEW"
+                                {...selectorProps(setOpenVariedad)}
                                 maxHeight={180}
-                                closeAfterSelecting={true}
-
-                                style={styles.dropdown}
-                                dropDownContainerStyle={
-                                    styles.dropdownContainer
-                                }
-                                textStyle={styles.dropdownText}
-                                selectedItemContainerStyle={
-                                    styles.dropdownSelected
-                                }
-                                searchTextInputStyle={
-                                    styles.dropdownSearch
-                                }
-                                placeholderStyle={
-                                    styles.dropdownPlaceholder
-                                }
-                                arrowIconStyle={styles.dropdownIcon}
-                                tickIconStyle={styles.dropdownIcon}/>
+                                closeAfterSelecting={true}/>
 
                             {cargandoVariedades && (
                                 <ActivityIndicator
@@ -348,11 +322,11 @@ const styles = StyleSheet.create({
         maxWidth: 450,
         maxHeight: '85%',
         minHeight: 200,
-        backgroundColor: '#F7F4EB',
+        backgroundColor: paleta.fondo,
         borderRadius: 20,
         overflow: 'hidden',
         elevation: 10,
-        shadowColor: '#000',
+        shadowColor: paleta.negro,
         shadowOffset: {
             width: 0,
             height: 4,
@@ -372,7 +346,7 @@ const styles = StyleSheet.create({
     title: {
         fontSize: 20,
         fontWeight: '700',
-        color: '#1F2A24',
+        color: paleta.texto,
     },
     container: {
         flexGrow: 0,
@@ -392,58 +366,23 @@ const styles = StyleSheet.create({
     label: {
         fontSize: 15,
         fontWeight: '600',
-        color: '#1F2A24',
+        color: paleta.texto,
         marginBottom: 8,
     },
-    dropdown: {
-        backgroundColor: '#FFFFFF',
-        borderColor: '#DFDBCF',
-        borderWidth: 1,
-        borderRadius: 12,
-        minHeight: 50,
-    },
-    dropdownContainer: {
-        backgroundColor: '#FFFFFF',
-        borderColor: '#DFDBCF',
-        borderWidth: 1,
-        borderRadius: 12,
-    },
-    dropdownText: {
-        fontSize: 15,
-        fontWeight: '600',
-        color: '#1F2A24',
-    },
-    dropdownSelected: {
-        backgroundColor: '#E7EFE5',
-    },
-    dropdownSearch: {
-        borderColor: '#DFDBCF',
-        borderRadius: 8,
-        color: '#1F2A24',
-    },
-    dropdownPlaceholder: {
-        color: '#8A918B',
-        fontWeight: '400',
-    },
-    dropdownIcon: {
-        tintColor: '#4C7654',
-    },
-    indicadorVariedades: {
-        marginTop: 8,
-    },
+    indicadorVariedades: base.margenSuperior,
     campoInput: {
         zIndex: 1000,
         marginBottom: 10,
     },
     input: {
         borderWidth: 1,
-        borderColor: '#DFDBCF',
-        backgroundColor: '#FFFFFF',
+        borderColor: paleta.bordeIcono,
+        backgroundColor: paleta.superficie,
         borderRadius: 12,
         paddingHorizontal: 14,
         paddingVertical: 12,
         fontSize: 15,
-        color: '#1F2A24',
+        color: paleta.texto,
         minHeight: 50,
     },
     botones: {
@@ -453,11 +392,11 @@ const styles = StyleSheet.create({
     },
     cancelar: {
         flex: 1,
-        backgroundColor: '#FFFFFF',
+        backgroundColor: paleta.superficie,
         padding: 14,
         borderRadius: 12,
         borderWidth: 1,
-        borderColor: '#DFDBCF',
+        borderColor: paleta.bordeIcono,
         alignItems: 'center',
     },
     guardar: {
@@ -471,13 +410,10 @@ const styles = StyleSheet.create({
         opacity: 0.5,
     },
     textoCancelar: {
-        color: '#1F2A24',
+        color: paleta.texto,
         fontWeight: '600',
     },
-    textoGuardar: {
-        color: '#FFFFFF',
-        fontWeight: '700',
-    },
+    textoGuardar: base.textoActivo,
     loading: {
         padding: 35,
         alignItems: 'center',

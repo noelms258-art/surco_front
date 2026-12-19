@@ -1,3 +1,5 @@
+import { graficas } from '../../../src/styles/graficas';
+import { paleta } from '../../../src/styles/paleta';
 
 import { View, Text, StyleSheet } from 'react-native';
 import { useEffect, useMemo, useRef, useState } from 'react';
@@ -104,14 +106,14 @@ function GraficaBarrasBeneficios({
             axisLine: {
                 show: true,
                 lineStyle: {
-                    color: '#EEE9E1',
+                    color: paleta.arena,
                 },
             },
             axisTick: {
                 show: false,
             },
             axisLabel: {
-                color: '#9A978F',
+                color: paleta.grisSuave,
                 fontSize: 10,
                 fontFamily: 'Roboto',
                 formatter: value =>
@@ -124,7 +126,7 @@ function GraficaBarrasBeneficios({
         yAxis: {
             type: 'category',
             inverse: true,
-            data: datos.map(campo => campo.nomCampo),
+            data: datos.map(campo => campo.nombre),
             axisLine: {
                 show: false,
             },
@@ -132,7 +134,7 @@ function GraficaBarrasBeneficios({
                 show: false,
             },
             axisLabel: {
-                color: '#77736D',
+                color: paleta.grisOscuro,
                 fontSize: 10,
                 fontFamily: 'Roboto',
                 width: 105,
@@ -204,6 +206,10 @@ function GraficaBarrasBeneficios({
 export default function PGraficaBeneficiosCampos({
     graficaCampos = [],
 }) {
+    return <GraficaBeneficios registros={graficaCampos} categoria="campo" />;
+}
+
+export function GraficaBeneficios({ registros, categoria }) {
     const [anchoGrafica, setAnchoGrafica] = useState(0);
 
     const [fuentesCargadas] = useFonts({
@@ -211,13 +217,13 @@ export default function PGraficaBeneficiosCampos({
     });
 
     const datosBeneficio = useMemo(() => {
-        return graficaCampos.map(campo => ({
-            ...campo,
+        return registros.map(campo => ({
+            nombre: categoria === 'cultivo' ? (campo.nomFruta ?? `Cultivo ${campo.codFruta}`) : campo.nomCampo,
             beneficio:
                 Number(campo.ingresos || 0) -
                 Number(campo.gastos || 0),
         }));
-    }, [graficaCampos]);
+    }, [registros, categoria]);
 
     const numeroCamposVisuales = Math.max(
         datosBeneficio.length,
@@ -263,7 +269,7 @@ export default function PGraficaBeneficiosCampos({
                                 maxEje={maxEje}/>
                         ) : (
                             <View style={styles.sinDatos}>
-                                <Text style={styles.sinDatosTitulo}>No hay datos económicos por campo</Text>
+                                <Text style={styles.sinDatosTitulo}>No hay datos económicos por {categoria}</Text>
 
                                 <Text style={styles.sinDatosTexto}>
                                     Los ingresos y gastos aparecerán aquí
@@ -278,48 +284,12 @@ export default function PGraficaBeneficiosCampos({
 }
 
 const styles = StyleSheet.create({
-    contenedor: {
-        alignItems: 'center',
-        paddingBottom: 10,
-    },
-    cardGrafica: {
-        width: '100%',
-        backgroundColor: 'white',
-        borderRadius: 18,
-        padding: 16,
-        borderColor: '#e5e2da',
-    },
-    cabecera: {
-        flexDirection: 'row',
-        justifyContent: 'space-between',
-        alignItems: 'center',
-        marginBottom: 5,
-    },
-    titulo: {
-        fontSize: 13,
-        color: '#444',
-    },
-    grafica: {
-        marginTop: 4,
-        width: '100%',
-    },
-    sinDatos: {
-        flex: 1,
-        minHeight: 140,
-        justifyContent: 'center',
-        alignItems: 'center',
-        paddingHorizontal: 20,
-    },
-    sinDatosTitulo: {
-        fontSize: 13,
-        color: '#555',
-        marginBottom: 6,
-        textAlign: 'center',
-    },
-    sinDatosTexto: {
-        fontSize: 11,
-        color: '#99958D',
-        textAlign: 'center',
-        lineHeight: 16,
-    },
+    contenedor: graficas.contenedor,
+    cardGrafica: graficas.cardGrafica,
+    cabecera: graficas.cabecera,
+    titulo: graficas.titulo,
+    grafica: graficas.grafica,
+    sinDatos: graficas.sinDatos,
+    sinDatosTitulo: graficas.sinDatosTitulo,
+    sinDatosTexto: graficas.sinDatosTexto,
 });

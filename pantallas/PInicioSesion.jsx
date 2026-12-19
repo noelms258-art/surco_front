@@ -1,3 +1,6 @@
+import { base } from '../src/styles/base';
+import { formularios } from '../src/styles/formularios';
+import { paleta } from '../src/styles/paleta';
 import { useState } from 'react';
 import { View, Text, StyleSheet, TouchableOpacity, TextInput, ScrollView } from 'react-native';
 import { getAuth } from '../src/services/authService';
@@ -88,28 +91,16 @@ export default function PInicioSesion({ navigation }) {
 }
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: '#F7F4EB',
-    padding: 16,
-  },
-  content: {
-    paddingTop: 17,
-    paddingBottom: 30,
-  },
-  text: {
-    fontSize: 16,
-    marginBottom: 5,
-    color: '#333',
-    fontWeight: '500'
-  },
+  container: base.pantallaConMargen,
+  content: base.contenido,
+  text: formularios.etiqueta,
   textInput: {
-    backgroundColor: '#fff',
+    backgroundColor: paleta.blanco,
     padding: 12,
     borderRadius: 8,
     marginBottom: 20,
     borderWidth: 1,
-    borderColor: '#ddd',
+    borderColor: paleta.bordeEntrada,
     alignItems: 'center'
   },
   button: {
@@ -123,21 +114,11 @@ const styles = StyleSheet.create({
     marginBottom: 20
   },
   textButton: {
-    color: '#fff',
+    color: paleta.blanco,
     fontWeight: 'blod'
   },
-  passwordContainer: {
-    position: 'relative',
-    width: '100%'
-  },
-  eyeButton: {
-    position: 'absolute',
-    right: 12,
-    top: 0,
-    bottom: 14,
-    justifyContent: 'center',
-    alignItems: 'center'
-  },
+  passwordContainer: formularios.passwordContainer,
+  eyeButton: formularios.eyeButton,
 
   opcionesContainer: {
     flexDirection: 'row',
@@ -154,7 +135,7 @@ const styles = StyleSheet.create({
   },
   textOpcion: {
     fontSize: 14,
-    color: '#000',
+    color: paleta.negro,
     fontStyle: 'italic',
     textAlign: 'center',
   },

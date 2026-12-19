@@ -1,3 +1,5 @@
+import { base } from '../../../src/styles/base';
+import { formularios } from '../../../src/styles/formularios';
 import { StyleSheet, View, TouchableOpacity, Text, ScrollView, TextInput } from 'react-native';
 import { useState, useEffect } from 'react';
 import Toast from 'react-native-toast-message';
@@ -6,6 +8,7 @@ import { getGastosClase, getTipGastos } from '../../../src/services/gastosServic
 import { getCamposByUser } from '../../../src/services/usuariosServices';
 import DateTimePicker from '@react-native-community/datetimepicker';
 import DropDownPicker from 'react-native-dropdown-picker';
+import { selectorProps, cerrarSelectoresFuera } from '../../../src/utils/selectorScroll';
 
 export default function PAñadirGastoAdmin({ navigation, route }) {
 
@@ -161,10 +164,16 @@ export default function PAñadirGastoAdmin({ navigation, route }) {
 
     return (
         <ScrollView
+            {...cerrarSelectoresFuera(
+                openClasGasto && setOpenClasGasto,
+                openGasto && setOpenGasto,
+                openCampo && setOpenCampo,
+            )}
             style={styles.container}
             contentContainerStyle={styles.content}
             showsVerticalScrollIndicator={false}
-            keyboardShouldPersistTaps="handled">
+            keyboardShouldPersistTaps="handled"
+            nestedScrollEnabled={true}>
             <View style={styles.card}>
                 <View style={[styles.objeto, { zIndex: 3000 }]}>
                     <View style={styles.fila}>
@@ -181,10 +190,7 @@ export default function PAñadirGastoAdmin({ navigation, route }) {
                             }))}
                             setValue={setSelClasGasto}
                             placeholder="Seleccione una clase"
-                            placeholderStyle={{ color: '#AFA99D', }}
-                            style={styles.picker}
-                            dropDownContainerStyle={{ borderColor: '#ccc', }}
-                            listMode="SCROLLVIEW" />
+                            {...selectorProps(setOpenClasGasto)} />
                     </View>
                 </View>
 
@@ -224,15 +230,7 @@ export default function PAñadirGastoAdmin({ navigation, route }) {
 
                             disabled={!selClasGasto}
                             placeholder="Seleccione un gasto"
-                            placeholderStyle={{
-                                color: '#AFA99D',
-                            }}
-                            style={styles.picker}
-
-                            dropDownContainerStyle={{
-                                borderColor: '#ccc',
-                            }}
-                            listMode="SCROLLVIEW"
+                            {...selectorProps(setOpenGasto)}
                         />
                     </View>
                 </View>
@@ -284,11 +282,7 @@ export default function PAñadirGastoAdmin({ navigation, route }) {
                                 setSelCampo(campoEncontrado ?? null);
                             }}
                             placeholder="Seleccione un campo"
-                            placeholderStyle={{
-                                color: '#AFA99D',
-                            }}
-                            style={styles.picker}
-                            listMode="SCROLLVIEW"
+                            {...selectorProps(setOpenCampo)}
                         />
                     </View>
                 </View>
@@ -335,101 +329,19 @@ export default function PAñadirGastoAdmin({ navigation, route }) {
 
 const styles = StyleSheet.create({
 
-    container: {
-        flex: 1,
-        backgroundColor: '#F7F4EB',
-        padding: 16,
-    },
-    content: {
-        paddingTop: 17,
-        paddingBottom: 30,
-    },
-    card: {
-        backgroundColor: '#FFFFFF',
-        borderRadius: 18,
-        paddingHorizontal: 16,
-        paddingTop: 17,
-        paddingBottom: 16,
-        borderWidth: 1,
-        borderColor: '#F0ECE2',
-        elevation: 2,
-        shadowColor: '#000',
-        shadowOffset: {
-            width: 0,
-            height: 2,
-        },
-        shadowOpacity: 0.05,
-        shadowRadius: 4,
-    },
-    objeto: {
-        flex: 1,
-        marginBottom: 15
-    },
-    fila: {
-        flexDirection: 'row',
-        alignItems: 'center'
-    },
-    texto: {
-        fontSize: 15,
-        color: '#37653A',
-        fontWeight: '700',
-    },
-    pickerContainer: {
-        width: '100%',
-    },
-    picker: {
-        width: '100%',
-        height: 47,
-
-        backgroundColor: '#FFFFFF',
-
-        borderWidth: 1,
-        borderColor: '#ddd',
-        borderRadius: 8,
-
-        paddingHorizontal: 12,
-    },
-    dobleFila: {
-        flexDirection: 'row',
-        gap: 11,
-    },
-    textInput: {
-        backgroundColor: '#fff',
-        padding: 12,
-        borderRadius: 8,
-        borderWidth: 1,
-        borderColor: '#ddd',
-        alignItems: 'center'
-    },
+    container: base.pantallaConMargen,
+    content: base.contenido,
+    card: formularios.tarjetaFormulario,
+    objeto: formularios.campo,
+    fila: base.filaCentrada,
+    texto: formularios.etiquetaCampo,
+    pickerContainer: base.anchoCompleto,
+    dobleFila: formularios.dobleFila,
+    textInput: formularios.entrada,
 
     //BOTONES
-    buttonGuardar: {
-        width: '100%',
-        height: 49,
-
-        backgroundColor: '#E1EEDC',
-
-        borderRadius: 11,
-
-        alignItems: 'center',
-        justifyContent: 'center',
-
-        marginTop: 11,
-    },
-    buttonCancelar: {
-        height: 55,
-        alignItems: 'center',
-        justifyContent: 'center',
-        marginTop: 5,
-    },
-    textGuardar: {
-        color: '#37653A',
-        fontWeight: '700',
-        fontSize: 15,
-    },
-    textCancelar: {
-        fontSize: 15,
-        fontWeight: '600',
-        color: '#918B7F',
-    },
+    buttonGuardar: formularios.guardar,
+    buttonCancelar: formularios.cancelar,
+    textGuardar: formularios.textoGuardar,
+    textCancelar: formularios.textoCancelar,
 });

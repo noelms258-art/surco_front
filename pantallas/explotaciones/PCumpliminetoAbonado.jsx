@@ -1,3 +1,5 @@
+import { base } from '../../src/styles/base';
+import { paleta } from '../../src/styles/paleta';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { View, Text, StyleSheet, TouchableOpacity, Platform, ScrollView } from 'react-native';
 import { useFonts } from 'expo-font';
@@ -72,7 +74,7 @@ function GraficaCumplimientoMensual({ datos }) {
                 type: 'bar',
                 data: datos.map(item => item.cumplimiento),
                 barWidth: 8,
-                itemStyle: { color: '#37653A' },
+                itemStyle: { color: paleta.primario },
             },
         ],
     }), [datos]);
@@ -293,7 +295,7 @@ export default function PCumplimientoAbonado({ route }) {
             <View style={styles.cardGrafica}>
                 <View style={styles.leyenda}>
                     <View style={styles.leyendaElemento}>
-                        <View style={[styles.leyendaCuadro, { backgroundColor: '#37653A' }]} />
+                        <View style={[styles.leyendaCuadro, { backgroundColor: paleta.primario }]} />
                         <Text style={styles.leyendaTexto}>Cumplimiento</Text>
                     </View>
                     <View style={styles.leyendaElemento}>
@@ -311,10 +313,7 @@ export default function PCumplimientoAbonado({ route }) {
 }
 
 const styles = StyleSheet.create({
-    container: {
-        flex: 1,
-        backgroundColor: '#F7F4EB',
-    },
+    container: base.pantalla,
     content: {
         paddingHorizontal: 16,
         paddingTop: 17,
@@ -328,14 +327,14 @@ const styles = StyleSheet.create({
     resumenCard: {
         flex: 1,
         height: 155,
-        backgroundColor: '#FFFFFF',
+        backgroundColor: paleta.superficie,
         borderRadius: 17,
         alignItems: 'center',
         justifyContent: 'center',
         borderWidth: 1,
-        borderColor: '#F0ECE2',
+        borderColor: paleta.borde,
         elevation: 2,
-        shadowColor: '#000',
+        shadowColor: paleta.negro,
         shadowOffset: { width: 0, height: 2 },
         shadowOpacity: 0.05,
         shadowRadius: 4,
@@ -343,7 +342,7 @@ const styles = StyleSheet.create({
     resumenTitulo: {
         fontSize: 13,
         fontWeight: '700',
-        color: '#37653A',
+        color: paleta.primario,
         marginBottom: 5,
     },
     circuloContainer: {
@@ -356,12 +355,12 @@ const styles = StyleSheet.create({
         position: 'absolute',
         fontSize: 25,
         fontWeight: '800',
-        color: '#1F2A24',
+        color: paleta.texto,
     },
     tituloPendiente: {
         fontSize: 19,
         fontWeight: '700',
-        color: '#37653A',
+        color: paleta.primario,
         marginBottom: 12,
     },
     selectorContainer: {
@@ -380,25 +379,22 @@ const styles = StyleSheet.create({
         justifyContent: 'center',
     },
     selectorActivo: {
-        backgroundColor: '#37653A',
+        backgroundColor: paleta.primario,
     },
     selectorTexto: {
         fontSize: 13,
-        color: '#918B7F',
+        color: paleta.secundario,
     },
-    selectorTextoActivo: {
-        color: '#FFFFFF',
-        fontWeight: '700',
-    },
+    selectorTextoActivo: base.textoActivo,
     pendienteCard: {
-        backgroundColor: '#FFFFFF',
+        backgroundColor: paleta.superficie,
         borderRadius: 17,
         paddingHorizontal: 15,
         paddingVertical: 7,
         borderWidth: 1,
-        borderColor: '#F0ECE2',
+        borderColor: paleta.borde,
         elevation: 2,
-        shadowColor: '#000',
+        shadowColor: paleta.negro,
         shadowOffset: { width: 0, height: 2 },
         shadowOpacity: 0.05,
         shadowRadius: 4,
@@ -410,36 +406,23 @@ const styles = StyleSheet.create({
         borderBottomWidth: 1,
         borderBottomColor: '#EEE8DC',
     },
-    elementoFinal: {
-        borderBottomWidth: 0,
-    },
+    elementoFinal: base.ultimaFila,
     iconoNutriente: {
         width: 43,
         height: 43,
         borderRadius: 11,
-        backgroundColor: '#37653A',
+        backgroundColor: paleta.primario,
         marginRight: 13,
     },
-    infoPendiente: {
-        flex: 1,
-    },
-    nombreFila: {
-        flexDirection: 'row',
-        justifyContent: 'space-between',
-        alignItems: 'center',
-        marginBottom: 8,
-    },
+    infoPendiente: base.flexible,
+    nombreFila: base.cabeceraFila,
     nombreNutriente: {
         flex: 1,
         fontSize: 14,
-        color: '#1F2A24',
+        color: paleta.texto,
         marginRight: 10,
     },
-    valorNutriente: {
-        fontSize: 13,
-        fontWeight: '700',
-        color: '#1F2A24',
-    },
+    valorNutriente: base.textoDestacado,
     barraFondo: {
         width: '100%',
         height: 9,
@@ -459,25 +442,25 @@ const styles = StyleSheet.create({
     },
     sinDatosTexto: {
         fontSize: 13,
-        color: '#918B7F',
+        color: paleta.secundario,
     },
     tituloGrafica: {
         fontSize: 19,
         fontWeight: '700',
-        color: '#37653A',
+        color: paleta.primario,
         marginTop: 27,
         marginBottom: 12,
     },
     cardGrafica: {
-        backgroundColor: '#FFFFFF',
+        backgroundColor: paleta.superficie,
         borderRadius: 18,
         paddingHorizontal: 12,
         paddingTop: 14,
         paddingBottom: 16,
         borderWidth: 1,
-        borderColor: '#F0ECE2',
+        borderColor: paleta.borde,
         elevation: 2,
-        shadowColor: '#000',
+        shadowColor: paleta.negro,
         shadowOffset: { width: 0, height: 2 },
         shadowOpacity: 0.05,
         shadowRadius: 4,
@@ -489,11 +472,7 @@ const styles = StyleSheet.create({
         marginRight: 8,
         marginBottom: 4,
     },
-    leyendaElemento: {
-        flexDirection: 'row',
-        alignItems: 'center',
-        gap: 4,
-    },
+    leyendaElemento: base.leyendaElemento,
     leyendaCuadro: {
         width: 8,
         height: 8,
@@ -501,7 +480,7 @@ const styles = StyleSheet.create({
     },
     leyendaTexto: {
         fontSize: 10,
-        color: '#918B7F',
+        color: paleta.secundario,
     },
     chartContainer: {
         height: 320,

@@ -1,3 +1,7 @@
+import { base } from '../../../src/styles/base';
+import { desglose } from '../../../src/styles/desglose';
+import { graficas } from '../../../src/styles/graficas';
+import { paleta } from '../../../src/styles/paleta';
 import { View, Text, StyleSheet, TouchableOpacity,} from 'react-native';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigation } from '@react-navigation/native';
@@ -99,7 +103,7 @@ function GraficaBarrasCampos({
             axisLine: {
                 show: true,
                 lineStyle: {
-                    color: '#EEE9E1',
+                    color: paleta.arena,
                 },
             },
 
@@ -108,7 +112,7 @@ function GraficaBarrasCampos({
             },
 
             axisLabel: {
-                color: '#9A978F',
+                color: paleta.grisSuave,
                 fontSize: 10,
                 formatter: value => {
                     return String(Math.round(value));
@@ -133,7 +137,7 @@ function GraficaBarrasCampos({
                 show: false,
             },
             axisLabel: {
-                color: '#77736D',
+                color: paleta.grisOscuro,
                 fontSize: 10,
                 width: 105,
                 overflow: 'truncate',
@@ -155,7 +159,7 @@ function GraficaBarrasCampos({
                     show: true,
                     position: 'right',
                     distance: 3,
-                    color: '#77736D',
+                    color: paleta.grisOscuro,
                     fontSize: 9,
                     formatter: params => params.value > 0 ? String(Number(params.value.toFixed(1))) : '',
                 },
@@ -172,7 +176,7 @@ function GraficaBarrasCampos({
                     show: true,
                     position: 'right',
                     distance: 3,
-                    color: '#77736D',
+                    color: paleta.grisOscuro,
                     fontSize: 9,
                     formatter: params => params.value > 0 ? String(Number(params.value.toFixed(1))): '',
                 },
@@ -325,72 +329,17 @@ export default function PGraficaCampos() {
 }
 
 const styles = StyleSheet.create({
-    contenedor: {
-        alignItems: 'center',
-        paddingBottom: 10,
-    },
-    cardGrafica: {
-        width: '100%',
-        backgroundColor: 'white',
-        borderRadius: 18,
-        padding: 16,
-        borderColor: '#e5e2da',
-    },
-    cabecera: {
-        flexDirection: 'row',
-        justifyContent: 'space-between',
-        alignItems: 'center',
-        marginBottom: 5,
-    },
-    titulo: {
-        fontSize: 13,
-        color: '#444',
-    },
-    leyenda: {
-        flexDirection: 'row',
-        gap: 10,
-    },
-    leyendaItem: {
-        flexDirection: 'row',
-        alignItems: 'center',
-        gap: 4,
-    },
-    cuadroLeyenda: {
-        width: 9,
-        height: 9,
-        borderRadius: 2,
-    },
-    textoLeyenda: {
-        fontSize: 10,
-        color: '#77736D',
-    },
-    grafica: {
-        marginTop: 4,
-        width: '100%',
-    },
-    pieGrafica: {
-        marginTop: 4,
-        fontSize: 12,
-        fontStyle: 'italic',
-        color: '#99958D',
-    },
-    sinDatos: {
-        flex: 1,
-        minHeight: 140,
-        justifyContent: 'center',
-        alignItems: 'center',
-        paddingHorizontal: 20,
-    },
-    sinDatosTitulo: {
-        fontSize: 13,
-        color: '#555',
-        marginBottom: 6,
-        textAlign: 'center',
-    },
-    sinDatosTexto: {
-        fontSize: 11,
-        color: '#99958D',
-        textAlign: 'center',
-        lineHeight: 16,
-    },
+    contenedor: graficas.contenedor,
+    cardGrafica: graficas.cardGrafica,
+    cabecera: graficas.cabecera,
+    titulo: graficas.titulo,
+    leyenda: desglose.leyenda,
+    leyendaItem: base.leyendaElemento,
+    cuadroLeyenda: desglose.cuadroLeyenda,
+    textoLeyenda: desglose.textoLeyenda,
+    grafica: graficas.grafica,
+    pieGrafica: desglose.pieGrafica,
+    sinDatos: graficas.sinDatos,
+    sinDatosTitulo: graficas.sinDatosTitulo,
+    sinDatosTexto: graficas.sinDatosTexto,
 });

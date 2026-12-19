@@ -1,3 +1,5 @@
+import { base } from '../../src/styles/base';
+import { reportes } from '../../src/styles/reportes';
 import { View, Text, StyleSheet, Pressable, TouchableOpacity, ScrollView } from 'react-native';
 import { Entypo, FontAwesome5, MaterialIcons } from '@expo/vector-icons';
 import { useEffect, useState } from 'react';
@@ -64,12 +66,12 @@ export default function PDetalleCampo({ route }) {
             </View>
 
             <Text style={styles.sectionTitle}>ESTRUCTURA DE GASTOS</Text>
-            <View style={{ alignItems: "center", paddingBottom: 10 }}>
+            <View style={reportes.cabeceraCentrada}>
                 <View style={styles.cardGrafica}>
                 </View>
             </View>
 
-            <View style={{ alignItems: "center", paddingBottom: 10 }}>
+            <View style={reportes.cabeceraCentrada}>
                 <View style={styles.cardGrafica}>
                     <PGraficaDesgloseGastos desgloseGastos={desgloseGastos} />
                 </View>
@@ -82,84 +84,17 @@ export default function PDetalleCampo({ route }) {
 }
 
 const styles = StyleSheet.create({
-    container: {
-        flex: 1,
-        backgroundColor: '#F7F4EB'
-    },
-    cards: {
-        flexDirection: "row",
-        flexWrap: "wrap",
-        gap: 14,
-        padding: 10,
-    },
-    card: {
-        width: "48%",
-        backgroundColor: "white",
-        borderRadius: 18,
-        padding: 16,
-        borderWidth: 1,
-        borderColor: "#e5e2da",
-    },
-    cardTitle: {
-        color: "#99998f",
-        fontSize: 12,
-        fontWeight: "800",
-        letterSpacing: 1.2,
-    },
-    cardValue: {
-        fontSize: 34,
-        fontWeight: "800",
-        marginVertical: 8,
-        color: "#25262b",
-    },
-    sectionTitle: {
-        marginHorizontal: 16,
-        marginTop: 12,
-        marginBottom: 12,
-        color: "#346b3a",
-        fontWeight: "800",
-        letterSpacing: 1,
-    },
-    grafica: {
-        marginTop: 4,
-        width: "110%",
-        alignSelf: "center",
-    },
-    cardGrafica: {
-        width: "90%",
-        backgroundColor: "white",
-        borderRadius: 18,
-        borderWidth: 1,
-        borderColor: "#e5e2da",
-    },
-    tag: {
-        alignSelf: 'flex-start',
-        backgroundColor: '#FFF200',
-        borderRadius: 5,
-        paddingHorizontal: 7,
-        paddingVertical: 3,
-        marginTop: 6,
-    },
-    tag: {
-        alignSelf: 'flex-start',
-        backgroundColor: '#f2eeaa',
-        borderRadius: 5,
-        paddingHorizontal: 7,
-        paddingVertical: 3,
-        marginTop: 6,
-    },
+    container: base.pantalla,
+    cards: reportes.cards,
+    card: reportes.card,
+    cardTitle: reportes.cardTitle,
+    cardValue: reportes.cardValue,
+    sectionTitle: reportes.sectionTitle,
+    grafica: reportes.graficaResumen,
+    cardGrafica: reportes.tarjetaResumen,
+    tag: reportes.etiquetaAmarilla,
+    tag: reportes.etiquetaClara,
 
-    tagText: {
-        fontSize: 11,
-        fontWeight: '600',
-        color: '#596000',
-    },
-    tagV: {
-        alignSelf: 'flex-start',
-        backgroundColor: '#b0ceac',
-        borderRadius: 5,
-        paddingHorizontal: 7,
-        paddingVertical: 3,
-        marginTop: 6,
-    },
+    tagText: reportes.tagText,
+    tagV: reportes.etiquetaVerde,
 })

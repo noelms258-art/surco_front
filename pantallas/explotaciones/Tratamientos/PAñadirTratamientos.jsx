@@ -1,3 +1,6 @@
+import { base } from '../../../src/styles/base';
+import { formularios } from '../../../src/styles/formularios';
+import { paleta } from '../../../src/styles/paleta';
 import {
     StyleSheet,
     View,
@@ -11,28 +14,54 @@ import {
 } from 'react-native';
 import { useState, useEffect } from 'react';
 import DateTimePicker from '@react-native-community/datetimepicker';
-import { getProductosUser } from '../../../src/services/productosService';
+import { getActivosCliente } from '../../../src/services/activosService';
+
 import DropDownPicker from 'react-native-dropdown-picker';
-import { getTipoProblemas, getProblemas } from '../../../src/services/tratamientosService';
+import { selectorProps, cerrarSelectoresFuera } from '../../../src/utils/selectorScroll';
+
+import { getTipoProblemas, getProblemas, getEficacias, getJustificaciones, getOpcionesFito } from '../../../src/services/tratamientosService';
+
+function fechaLocal(d) {
+    return [d.getFullYear(), String(d.getMonth()+1).padStart(2,'0'), String(d.getDate()).padStart(2,'0')].join('-');
+}
+
+function Fecha({ titulo, valor, cambiar }) {
+    const [abierto, abrir] = useState(false);
+    const fecha = new Date(valor + 'T12:00:00');
+    return <View style={styles.objeto}>
+        <Text style={styles.texto}>{titulo}</Text>
+        {Platform.OS === 'web'
+            ? <input type="date" value={valor} onChange={e => e.target.value && cambiar(e.target.value)} />
+            : <TouchableOpacity style={styles.textInput} onPress={() => abrir(true)}>
+                <Text style={styles.fechaTexto}>{fecha.toLocaleDateString('es-ES')}</Text>
+            </TouchableOpacity>}
+        {abierto && <DateTimePicker value={fecha} mode="date" onChange={(_, d) => {
+            abrir(false);
+            if (d) cambiar(fechaLocal(d));
+        }} />}
+    </View>;
+}
 
 export default function PAñadirTratamientos({ navigation, route }) {
     const tratEditar = route.params?.trat;
 
-    const formateFecha = (fecha) => {
-        if (!fecha) return '';
-        const d = new Date(fecha);
-        return d.toLocaleDateString('es-ES');
-    };
+    const [inicio, setInicio] = useState(tratEditar?.fechaTrat ?? fechaLocal(new Date()));
+    const [fin, setFin] = useState(tratEditar?.fechaFin ?? inicio);
+    const [manual, setManual] = useState(tratEditar?.aplicacionManual ?? true);
+    const [notas, setNotas] = useState(tratEditar?.observaciones ?? '');
+    const [cultivos, setCultivos] = useState([]);
+    const [areas, setAreas] = useState(tratEditar?.superficies ?? {});
+    const [motivos, setMotivos] = useState([]);
+    const [motivo, setMotivo] = useState(tratEditar?.codJustificacion ?? null);
+    const [openMotivo, setOpenMotivo] = useState(false);
+    const [errorCarga, setErrorCarga] = useState('');
+    const [error, setError] = useState('');
+    const [cargando, setCargando] = useState(true);
 
     const [visible, setVisible] = useState(false);
     const [selProd, setSelProd] = useState(null);
     const [valorProd, setValorProd] = useState([]);
     const [txCant, setTxtCant] = useState(tratEditar?.cantTrat ?? '');
-    const [date, setDate] = useState(
-        tratEditar?.fechaTrat ? new Date(tratEditar.fechaTrat) : null
-    );
-    const [showDatePicker, setShowDatePicker] = useState(false);
-
     const [openProd, setOpenProd] = useState(false);
 
     const [openTipoProblema, setOpenTipoProblema] = useState(false);
@@ -47,6 +76,58 @@ export default function PAñadirTratamientos({ navigation, route }) {
     const [problemas, setProblemas] = useState([]);
     const [tipoProblemasCargado, setTipoProblemasCargado] = useState(null);
     const [cargandoProblemas, setCargandoProblemas] = useState(false);
+
+    const [openActivo, setOpenActivo] = useState(false);
+    const [selActivo, setSelActivo] = useState(
+        tratEditar?.codActivo != null ? String(tratEditar.codActivo) : null
+    );
+    const [activos, setActivos] = useState([]);
+    const [estadoActivos, setEstadoActivos] = useState('cargando');
+
+    useEffect(() => {
+        let vigente = true;
+        const cargarActivos = async () => {
+            try {
+                const data = await getActivosCliente();
+                if (!vigente) return;
+                setActivos(Array.isArray(data) ? data : []);
+                setEstadoActivos('listo');
+            } catch (error) {
+                if (vigente) setEstadoActivos('error');
+            }
+        };
+        cargarActivos();
+        return () => { vigente = false; };
+    }, []);
+
+    const [openEficacia, setOpenEficacia] = useState(false);
+    const [selEficacia, setSelEficacia] = useState(tratEditar?.codEficacia ?? null);
+    const [eficacias, setEficacias] = useState([]);
+    const [cargandoEficacias, setCargandoEficacias] = useState(true);
+
+    useEffect(() => {
+        let vigente = true;
+        const cargarEficacias = async () => {
+            try {
+                const data = await getEficacias();
+                if (!vigente) return;
+                const opciones = data.map(item => ({
+                    label: item.nomEficacia ?? item.nom_eficacia ?? item.desEficacia,
+                    value: item.codEficacia ?? item.cod_eficacia,
+                })).filter(item => item.label && item.value != null);
+                setEficacias(opciones);
+                setSelEficacia(actual => opciones.find(
+                    item => String(item.value) === String(actual)
+                )?.value ?? actual);
+            } catch (error) {
+                if (vigente) console.log('Error al cargar las eficacias:', error);
+            } finally {
+                if (vigente) setCargandoEficacias(false);
+            }
+        };
+        cargarEficacias();
+        return () => { vigente = false; };
+    }, []);
 
     const obtenerTiposProblemas = async () => {
         try {
@@ -106,32 +187,59 @@ export default function PAñadirTratamientos({ navigation, route }) {
         || cargandoProblemas
         || tipoProblemasCargado !== selTipoProblema;
 
-    const obtenerProductos = async () => {
-        try {
-            const data = await getProductosUser();
-            setValorProd(Array.isArray(data) ? data : []);
-        } catch (error) {
-            console.log('Error en la llamada productos:', error);
-        }
-    };
+    useEffect(() => {
+        let vigente = true;
+        Promise.all([getOpcionesFito(route.params.codCampo), getJustificaciones()])
+            .then(([opciones, justificaciones]) => {
+                if (!vigente) return;
+                setValorProd(opciones.compras);
+                setCultivos(opciones.cultivos);
+                setMotivos(justificaciones.map(j => ({ label: j.nomJustificacion, value: j.codJustificacion })));
+                if (!opciones.compras.length) setErrorCarga('No hay compras de fitosanitarios disponibles.');
+                else if (!opciones.cultivos.length) setErrorCarga('Este campo no tiene cultivos asociados.');
+            })
+            .catch(e => { if (vigente) setErrorCarga(e.message); })
+            .finally(() => { if (vigente) setCargando(false); });
+        return () => { vigente = false; };
+    }, [route.params.codCampo]);
 
     const guardarTratamiento = () => {
         if (!selProd) {
-            mostrarError('Debes seleccionar un producto');
+            setError('Debes seleccionar un producto');
             return;
         }
 
+        const cantidad = txCant.trim().replace(',', '.');
+        if (!/^\d+(\.\d+)?$/.test(cantidad) || Number(cantidad) <= 0) return setError('Indica una cantidad positiva');
+        if (fin < inicio) return setError('Revisa la fecha de fin');
+        if (problemaDesactivado || selProblema == null) return setError('Selecciona el problema');
+        if (motivo == null) return setError('Selecciona la justificación');
+        if (selEficacia == null) return setError('Selecciona la eficacia');
+        const activo = manual ? null : activos.find(item => String(item.codActivo) === selActivo);
+        if (!manual && !activo) return setError('Selecciona el equipo utilizado');
+        const superficies = {};
+        for (const c of cultivos) {
+            const ha = areas[c.codFruta]?.trim().replace(',', '.');
+            if (!ha) continue;
+            if (!/^\d+(\.\d{1,2})?$/.test(ha) || Number(ha) <= 0) return setError('Indica hectáreas positivas con hasta dos decimales');
+            superficies[c.codFruta] = ha;
+        }
+        if (!Object.keys(superficies).length) return setError('Indica la superficie de al menos un cultivo');
         const trat = {
+            superficies, observaciones: notas, aplicacionManual: manual,
+            fechaTrat: inicio, fechaFin: fin, cantTrat: cantidad, unidad: selProd.unidad,
+            codJustificacion: motivo,
+            codActivo: activo?.codActivo ?? null,
+            nomActivo: activo?.nomActivo ?? null,
             codProd: selProd.codProd,
             nomProd: selProd.nomProd,
             codGasto: selProd.codGasto,
-            cantTrat: txCant,
-            fechaTrat: date ? date.toISOString() : null,
+            codEficacia: selEficacia,
             codTipoProblema: selTipoProblema == null ? null : Number(selTipoProblema),
             codProblema: problemaDesactivado || selProblema == null
                 ? null : Number(selProblema),
         };
-        console.log(trat)
+
 
         if (route.params?.index !== undefined) {
             route.params?.onUpdate?.(route.params.index, trat);
@@ -142,23 +250,14 @@ export default function PAñadirTratamientos({ navigation, route }) {
         navigation.goBack();
     };
 
-    const onChangeFecha = (event, selectedDate) => {
-        setShowDatePicker(false);
-
-        if (selectedDate) {
-            setDate(selectedDate);
-        }
-    };
-
     useEffect(() => {
-        obtenerProductos();
         obtenerTiposProblemas();
     }, []);
 
     useEffect(() => {
         if (tratEditar && valorProd.length > 0) {
             const producto = valorProd.find(
-                (prod) => prod.codProd === tratEditar.codProd
+                (prod) => prod.codGasto === tratEditar.codGasto
             );
 
             if (producto) {
@@ -167,26 +266,29 @@ export default function PAñadirTratamientos({ navigation, route }) {
         }
     }, [tratEditar, valorProd]);
 
-    const mostrarError = (mensaje) => {
-        Toast.show({
-            type: 'error',
-            text1: mensaje,
-            visibilityTime: 2000,
-        });
-    }
+
 
     return (
         <ScrollView
+            {...cerrarSelectoresFuera(
+                openMotivo && setOpenMotivo,
+                openProd && setOpenProd,
+                openTipoProblema && setOpenTipoProblema,
+                openProblema && setOpenProblema,
+                openEficacia && setOpenEficacia,
+                openActivo && setOpenActivo,
+            )}
             style={styles.container}
             contentContainerStyle={styles.content}
             showsVerticalScrollIndicator={false}
             keyboardShouldPersistTaps="handled"
             nestedScrollEnabled={true}>
 
+            {errorCarga ? <Text style={styles.aviso}>{errorCarga}</Text> : null}
             <View style={styles.card}>
                 <View style={styles.objeto}>
                     <View style={styles.fila}>
-                        <Text style={styles.texto}>Clase de producto</Text>
+                        <Text style={styles.texto}>Producto y compra</Text>
                         <Pressable style={styles.infoIcon} onPress={() => setVisible(true)}>
                             <Text style={styles.infoText}>i</Text>
                         </Pressable>
@@ -197,52 +299,27 @@ export default function PAñadirTratamientos({ navigation, route }) {
                             open={openProd}
                             setOpen={setOpenProd}
                             onOpen={() => {
+                                setOpenMotivo(false);
+                                setOpenActivo(false);
+                                setOpenEficacia(false);
                                 setOpenTipoProblema(false);
                                 setOpenProblema(false);
                             }}
 
-                            value={
-                                selProd?.codProd != null
-                                    ? String(selProd.codProd)
-                                    : null
-                            }
-
-                            items={valorProd.map((trat) => ({
-                                label: String(trat.nomProd),
-                                value: String(trat.codProd),
+                            value={selProd ? String(selProd.codGasto) : null}
+                            items={valorProd.map(p => ({
+                                label: p.nomProd + ' · ' + p.fecha + ' · #' + p.codGasto,
+                                value: String(p.codGasto),
                             }))}
-
-                            setValue={(callback) => {
-                                const valorActual =
-                                    selProd?.codProd != null
-                                        ? String(selProd.codProd)
-                                        : null;
-                                const codProd = callback(valorActual);
-                                if (!codProd) {
-                                    setSelProd(null);
-                                    return;
-                                }
-                                const trataFind = valorProd.find(
-                                    trat =>
-                                        String(trat.codProd) === String(codProd)
-                                );
-
-                                setSelProd(trataFind ?? null);
+                            loading={cargando}
+                            searchable
+                            searchPlaceholder="Buscar producto..."
+                            setValue={callback => {
+                                const id = callback(selProd ? String(selProd.codGasto) : null);
+                                setSelProd(valorProd.find(p => String(p.codGasto) === id) ?? null);
                             }}
                             placeholder="Seleccione un producto"
-                            placeholderStyle={{
-                                color: '#AFA99D',
-                            }}
-                            style={styles.picker}
-                            dropDownContainerStyle={styles.dropDownContainer}
-                            listMode="SCROLLVIEW"
-                            dropDownDirection="BOTTOM"
-                            maxHeight={250}
-                            scrollViewProps={{
-                                nestedScrollEnabled: true,
-                                keyboardShouldPersistTaps: 'handled',
-                                showsVerticalScrollIndicator: true,
-                            }} />
+                            {...selectorProps(setOpenProd)} />
                     </View>
 
                     <Modal
@@ -259,8 +336,7 @@ export default function PAñadirTratamientos({ navigation, route }) {
                                     </Pressable>
                                 </View>
                                 <Text style={styles.textoInfo}>
-                                    Se debe seleccionar una opción del listado. En caso de no visualizar
-                                    una que corresponda, se podrá introducir una nueva opción más adelante.
+                                    Selecciona la compra utilizada. La fecha y el número identifican el gasto para calcular el coste.
                                 </Text>
                             </View>
                         </View>
@@ -276,6 +352,9 @@ export default function PAñadirTratamientos({ navigation, route }) {
                             open={openTipoProblema}
                             setOpen={setOpenTipoProblema}
                             onOpen={() => {
+                                setOpenMotivo(false);
+                                setOpenActivo(false);
+                                setOpenEficacia(false);
                                 setOpenProd(false);
                                 setOpenProblema(false);
                             }}
@@ -287,17 +366,7 @@ export default function PAñadirTratamientos({ navigation, route }) {
                                 value: String(tipo.codTipoProblema),
                             }))}
                             placeholder="Seleccione un tipo de problema"
-                            placeholderStyle={{ color: '#AFA99D' }}
-                            style={styles.picker}
-                            dropDownContainerStyle={styles.dropDownContainer}
-                            listMode="SCROLLVIEW"
-                            dropDownDirection="BOTTOM"
-                            maxHeight={250}
-                            scrollViewProps={{
-                                nestedScrollEnabled: true,
-                                keyboardShouldPersistTaps: 'handled',
-                                showsVerticalScrollIndicator: true,
-                            }} />
+                            {...selectorProps(setOpenTipoProblema)} />
                     </View>
                 </View>
 
@@ -310,6 +379,9 @@ export default function PAñadirTratamientos({ navigation, route }) {
                             open={openProblema}
                             setOpen={setOpenProblema}
                             onOpen={() => {
+                                setOpenMotivo(false);
+                                setOpenActivo(false);
+                                setOpenEficacia(false);
                                 setOpenProd(false);
                                 setOpenTipoProblema(false);
                             }}
@@ -321,31 +393,109 @@ export default function PAñadirTratamientos({ navigation, route }) {
                             }))}
                             disabled={problemaDesactivado}
                             loading={cargandoProblemas}
-                            disabledStyle={styles.pickerDisabled}
                             placeholder={selTipoProblema == null
                                 ? 'Seleccione primero un tipo de problema'
                                 : cargandoProblemas
                                     ? 'Cargando problemas...'
                                     : 'Seleccione un problema'}
-                            placeholderStyle={{ color: '#AFA99D' }}
                             searchable={true}
                             searchPlaceholder="Buscar problema..."
-                            style={styles.picker}
-                            dropDownContainerStyle={styles.dropDownContainer}
-                            listMode="SCROLLVIEW"
-                            dropDownDirection="BOTTOM"
-                            maxHeight={250}
-                            scrollViewProps={{
-                                nestedScrollEnabled: true,
-                                keyboardShouldPersistTaps: 'handled',
-                                showsVerticalScrollIndicator: true,
-                            }} />
+                            {...selectorProps(setOpenProblema)} />
                     </View>
                 </View>
 
                 <View style={styles.objeto}>
                     <View style={styles.fila}>
-                        <Text style={styles.texto}>Unidades</Text>
+                        <Text style={styles.texto}>Justificación</Text>
+                    </View>
+                    <DropDownPicker open={openMotivo} setOpen={setOpenMotivo}
+                        value={motivo} setValue={setMotivo} items={motivos}
+                        onOpen={() => {
+                            setOpenProd(false); setOpenProblema(false); setOpenTipoProblema(false);
+                            setOpenActivo(false); setOpenEficacia(false);
+                        }}
+                        searchable searchPlaceholder="Buscar justificación..."
+                        placeholder="Seleccione una justificación"
+                        {...selectorProps(setOpenMotivo)} />
+                </View>
+                <View style={styles.objeto}>
+                    <View style={styles.fila}>
+                        <Text style={styles.texto}>Eficacia del tratamiento</Text>
+                    </View>
+                    <View style={styles.pickerContainer}>
+                        <DropDownPicker
+                            open={openEficacia}
+                            setOpen={setOpenEficacia}
+                            onOpen={() => {
+                                setOpenMotivo(false);
+                                setOpenActivo(false);
+                                setOpenProd(false);
+                                setOpenTipoProblema(false);
+                                setOpenProblema(false);
+                            }}
+                            value={selEficacia}
+                            setValue={setSelEficacia}
+                            items={eficacias}
+                            loading={cargandoEficacias}
+                            disabled={!eficacias.length}
+                            placeholder={cargandoEficacias
+                                ? 'Cargando eficacias...'
+                                : eficacias.length ? 'Seleccione una eficacia' : 'Eficacias no disponibles'}
+                            searchable={true}
+                            searchPlaceholder="Buscar eficacia..."
+                            {...selectorProps(setOpenEficacia)} />
+                    </View>
+                </View>
+
+                <View style={styles.objeto}>
+                    <View style={styles.fila}>
+                        <Text style={styles.texto}>Aplicación</Text>
+                    </View>
+                    <View style={styles.fila}>
+                        {[true, false].map(v => <Pressable key={String(v)}
+                            accessibilityRole="radio" accessibilityState={{checked: manual === v}}
+                            onPress={() => { setManual(v); setOpenActivo(false); }}
+                            style={[styles.opcion, manual === v && {backgroundColor:paleta.accion}]}>
+                            <Text style={styles.texto}>{v ? 'Manual' : 'Con equipo'}</Text>
+                        </Pressable>)}
+                    </View>
+                </View>
+                {!manual && <View style={styles.objeto}>
+                    <View style={styles.fila}>
+                        <Text style={styles.texto}>Activo</Text>
+                    </View>
+                    <View style={styles.pickerContainer}>
+                        <DropDownPicker
+                            open={openActivo}
+                            setOpen={setOpenActivo}
+                            onOpen={() => {
+                                setOpenMotivo(false);
+                                setOpenProd(false);
+                                setOpenTipoProblema(false);
+                                setOpenProblema(false);
+                                setOpenEficacia(false);
+                            }}
+                            value={selActivo}
+                            setValue={setSelActivo}
+                            items={activos.map(activo => ({
+                                label: activo.nomActivo,
+                                value: String(activo.codActivo),
+                            }))}
+                            loading={estadoActivos === 'cargando'}
+                            disabled={!activos.length}
+                            placeholder={estadoActivos === 'cargando'
+                                ? 'Cargando activos...'
+                                : estadoActivos === 'error'
+                                    ? 'No se pudieron cargar los activos'
+                                    : activos.length ? 'Seleccione un activo' : 'No hay activos registrados'}
+                            searchable={true}
+                            searchPlaceholder="Buscar activo..."
+                            {...selectorProps(setOpenActivo)} />
+                    </View>
+                </View>}
+                <View style={styles.objeto}>
+                    <View style={styles.fila}>
+                        <Text style={styles.texto}>Cantidad utilizada</Text>
                     </View>
                     <View style={styles.inputContainer}>
                         <TextInput
@@ -354,44 +504,35 @@ export default function PAñadirTratamientos({ navigation, route }) {
                             value={txCant}
                             onChangeText={setTxtCant}
                             keyboardType="numeric" />
-                        <Text style={styles.unidad}>ml</Text>
+                        <Text style={styles.unidad}>{selProd?.unidad ?? ''}</Text>
                     </View>
                 </View>
 
                 <View style={styles.objeto}>
                     <View style={styles.fila}>
-                        <Text style={styles.texto}>Fecha</Text>
+                        <Text style={styles.texto}>Superficie tratada por cultivo (ha)</Text>
                     </View>
-
-                    {Platform.OS === 'web' ? (
-                        <input
-                            type="date"
-                            value={date ? new Date(date).toISOString().split('T')[0] : ''}
-                            onChange={(e) => {
-                                if (e.target.value) setDate(new Date(e.target.value));
-                            }} />
-                    ) : (
-                        <>
-                            <TouchableOpacity style={styles.textInput} onPress={() => setShowDatePicker(true)}>
-                                <Text style={date ? styles.fechaTexto : styles.fechaPlaceholder}>
-                                    {date ? formateFecha(date) : 'Selecciona una fecha'}
-                                </Text>
-                            </TouchableOpacity>
-
-                            {showDatePicker && (
-                                <DateTimePicker
-                                    value={date || new Date()}
-                                    mode="date"
-                                    display="default"
-                                    onChange={onChangeFecha} />
-                            )}
-                        </>
-                    )}
+                    <Text style={styles.textoInfo}>Deja en blanco los cultivos sin tratar.</Text>
+                    {cultivos.map(c => <View key={c.codFruta} style={styles.inputContainer}>
+                        <Text style={{flex:2}}>{c.nombre}</Text>
+                        <TextInput style={styles.inputCantidad} keyboardType="decimal-pad" placeholder="0,00"
+                            accessibilityLabel={'Hectáreas de ' + c.nombre}
+                            value={areas[c.codFruta] ?? ''}
+                            onChangeText={v => setAreas(prev => ({...prev, [c.codFruta]: v}))} />
+                        <Text style={styles.unidad}>ha</Text>
+                    </View>)}
                 </View>
+                <Fecha titulo="Fecha de inicio" valor={inicio} cambiar={v => {
+                    if (fin === inicio || fin < v) setFin(v);
+                    setInicio(v);
+                }} />
+                <Fecha titulo="Fecha de fin" valor={fin} cambiar={setFin} />
+                <Text style={styles.texto}>Observaciones</Text>
+                <TextInput multiline style={styles.textInput} value={notas} onChangeText={setNotas} placeholder="Opcional" />
             </View>
-
+            {error ? <Text style={styles.aviso}>{error}</Text> : null}
             <TouchableOpacity style={styles.buttonGuardar} onPress={guardarTratamiento}>
-                <Text style={styles.textGuardar}>Guardar tratamiento</Text>
+                <Text style={styles.textGuardar}>{tratEditar ? 'Actualizar en la lista' : 'Añadir a la lista'}</Text>
             </TouchableOpacity>
 
             <TouchableOpacity style={styles.buttonCancelar} onPress={() => navigation.goBack()}>
@@ -402,167 +543,30 @@ export default function PAñadirTratamientos({ navigation, route }) {
 }
 
 const styles = StyleSheet.create({
-    container: {
-        flex: 1,
-        backgroundColor: '#F7F4EB',
-        padding: 16,
-    },
-    content: {
-        paddingTop: 17,
-        paddingBottom: 30,
-    },
-    card: {
-        backgroundColor: '#FFFFFF',
-        borderRadius: 18,
-        paddingHorizontal: 16,
-        paddingTop: 17,
-        paddingBottom: 16,
-        borderWidth: 1,
-        borderColor: '#F0ECE2',
-        elevation: 2,
-        shadowColor: '#000',
-        shadowOffset: {
-            width: 0,
-            height: 2,
-        },
-        shadowOpacity: 0.05,
-        shadowRadius: 4,
-    },
-    objeto: {
-        marginBottom: 15,
-    },
-    fila: {
-        flexDirection: 'row',
-        alignItems: 'center'
-    },
-    texto: {
-        fontSize: 15,
-        color: '#37653A',
-        fontWeight: '700',
-    },
-    pickerContainer: {
-        width: '100%',
-    },
-    picker: {
-        width: '100%',
-        height: 47,
-        backgroundColor: '#FFFFFF',
-        borderWidth: 1,
-        borderColor: '#ddd',
-        borderRadius: 8,
-        paddingHorizontal: 12,
-    },
-    pickerDisabled: {
-        backgroundColor: '#F0ECE2',
-        opacity: 0.75,
-    },
-    dropDownContainer: {
-        position: 'relative',
-        top: 0,
-        backgroundColor: '#FFFFFF',
-        borderColor: '#ddd',
-        borderWidth: 1,
-        borderRadius: 8,
-    },
-    textInput: {
-        backgroundColor: '#fff',
-        padding: 12,
-        borderRadius: 8,
-        borderWidth: 1,
-        borderColor: '#ddd',
-        alignItems: 'center'
-    },
-    buttonGuardar: {
-        width: '100%',
-        height: 49,
-        backgroundColor: '#E1EEDC',
-        borderRadius: 11,
-        alignItems: 'center',
-        justifyContent: 'center',
-        marginTop: 11,
-    },
-    buttonCancelar: {
-        height: 55,
-        alignItems: 'center',
-        justifyContent: 'center',
-        marginTop: 5,
-    },
-    textGuardar: {
-        color: '#37653A',
-        fontWeight: '700',
-        fontSize: 15,
-    },
-    textCancelar: {
-        fontSize: 15,
-        fontWeight: '600',
-        color: '#918B7F',
-    },
-    inputContainer: {
-        height: 47,
-        flexDirection: 'row',
-        alignItems: 'center',
-        backgroundColor: '#fff',
-        borderRadius: 8,
-        borderWidth: 1,
-        borderColor: '#ddd',
-        paddingHorizontal: 12,
-    },
-    inputCantidad: {
-        flex: 1,
-        height: 47,
-    },
-    unidad: {
-        color: '#918B7F',
-        fontWeight: '500',
-        marginLeft: 8,
-    },
-    fechaTexto: {
-        color: '#1F2A24',
-        fontSize: 15,
-    },
-    fechaPlaceholder: {
-        color: '#918B7F',
-        fontSize: 15,
-    },
-    infoIcon: {
-        width: 22,
-        height: 22,
-        borderRadius: 11,
-        borderWidth: 1,
-        borderColor: '#37653A',
-        alignItems: 'center',
-        justifyContent: 'center',
-        marginLeft: 4,
-    },
-    infoText: {
-        color: '#37653A',
-        fontWeight: '700',
-    },
-    modalInfo: {
-        flex: 1,
-        backgroundColor: 'rgba(0,0,0,0.3)',
-        justifyContent: 'center',
-        padding: 20,
-    },
-    modalContent: {
-        backgroundColor: '#F7F3EE',
-        borderRadius: 14,
-        padding: 16,
-        borderWidth: 1,
-        borderColor: '#37653A',
-    },
-    modalCabecera: {
-        flexDirection: 'row',
-        justifyContent: 'space-between',
-        alignItems: 'center',
-        marginBottom: 8,
-    },
-    textoInfo: {
-        fontSize: 13,
-        color: '#444',
-    },
-    cerrar: {
-        fontSize: 16,
-        color: '#37653A',
-    },
+    aviso: { color: '#932C20', marginVertical: 10 },
+    opcion: {flex:1, alignItems:'center', padding:12, borderRadius:8, borderWidth:1, borderColor:paleta.bordeEntrada},
+    container: base.pantallaConMargen,
+    content: base.contenido,
+    card: formularios.tarjetaFormulario,
+    objeto: formularios.espacioInferior,
+    fila: base.filaCentrada,
+    texto: formularios.etiquetaCampo,
+    pickerContainer: base.anchoCompleto,
+    textInput: formularios.entrada,
+    buttonGuardar: formularios.guardar,
+    buttonCancelar: formularios.cancelar,
+    textGuardar: formularios.textoGuardar,
+    textCancelar: formularios.textoCancelar,
+    inputContainer: formularios.inputContainer,
+    inputCantidad: formularios.inputCantidad,
+    unidad: formularios.unidad,
+    fechaTexto: formularios.fechaTexto,
+    fechaPlaceholder: formularios.fechaPlaceholder,
+    infoIcon: formularios.iconoInfo,
+    infoText: formularios.infoText,
+    modalInfo: formularios.fondoModal,
+    modalContent: formularios.modalInfo,
+    modalCabecera: base.cabeceraFila,
+    textoInfo: formularios.textoInfo,
+    cerrar: formularios.cerrarInfo,
 });

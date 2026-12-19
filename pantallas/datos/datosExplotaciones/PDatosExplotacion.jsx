@@ -1,3 +1,6 @@
+import { base } from '../../../src/styles/base';
+import { formularios } from '../../../src/styles/formularios';
+import { paleta } from '../../../src/styles/paleta';
 import { useEffect, useState } from 'react';
 import { StyleSheet, View, Text, ScrollView, TouchableOpacity } from 'react-native';
 import { getCampo } from '../../../src/services/usuariosServices';
@@ -151,42 +154,15 @@ export default function PDatosExplotacion({ navigation, route }) {
 }
 
 const styles = StyleSheet.create({
-    container: {
-        flex: 1,
-        backgroundColor: '#F7F4EB',
-    },
+    container: base.pantalla,
     content: {
         paddingHorizontal: 16,
         paddingTop: 17,
         paddingBottom: 30,
     },
-    card: {
-        backgroundColor: '#FFFFFF',
-        borderRadius: 18,
-        paddingHorizontal: 16,
-        paddingTop: 17,
-        paddingBottom: 16,
-        borderWidth: 1,
-        borderColor: '#F0ECE2',
-        elevation: 2,
-        shadowColor: '#000',
-        shadowOffset: {
-            width: 0,
-            height: 2,
-        },
-        shadowOpacity: 0.05,
-        shadowRadius: 4,
-    },
-    objeto: {
-        flex: 1,
-        marginBottom: 15,
-    },
-    texto: {
-        fontSize: 16,
-        marginBottom: 5,
-        color: '#333',
-        fontWeight: '500',
-    },
+    card: formularios.tarjetaFormulario,
+    objeto: formularios.campo,
+    texto: formularios.etiqueta,
     valorContainer: {
         backgroundColor: '#F9F8F5',
         padding: 12,
@@ -198,59 +174,15 @@ const styles = StyleSheet.create({
     },
     valor: {
         fontSize: 15,
-        color: '#1F2A24',
+        color: paleta.texto,
         fontWeight: '500',
     },
-    dobleFila: {
-        flexDirection: 'row',
-        gap: 11,
-    },
-    cultivosContainer: {
-        flexDirection: 'row',
-        flexWrap: 'wrap',
-        gap: 8,
-        marginTop: 4,
-    },
-    cultivo: {
-        backgroundColor: '#E8F3E8',
-        borderRadius: 10,
-        paddingHorizontal: 13,
-        paddingVertical: 9,
-        borderWidth: 1,
-        borderColor: '#CFE5CF',
-    },
-    textoCultivo: {
-        fontSize: 14,
-        color: '#376A43',
-        fontWeight: '600',
-    },
-    buttonGuardar: {
-        width: '100%',
-        height: 49,
-
-        backgroundColor: '#E1EEDC',
-
-        borderRadius: 11,
-
-        alignItems: 'center',
-        justifyContent: 'center',
-
-        marginTop: 11,
-    },
-    buttonCancelar: {
-        height: 55,
-        alignItems: 'center',
-        justifyContent: 'center',
-        marginTop: 5,
-    },
-    textGuardar: {
-        color: '#37653A',
-        fontWeight: '700',
-        fontSize: 15,
-    },
-    textCancelar: {
-        fontSize: 15,
-        fontWeight: '600',
-        color: '#918B7F',
-    },
+    dobleFila: formularios.dobleFila,
+    cultivosContainer: base.cultivosContainer,
+    cultivo: base.cultivo,
+    textoCultivo: base.textoCultivo,
+    buttonGuardar: formularios.guardar,
+    buttonCancelar: formularios.cancelar,
+    textGuardar: formularios.textoGuardar,
+    textCancelar: formularios.textoCancelar,
 });

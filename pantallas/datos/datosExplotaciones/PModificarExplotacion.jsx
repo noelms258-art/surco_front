@@ -1,3 +1,6 @@
+import { base } from '../../../src/styles/base';
+import { formularios } from '../../../src/styles/formularios';
+import { listas } from '../../../src/styles/listas';
 import { useEffect, useState } from 'react';
 import { StyleSheet, View, Text, TouchableOpacity, ScrollView, TextInput } from 'react-native';
 import Toast from 'react-native-toast-message';
@@ -84,7 +87,7 @@ export default function PModificarExplotacion({ navigation, route }) {
                                 ...prev,
                                 alquilado: prev.alquilado === true ? null : true
                             }))}>
-                            <Text style={{ marginRight: 10 }}>Si</Text>
+                            <Text style={formularios.margenDerecho}>Si</Text>
                             <View style={styles.checkbox}>
                                 {campo?.alquilado === true && (
                                     <Text>✓</Text>
@@ -98,7 +101,7 @@ export default function PModificarExplotacion({ navigation, route }) {
                                 ...prev,
                                 alquilado: prev.alquilado === false ? null : false
                             }))}>
-                            <Text style={{ marginRight: 10 }}>No</Text>
+                            <Text style={formularios.margenDerecho}>No</Text>
                             <View style={styles.checkbox}>
                                 {campo?.alquilado === false && (
                                     <Text>✓</Text>
@@ -147,146 +150,25 @@ export default function PModificarExplotacion({ navigation, route }) {
 }
 
 const styles = StyleSheet.create({
-    container: {
-        flex: 1,
-        backgroundColor: '#F7F4EB'
-    },
-    content: {
-        paddingTop: 17,
-        paddingBottom: 30,
-    },
+    container: base.pantalla,
+    content: base.contenido,
 
-    button: {
-        width: '92%',
-        minHeight: 80,
-        alignSelf: 'center',
-        backgroundColor: '#FFFFFF',
-        borderRadius: 16,
-        flexDirection: 'row',
-        alignItems: 'center',
-        paddingHorizontal: 13,
-        paddingVertical: 10,
-        marginBottom: 11,
-        borderWidth: 1,
-        borderColor: '#F0ECE2',
-        elevation: 2,
-        shadowColor: '#000',
-        shadowOffset: {
-            width: 0,
-            height: 2,
-        },
-        shadowOpacity: 0.05,
-        shadowRadius: 4,
-    },
-    textContainer: {
-        flex: 1,
-    },
-    textButton: {
-        fontSize: 16,
-        fontWeight: '700',
-        color: '#1F2A24',
-    },
-    arrow: {
-        width: 30,
-        height: 30,
-        borderRadius: 15,
-        borderWidth: 1,
-        borderColor: '#DFDBCF',
-        alignItems: 'center',
-        justifyContent: 'center',
-        marginLeft: 8,
-    },
-    description: {
-        fontSize: 12,
-        fontStyle: 'italic',
-        color: '#918B7F',
-        lineHeight: 16,
-    },
-    iconContainer: {
-        width: 48,
-        height: 48,
-        borderRadius: 14,
-        alignItems: 'center',
-        justifyContent: 'center',
-        marginRight: 13,
-    },
-    iconDatos: {
-        backgroundColor: '#F2EFEF',
-    },
-    card: {
-        backgroundColor: '#FFFFFF',
-        borderRadius: 18,
-        paddingHorizontal: 16,
-        paddingTop: 17,
-        paddingBottom: 16,
-        borderWidth: 1,
-        borderColor: '#F0ECE2',
-        elevation: 2,
-        shadowColor: '#000',
-        shadowOffset: {
-            width: 0,
-            height: 2,
-        },
-        shadowOpacity: 0.05,
-        shadowRadius: 4,
-    },
-    objeto: {
-        flex: 1,
-        marginBottom: 15,
-    },
-    fila: {
-        flexDirection: 'row',
-        alignItems: 'center'
-    },
-    texto: {
-        fontSize: 16,
-        marginBottom: 5,
-        color: '#333',
-        fontWeight: '500'
-    },
-    textInput: {
-        backgroundColor: '#fff',
-        padding: 12,
-        borderRadius: 8,
-        borderWidth: 1,
-        borderColor: '#ddd',
-        alignItems: 'center'
-    },
-    dobleFila: {
-        flexDirection: 'row',
-        gap: 11,
-    },
-    checkbox: {
-        width: 18,
-        height: 18,
-        borderWidth: 1,
-        borderColor: '#CCCCCC',
-        borderRadius: 4,
-        alignItems: 'center',
-        justifyContent: 'center',
-    },
-    inputError: {
-        borderColor: '#DC3545',
-        borderWidth: 2,
-        backgroundColor: '#FFF5F5',
-    },
-    cultivosContainer: {
-        flexDirection: 'row',
-        flexWrap: 'wrap',
-        gap: 8,
-        marginTop: 4,
-    },
-    cultivo: {
-        backgroundColor: '#E8F3E8',
-        borderRadius: 10,
-        paddingHorizontal: 13,
-        paddingVertical: 9,
-        borderWidth: 1,
-        borderColor: '#CFE5CF',
-    },
-    textoCultivo: {
-        fontSize: 14,
-        color: '#376A43',
-        fontWeight: '600',
-    },
+    button: listas.botonMenu,
+    textContainer: base.flexible,
+    textButton: listas.textoMenu,
+    arrow: listas.flecha,
+    description: listas.descripcion,
+    iconContainer: listas.iconoMenu,
+    iconDatos: listas.iconoDatos,
+    card: formularios.tarjetaFormulario,
+    objeto: formularios.campo,
+    fila: base.filaCentrada,
+    texto: formularios.etiqueta,
+    textInput: formularios.entrada,
+    dobleFila: formularios.dobleFila,
+    checkbox: formularios.checkbox,
+    inputError: formularios.error,
+    cultivosContainer: base.cultivosContainer,
+    cultivo: base.cultivo,
+    textoCultivo: base.textoCultivo,
 })

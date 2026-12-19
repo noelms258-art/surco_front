@@ -1,7 +1,10 @@
+import { base } from '../../../src/styles/base';
+import { formularios } from '../../../src/styles/formularios';
 import { StyleSheet, View, Text, Pressable, Modal, Platform, TextInput, TouchableOpacity, ScrollView } from 'react-native';
 import { useState, useEffect } from 'react';
 import DateTimePicker from '@react-native-community/datetimepicker';
 import DropDownPicker from 'react-native-dropdown-picker';
+import { selectorProps, cerrarSelectoresFuera } from '../../../src/utils/selectorScroll';
 import { getTerceros } from '../../../src/services/usuariosServices';
 import { getTareas } from '../../../src/services/tareasService';
 import { getActivosCliente } from '../../../src/services/activosService';
@@ -179,10 +182,16 @@ export default function PAñadirTarea({ navigation, route }) {
 
     return (
         <ScrollView
+            {...cerrarSelectoresFuera(
+                openTerceros && setOpenTerceros,
+                openTareas && setOpenTareas,
+                openActivos && setOpenActivos,
+            )}
             style={styles.container}
             contentContainerStyle={styles.content}
             showsVerticalScrollIndicator={false}
-            keyboardShouldPersistTaps="handled">
+            keyboardShouldPersistTaps="handled"
+            nestedScrollEnabled={true}>
 
             <View style={styles.card}>
 
@@ -230,19 +239,7 @@ export default function PAñadirTarea({ navigation, route }) {
 
                             placeholder="Seleccione un tercero"
 
-                            placeholderStyle={{
-                                color: '#AFA99D',
-                            }}
-
-                            style={styles.picker}
-                            dropDownContainerStyle={{
-                                backgroundColor: '#FFFFFF',
-                                borderColor: '#ddd',
-                                borderWidth: 1,
-                                borderRadius: 8,
-                            }}
-
-                            listMode="SCROLLVIEW" />
+                            {...selectorProps(setOpenTerceros)} />
                     </View>
                 </View>
 
@@ -289,19 +286,7 @@ export default function PAñadirTarea({ navigation, route }) {
 
                             placeholder="Seleccione un tercero"
 
-                            placeholderStyle={{
-                                color: '#AFA99D',
-                            }}
-
-                            style={styles.picker}
-                            dropDownContainerStyle={{
-                                backgroundColor: '#FFFFFF',
-                                borderColor: '#ddd',
-                                borderWidth: 1,
-                                borderRadius: 8,
-                            }}
-
-                            listMode="SCROLLVIEW" />
+                            {...selectorProps(setOpenTareas)} />
                     </View>
                 </View>
 
@@ -352,19 +337,7 @@ export default function PAñadirTarea({ navigation, route }) {
 
                             placeholder="Seleccione un activo"
 
-                            placeholderStyle={{
-                                color: '#AFA99D',
-                            }}
-
-                            style={styles.picker}
-                            dropDownContainerStyle={{
-                                backgroundColor: '#FFFFFF',
-                                borderColor: '#ddd',
-                                borderWidth: 1,
-                                borderRadius: 8,
-                            }}
-
-                            listMode="SCROLLVIEW" />
+                            {...selectorProps(setOpenActivos)} />
                     </View>
                 </View>
 
@@ -423,159 +396,28 @@ export default function PAñadirTarea({ navigation, route }) {
 }
 
 const styles = StyleSheet.create({
-    container: {
-        flex: 1,
-        backgroundColor: '#F7F4EB',
-        padding: 16,
-    },
-    content: {
-        paddingTop: 17,
-        paddingBottom: 30,
-    },
-    card: {
-        backgroundColor: '#FFFFFF',
-        borderRadius: 18,
-        paddingHorizontal: 16,
-        paddingTop: 17,
-        paddingBottom: 16,
-        borderWidth: 1,
-        borderColor: '#F0ECE2',
-        elevation: 2,
-        shadowColor: '#000',
-        shadowOffset: {
-            width: 0,
-            height: 2,
-        },
-        shadowOpacity: 0.05,
-        shadowRadius: 4,
-    },
-    objeto: {
-        flex: 1,
-        marginBottom: 15
-    },
-    fila: {
-        flexDirection: 'row',
-        alignItems: 'center'
-    },
-    texto: {
-        fontSize: 15,
-        color: '#37653A',
-        fontWeight: '700',
-    },
-    pickerContainer: {
-        width: '100%',
-    },
-    picker: {
-        width: '100%',
-        height: 47,
-
-        backgroundColor: '#FFFFFF',
-
-        borderWidth: 1,
-        borderColor: '#ddd',
-        borderRadius: 8,
-
-        paddingHorizontal: 12,
-    },
-    textInput: {
-        backgroundColor: '#fff',
-        padding: 12,
-        borderRadius: 8,
-        borderWidth: 1,
-        borderColor: '#ddd',
-        alignItems: 'center'
-    },
-    buttonGuardar: {
-        width: '100%',
-        height: 49,
-        backgroundColor: '#E1EEDC',
-        borderRadius: 11,
-        alignItems: 'center',
-        justifyContent: 'center',
-        marginTop: 11,
-    },
-    buttonCancelar: {
-        height: 55,
-        alignItems: 'center',
-        justifyContent: 'center',
-        marginTop: 5,
-    },
-    textGuardar: {
-        color: '#37653A',
-        fontWeight: '700',
-        fontSize: 15,
-    },
-    textCancelar: {
-        fontSize: 15,
-        fontWeight: '600',
-        color: '#918B7F',
-    },
-    inputContainer: {
-        height: 47,
-        flexDirection: 'row',
-        alignItems: 'center',
-        backgroundColor: '#fff',
-        borderRadius: 8,
-        borderWidth: 1,
-        borderColor: '#ddd',
-        paddingHorizontal: 12,
-    },
-    inputCantidad: {
-        flex: 1,
-        height: 47,
-    },
-    unidad: {
-        color: '#918B7F',
-        fontWeight: '500',
-        marginLeft: 8,
-    },
-    fechaTexto: {
-        color: '#1F2A24',
-        fontSize: 15,
-    },
-    fechaPlaceholder: {
-        color: '#918B7F',
-        fontSize: 15,
-    },
-    infoIcon: {
-        width: 22,
-        height: 22,
-        borderRadius: 11,
-        borderWidth: 1,
-        borderColor: '#37653A',
-        alignItems: 'center',
-        justifyContent: 'center',
-        marginLeft: 4,
-    },
-    infoText: {
-        color: '#37653A',
-        fontWeight: '700',
-    },
-    modalInfo: {
-        flex: 1,
-        backgroundColor: 'rgba(0,0,0,0.3)',
-        justifyContent: 'center',
-        padding: 20,
-    },
-    modalContent: {
-        backgroundColor: '#F7F3EE',
-        borderRadius: 14,
-        padding: 16,
-        borderWidth: 1,
-        borderColor: '#37653A',
-    },
-    modalCabecera: {
-        flexDirection: 'row',
-        justifyContent: 'space-between',
-        alignItems: 'center',
-        marginBottom: 8,
-    },
-    textoInfo: {
-        fontSize: 13,
-        color: '#444',
-    },
-    cerrar: {
-        fontSize: 16,
-        color: '#37653A',
-    },
+    container: base.pantallaConMargen,
+    content: base.contenido,
+    card: formularios.tarjetaFormulario,
+    objeto: formularios.campo,
+    fila: base.filaCentrada,
+    texto: formularios.etiquetaCampo,
+    pickerContainer: base.anchoCompleto,
+    textInput: formularios.entrada,
+    buttonGuardar: formularios.guardar,
+    buttonCancelar: formularios.cancelar,
+    textGuardar: formularios.textoGuardar,
+    textCancelar: formularios.textoCancelar,
+    inputContainer: formularios.inputContainer,
+    inputCantidad: formularios.inputCantidad,
+    unidad: formularios.unidad,
+    fechaTexto: formularios.fechaTexto,
+    fechaPlaceholder: formularios.fechaPlaceholder,
+    infoIcon: formularios.iconoInfo,
+    infoText: formularios.infoText,
+    modalInfo: formularios.fondoModal,
+    modalContent: formularios.modalInfo,
+    modalCabecera: base.cabeceraFila,
+    textoInfo: formularios.textoInfo,
+    cerrar: formularios.cerrarInfo,
 });

@@ -1,3 +1,5 @@
+import { graficas } from '../../../src/styles/graficas';
+import { paleta } from '../../../src/styles/paleta';
 import { View, Text, StyleSheet } from 'react-native';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useFonts } from 'expo-font';
@@ -79,11 +81,11 @@ function GraficaBarrasRendimiento({ datos, ancho, altura, minEje, maxEje }) {
             splitNumber: 2,
             axisLine: {
                 show: true,
-                lineStyle: { color: '#EEE9E1' },
+                lineStyle: { color: paleta.arena },
             },
             axisTick: { show: false },
             axisLabel: {
-                color: '#9A978F',
+                color: paleta.grisSuave,
                 fontSize: 10,
                 fontFamily: 'Roboto',
                 formatter: valor => formatearNumero(valor),
@@ -93,11 +95,11 @@ function GraficaBarrasRendimiento({ datos, ancho, altura, minEje, maxEje }) {
         yAxis: {
             type: 'category',
             inverse: true,
-            data: datos.map(campo => campo.nomCampo),
+            data: datos.map(campo => campo.nombre),
             axisLine: { show: false },
             axisTick: { show: false },
             axisLabel: {
-                color: '#77736D',
+                color: paleta.grisOscuro,
                 fontSize: 10,
                 fontFamily: 'Roboto',
                 width: 105,
@@ -120,7 +122,7 @@ function GraficaBarrasRendimiento({ datos, ancho, altura, minEje, maxEje }) {
                 label: {
                     show: true,
                     distance: 4,
-                    color: '#77736D',
+                    color: paleta.grisOscuro,
                     fontSize: 10,
                     fontFamily: 'Roboto',
                     formatter: params => {
@@ -154,13 +156,17 @@ function GraficaBarrasRendimiento({ datos, ancho, altura, minEje, maxEje }) {
 }
 
 export default function PGraficaRendimientoCampos({ graficaCampos = CAMPOS_VACIOS }) {
+    return <GraficaRendimiento registros={graficaCampos} categoria="campo" />;
+}
+
+export function GraficaRendimiento({ registros, categoria }) {
     const [anchoGrafica, setAnchoGrafica] = useState(0);
 
     const [fuentesCargadas] = useFonts({
         Roboto: require('../../../assets/fonts/Roboto-Regular.ttf'),
     });
 
-    const datosRendimiento = useMemo(() => graficaCampos.map(campo => {
+    const datosRendimiento = useMemo(() => registros.map(campo => {
         const ingresos = Number(campo.ingresos ?? 0);
         const gastos = Number(campo.gastos ?? 0);
         const superficie = Number(campo.superficie ?? 0);
@@ -170,10 +176,12 @@ export default function PGraficaRendimientoCampos({ graficaCampos = CAMPOS_VACIO
             : 0;
 
         return {
-            ...campo,
+            nombre: categoria === 'cultivo'
+                ? (campo.nomFruta ?? `Cultivo ${campo.codFruta}`)
+                : campo.nomCampo,
             rendimiento: Number.isFinite(rendimiento) ? rendimiento : 0,
         };
-    }), [graficaCampos]);
+    }), [registros, categoria]);
 
     const numeroCamposVisuales = Math.max(
         datosRendimiento.length,
@@ -209,7 +217,7 @@ export default function PGraficaRendimientoCampos({ graficaCampos = CAMPOS_VACIO
                         ) : (
                             <View style={styles.sinDatos}>
                                 <Text style={styles.sinDatosTitulo}>
-                                    No hay datos económicos por campo
+                                    No hay datos económicos por {categoria}
                                 </Text>
                                 <Text style={styles.sinDatosTexto}>
                                     El rendimiento aparecerá aquí cuando haya movimientos registrados.
@@ -224,48 +232,12 @@ export default function PGraficaRendimientoCampos({ graficaCampos = CAMPOS_VACIO
 }
 
 const styles = StyleSheet.create({
-    contenedor: {
-        alignItems: 'center',
-        paddingBottom: 10,
-    },
-    cardGrafica: {
-        width: '100%',
-        backgroundColor: 'white',
-        borderRadius: 18,
-        padding: 16,
-        borderColor: '#e5e2da',
-    },
-    cabecera: {
-        flexDirection: 'row',
-        justifyContent: 'space-between',
-        alignItems: 'center',
-        marginBottom: 5,
-    },
-    titulo: {
-        fontSize: 13,
-        color: '#444',
-    },
-    grafica: {
-        marginTop: 4,
-        width: '100%',
-    },
-    sinDatos: {
-        flex: 1,
-        minHeight: 140,
-        justifyContent: 'center',
-        alignItems: 'center',
-        paddingHorizontal: 20,
-    },
-    sinDatosTitulo: {
-        fontSize: 13,
-        color: '#555',
-        marginBottom: 6,
-        textAlign: 'center',
-    },
-    sinDatosTexto: {
-        fontSize: 11,
-        color: '#99958D',
-        textAlign: 'center',
-        lineHeight: 16,
-    },
+    contenedor: graficas.contenedor,
+    cardGrafica: graficas.cardGrafica,
+    cabecera: graficas.cabecera,
+    titulo: graficas.titulo,
+    grafica: graficas.grafica,
+    sinDatos: graficas.sinDatos,
+    sinDatosTitulo: graficas.sinDatosTitulo,
+    sinDatosTexto: graficas.sinDatosTexto,
 });

@@ -1,3 +1,6 @@
+import { desglose } from '../../../src/styles/desglose';
+import { paleta } from '../../../src/styles/paleta';
+import { reportes } from '../../../src/styles/reportes';
 
 import { View, Text, StyleSheet } from 'react-native';
 import { PolarChart, Pie } from 'victory-native';
@@ -46,7 +49,7 @@ export default function PGraficaDesgloseGastos({ desgloseGastos = null}) {
                                             {font && slice.sweepAngle >= 18 && (
                                                 <Pie.Label
                                                     font={font}
-                                                    color="#FFFFFF"
+                                                    color={paleta.superficie}
                                                     text={String(
                                                         Math.round(slice.value / 1000)
                                                     )}/>
@@ -56,7 +59,7 @@ export default function PGraficaDesgloseGastos({ desgloseGastos = null}) {
                                         <Pie.SliceAngularInset
                                             angularInset={{
                                                 angularStrokeWidth: 3,
-                                                angularStrokeColor: '#FFFFFF'
+                                                angularStrokeColor: paleta.superficie
                                             }}/>
                                     </>
                                 )}
@@ -90,71 +93,24 @@ export default function PGraficaDesgloseGastos({ desgloseGastos = null}) {
 
 const styles = StyleSheet.create({
 
-    contenedor: {
-        width: '100%',
-        paddingBottom: 10,
-    },
+    contenedor: reportes.contenedorDesglose,
 
-    cardGrafica: {
-        width: '100%',
-        backgroundColor: '#FFFFFF',
-        borderRadius: 18,
-        padding: 16,
-        borderColor: '#e5e2da',
-    },
+    cardGrafica: desglose.cardGrafica,
 
-    titulo: {
-        fontSize: 13,
-        color: '#444',
-        fontWeight: '600',
-        marginBottom: 5,
-    },
+    titulo: desglose.titulo,
 
-    descripcion: {
-        fontSize: 10,
-        color: '#99958D',
-    },
+    descripcion: desglose.descripcion,
 
-    grafica: {
-        height: 260,
-        width: '100%',
-        position: 'relative',
-        marginTop: 10,
-    },
+    grafica: desglose.grafica,
 
-    centro: {
-        position: 'absolute',
-        top: 0,
-        bottom: 0,
-        left: 0,
-        right: 0,
-        alignItems: 'center',
-        justifyContent: 'center',
-    },
+    centro: desglose.centro,
 
-    total: {
-        fontSize: 20,
-        fontWeight: 'bold',
-        color: '#222',
-        maxWidth: '50%',
-        textAlign: 'center',
-    },
+    total: desglose.total,
 
-    subtitulo: {
-        fontSize: 11,
-        color: '#99958D',
-        marginTop: 4,
-    },
+    subtitulo: desglose.subtitulo,
 
-    sinDatos: {
-        height: 200,
-        justifyContent: 'center',
-        alignItems: 'center',
-    },
+    sinDatos: desglose.sinDatos,
 
-    sinDatosTexto: {
-        fontSize: 12,
-        color: '#99958D',
-    },
+    sinDatosTexto: desglose.sinDatosTexto,
 
 });

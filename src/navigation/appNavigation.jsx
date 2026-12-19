@@ -1,3 +1,5 @@
+import { navegacion } from '../styles/navegacion';
+import { paleta } from '../styles/paleta';
 import React from 'react'
 import { NavigationContainer } from "@react-navigation/native";
 import { TouchableOpacity } from 'react-native';
@@ -48,6 +50,7 @@ import PModificarExplotacion from '../../pantallas/datos/datosExplotaciones/PMod
 import PDatosExplotacion from '../../pantallas/datos/datosExplotaciones/PDatosExplotacion';
 import PAñadirCultivo from '../../pantallas/datos/datosExplotaciones/PAñadirCultivo';
 import PTratamientosFito from '../../pantallas/explotaciones/Tratamientos/PTratamientosFito';
+import PAñadiRiego from '../../pantallas/explotaciones/Tratamientos/PAñadiRiego';
 
 
 const Stack = createNativeStackNavigator();
@@ -58,9 +61,9 @@ export default function AppNavigation() {
       <NavigationContainer>
         <Stack.Navigator screenOptions={{
           headerStyle: {
-            backgroundColor: '#37653A',
+            backgroundColor: paleta.primario,
           },
-          headerTintColor: '#fff',
+          headerTintColor: paleta.blanco,
           headerTitleAlign: 'center'
         }}>
           <Stack.Screen
@@ -85,11 +88,11 @@ export default function AppNavigation() {
                       routes: [{ name: 'Menu Principal' }]
                     });
                   }}
-                  style={{ paddingRight: 15 }}>
+                  style={navegacion.accion}>
                   <Ionicons
                     name="arrow-back"
                     size={24}
-                    color="#fff" />
+                    color={paleta.blanco} />
                 </TouchableOpacity>
               )
             })}
@@ -115,11 +118,11 @@ export default function AppNavigation() {
                       routes: [{ name: 'Menu Principal' }]
                     });
                   }}
-                  style={{ paddingRight: 15 }}>
+                  style={navegacion.accion}>
                   <Ionicons
                     name="arrow-back"
                     size={24}
-                    color="#fff" />
+                    color={paleta.blanco} />
                 </TouchableOpacity>
               )
             })}
@@ -138,11 +141,11 @@ export default function AppNavigation() {
                       routes: [{ name: 'Gastos' }]
                     });
                   }}
-                  style={{ paddingRight: 15 }}>
+                  style={navegacion.accion}>
                   <Ionicons
                     name="arrow-back"
                     size={24}
-                    color="#fff" />
+                    color={paleta.blanco} />
                 </TouchableOpacity>
               )
             })}
@@ -161,11 +164,11 @@ export default function AppNavigation() {
                       routes: [{ name: 'Gastos' }]
                     });
                   }}
-                  style={{ paddingRight: 15 }}>
+                  style={navegacion.accion}>
                   <Ionicons
                     name="arrow-back"
                     size={24}
-                    color="#fff" />
+                    color={paleta.blanco} />
                 </TouchableOpacity>
               )
             })}
@@ -184,11 +187,11 @@ export default function AppNavigation() {
                       routes: [{ name: 'Gastos' }]
                     });
                   }}
-                  style={{ paddingRight: 15 }}>
+                  style={navegacion.accion}>
                   <Ionicons
                     name="arrow-back"
                     size={24}
-                    color="#fff" />
+                    color={paleta.blanco} />
                 </TouchableOpacity>
               )
             })}
@@ -208,15 +211,12 @@ export default function AppNavigation() {
                       navigation.goBack();
                     }
                   }}
-                  style={{
-                    paddingRight: 15,
-                    paddingVertical: 5,
-                  }}
+                  style={navegacion.accionAmplia}
                 >
                   <Ionicons
                     name="arrow-back"
                     size={28}
-                    color="#FFFFFF"
+                    color={paleta.superficie}
                   />
                 </TouchableOpacity>
               ),
@@ -237,15 +237,12 @@ export default function AppNavigation() {
                       navigation.goBack();
                     }
                   }}
-                  style={{
-                    paddingRight: 15,
-                    paddingVertical: 5,
-                  }}
+                  style={navegacion.accionAmplia}
                 >
                   <Ionicons
                     name="arrow-back"
                     size={28}
-                    color="#FFFFFF"
+                    color={paleta.superficie}
                   />
                 </TouchableOpacity>
               ),
@@ -278,15 +275,12 @@ export default function AppNavigation() {
                       navigation.goBack();
                     }
                   }}
-                  style={{
-                    paddingRight: 15,
-                    paddingVertical: 5,
-                  }}
+                  style={navegacion.accionAmplia}
                 >
                   <Ionicons
                     name="arrow-back"
                     size={28}
-                    color="#FFFFFF"
+                    color={paleta.superficie}
                   />
                 </TouchableOpacity>
               ),
@@ -342,11 +336,11 @@ export default function AppNavigation() {
                       routes: [{ name: 'Gastos' }]
                     });
                   }}
-                  style={{ paddingRight: 15 }}>
+                  style={navegacion.accion}>
                   <Ionicons
                     name="arrow-back"
                     size={24}
-                    color="#fff" />
+                    color={paleta.blanco} />
                 </TouchableOpacity>
               )
             })}
@@ -366,15 +360,12 @@ export default function AppNavigation() {
                       navigation.goBack();
                     }
                   }}
-                  style={{
-                    paddingRight: 15,
-                    paddingVertical: 5,
-                  }}
+                  style={navegacion.accionAmplia}
                 >
                   <Ionicons
                     name="arrow-back"
                     size={28}
-                    color="#FFFFFF"
+                    color={paleta.superficie}
                   />
                 </TouchableOpacity>
               ),
@@ -403,15 +394,12 @@ export default function AppNavigation() {
                       navigation.goBack();
                     }
                   }}
-                  style={{
-                    paddingRight: 15,
-                    paddingVertical: 5,
-                  }}
+                  style={navegacion.accionAmplia}
                 >
                   <Ionicons
                     name="arrow-back"
                     size={28}
-                    color="#FFFFFF"
+                    color={paleta.superficie}
                   />
                 </TouchableOpacity>
               ),
@@ -437,11 +425,11 @@ export default function AppNavigation() {
                       routes: [{ name: 'Registro usuario' }]
                     });
                   }}
-                  style={{ paddingRight: 15 }}>
+                  style={navegacion.accion}>
                   <Ionicons
                     name="arrow-back"
                     size={24}
-                    color="#fff" />
+                    color={paleta.blanco} />
                 </TouchableOpacity>
               )
             })} />
@@ -460,15 +448,12 @@ export default function AppNavigation() {
                       navigation.goBack();
                     }
                   }}
-                  style={{
-                    paddingRight: 15,
-                    paddingVertical: 5,
-                  }}
+                  style={navegacion.accionAmplia}
                 >
                   <Ionicons
                     name="arrow-back"
                     size={28}
-                    color="#FFFFFF"
+                    color={paleta.superficie}
                   />
                 </TouchableOpacity>
               ),
@@ -487,11 +472,11 @@ export default function AppNavigation() {
                       routes: [{ name: 'Registro explotaciones' }]
                     });
                   }}
-                  style={{ paddingRight: 15 }}>
+                  style={navegacion.accion}>
                   <Ionicons
                     name="arrow-back"
                     size={24}
-                    color="#fff" />
+                    color={paleta.blanco} />
                 </TouchableOpacity>
               )
             })} />
@@ -509,11 +494,11 @@ export default function AppNavigation() {
                       routes: [{ name: 'Registro activos' }]
                     });
                   }}
-                  style={{ paddingRight: 15 }}>
+                  style={navegacion.accion}>
                   <Ionicons
                     name="arrow-back"
                     size={24}
-                    color="#fff" />
+                    color={paleta.blanco} />
                 </TouchableOpacity>
               )
             })} />
@@ -532,15 +517,12 @@ export default function AppNavigation() {
                       navigation.goBack();
                     }
                   }}
-                  style={{
-                    paddingRight: 15,
-                    paddingVertical: 5,
-                  }}
+                  style={navegacion.accionAmplia}
                 >
                   <Ionicons
                     name="arrow-back"
                     size={28}
-                    color="#FFFFFF"
+                    color={paleta.superficie}
                   />
                 </TouchableOpacity>
               ),
@@ -580,6 +562,9 @@ export default function AppNavigation() {
             <Stack.Screen 
             name='Fitosanitarios'
             component={PTratamientosFito}/>
+            <Stack.Screen
+            name='Riego'
+            component={PAñadiRiego}/>
         </Stack.Navigator>
 
       </NavigationContainer>

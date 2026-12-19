@@ -1,3 +1,6 @@
+import { base } from '../../src/styles/base';
+import { listas } from '../../src/styles/listas';
+import { paleta } from '../../src/styles/paleta';
 import { StyleSheet, View, TouchableOpacity, Text, ScrollView } from 'react-native';
 import { useEffect, useState } from 'react';
 import { MaterialCommunityIcons, Ionicons } from '@expo/vector-icons';
@@ -54,11 +57,11 @@ export default function PCampo({ navigation, route }) {
         })}
         style={styles.card}>
         <View style={styles.iconContainer}>
-          <MaterialCommunityIcons name="bottle-tonic-outline" size={25} color="#B7834A" />
+          <MaterialCommunityIcons name="bottle-tonic-outline" size={25} color={paleta.ocre} />
         </View>
         <Text style={styles.textCard}>Tratamientos</Text>
         <View style={styles.arrow}>
-          <Ionicons name="chevron-forward" size={17} color="#9A968C" />
+          <Ionicons name="chevron-forward" size={17} color={paleta.gris} />
         </View>
       </TouchableOpacity>
 
@@ -68,11 +71,11 @@ export default function PCampo({ navigation, route }) {
         })}
         style={styles.card}>
         <View style={styles.iconContainer}>
-          <MaterialCommunityIcons name="chart-timeline-variant" size={25} color="#B7834A" />
+          <MaterialCommunityIcons name="chart-timeline-variant" size={25} color={paleta.ocre} />
         </View>
         <Text style={styles.textCard}>Tareas</Text>
         <View style={styles.arrow}>
-          <Ionicons name="chevron-forward" size={17} color="#9A968C" />
+          <Ionicons name="chevron-forward" size={17} color={paleta.gris} />
         </View>
       </TouchableOpacity>
 
@@ -82,11 +85,11 @@ export default function PCampo({ navigation, route }) {
         })}
         style={styles.card}>
         <View style={styles.iconContainer}>
-          <MaterialCommunityIcons name="table-large" size={25} color="#B7834A" />
+          <MaterialCommunityIcons name="table-large" size={25} color={paleta.ocre} />
         </View>
         <Text style={styles.textCard}>Plan de abonado</Text>
         <View style={styles.arrow}>
-          <Ionicons name="chevron-forward" size={17} color="#9A968C" />
+          <Ionicons name="chevron-forward" size={17} color={paleta.gris} />
         </View>
       </TouchableOpacity>
 
@@ -126,33 +129,23 @@ export default function PCampo({ navigation, route }) {
 }
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: '#F7F4EB',
-  },
-  content: {
-    paddingTop: 17,
-    paddingBottom: 30,
-  },
-  izquierda: {
-    flex: 1
-  },
-  derecha: {
-    width: 65
-  },
+  container: base.pantalla,
+  content: base.contenido,
+  izquierda: base.flexible,
+  derecha: listas.derecha,
   boton: {
     width: '92%',
     alignSelf: 'center',
     flexDirection: 'row',
-    backgroundColor: '#FFFFFF',
+    backgroundColor: paleta.superficie,
     borderRadius: 16,
     padding: 14,
     alignItems: 'center',
     marginBottom: 11,
     borderWidth: 1,
-    borderColor: '#F0ECE2',
+    borderColor: paleta.borde,
     elevation: 2,
-    shadowColor: '#000',
+    shadowColor: paleta.negro,
     shadowOffset: {
       width: 0,
       height: 2,
@@ -160,84 +153,22 @@ const styles = StyleSheet.create({
     shadowOpacity: 0.05,
     shadowRadius: 4,
   },
-  separador: {
-    width: 1,
-    height: 43,
-    backgroundColor: '#E5DFD1',
-    marginHorizontal: 12
-  },
-  fila: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    marginVertical: 2
-  },
-  texto: {
-    fontSize: 12,
-    color: '#918B7F',
-  },
-  valor: {
-    fontSize: 12,
-    fontWeight: '700',
-    color: '#37653A',
-  },
-  textCumplimiento: {
-    fontSize: 13,
-    fontWeight: '700',
-    color: '#1F2A24',
-  },
-  card: {
-    width: '92%',
-    minHeight: 77,
-    backgroundColor: '#FFFFFF',
-    borderRadius: 16,
-    flexDirection: 'row',
-    alignItems: 'center',
-    paddingHorizontal: 13,
-    paddingVertical: 10,
-    alignSelf: 'center',
-    marginBottom: 11,
-    borderWidth: 1,
-    borderColor: '#F0ECE2',
-    elevation: 2,
-    shadowColor: '#000',
-    shadowOffset: {
-      width: 0,
-      height: 2,
-    },
-    shadowOpacity: 0.05,
-    shadowRadius: 4,
-  },
-  textCard: {
-    flex: 1,
-    fontSize: 16,
-    fontWeight: '700',
-    color: '#1F2A24',
-  },
-  iconContainer: {
-    width: 48,
-    height: 48,
-    borderRadius: 14,
-    backgroundColor: '#F5EADF',
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginRight: 13,
-  },
-  arrow: {
-    width: 30,
-    height: 30,
-    borderRadius: 15,
-    borderWidth: 1,
-    borderColor: '#DFDBCF',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
+  separador: listas.separador,
+  fila: listas.fila,
+  texto: base.textoSecundario,
+  valor: listas.valor,
+  textCumplimiento: base.textoDestacado,
+  card: listas.tarjetaCampo,
+  textCard: listas.textoTarjetaCampo,
+  iconContainer: listas.iconoCampo,
+  arrow: listas.flechaCampo,
   infoCard: {
   width: '92%',
   alignSelf: 'center',
   backgroundColor: '#FBFAF5',
   borderRadius: 17,
   borderWidth: 1,
-  borderColor: '#E5DFD1',
+  borderColor: paleta.separador,
   paddingHorizontal: 15,
   paddingVertical: 10,
   marginTop: 3,
@@ -252,19 +183,17 @@ infoFila: {
   borderBottomColor: '#EEE8DC',
 },
 
-infoFilaFinal: {
-  borderBottomWidth: 0,
-},
+infoFilaFinal: base.ultimaFila,
 
 infoLabel: {
   fontSize: 13,
-  color: '#1F2A24',
+  color: paleta.texto,
 },
 
 infoValor: {
   flex: 1,
   fontSize: 13,
-  color: '#1F2A24',
+  color: paleta.texto,
   textAlign: 'right',
   marginLeft: 15,
 },

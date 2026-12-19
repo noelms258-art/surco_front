@@ -1,5 +1,9 @@
+import { base } from '../../../src/styles/base';
+import { formularios } from '../../../src/styles/formularios';
+import { listas } from '../../../src/styles/listas';
+import { paleta } from '../../../src/styles/paleta';
 import { StyleSheet, View, TouchableOpacity, Text, ScrollView} from 'react-native';
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { Ionicons } from '@expo/vector-icons';
 import Toast from 'react-native-toast-message';
 import { insertTratamiento } from '../../../src/services/tratamientosService';
@@ -9,12 +13,14 @@ export default function PTratamientosFito({ navigation, route }) {
 
     const [tratamientos, setTratamientos] = useState([]);
 
+    const [guardando, setGuardando] = useState(false);
+    const enviando = useRef(false);
     const addTratamiento = (trat) => {
         setTratamientos((prev) => [...prev, trat]);
 
         Toast.show({
             type: 'success',
-            text1: 'Tratamiento guardado correctamente',
+            text1: 'Añadido a la lista pendiente',
             visibilityTime: 2000,
         });
     };
@@ -28,19 +34,24 @@ export default function PTratamientosFito({ navigation, route }) {
 
         Toast.show({
             type: 'success',
-            text1: 'Traramiento guardado correctamente',
+            text1: 'Cambios pendientes de guardar',
             visibilityTime: 2000,
         });
     };
 
     const guardar = async () => {
+        if (enviando.current || !tratamientos.length) return;
+        enviando.current = true;
+        setGuardando(true);
         try {
             await insertTratamiento(tratamientos, route.params?.codCampo);
 
-            navigation.navigate('Campo', { guardado: true,  codCampo: route.params?.codCampo, tienePlan: route.params?.tienePlan});
+            navigation.popTo('Campo', { guardado: true }, { merge: true });
 
         } catch (error) {
-            console.log('Error en la llamada campos:', error);
+            Toast.show({type: 'error', text1: 'No se ha guardado', text2: error.message});
+            enviando.current = false;
+            setGuardando(false);
         }
     };
 
@@ -48,7 +59,7 @@ export default function PTratamientosFito({ navigation, route }) {
 
         if (tratamientos.length === 0 && !route.params?.tratamiento) {
             navigation.navigate('Añadir Tratamientos', {
-                onAdd: addTratamiento,
+                codCampo: route.params.codCampo, onAdd: addTratamiento,
                 primeraEntrada: true
             });
         }
@@ -62,36 +73,38 @@ export default function PTratamientosFito({ navigation, route }) {
             showsVerticalScrollIndicator={false}>
             {tratamientos.map((tratamiento, index) => (
                 <TouchableOpacity
-                    key={`${tratamiento}-${index}`}
+                    disabled={guardando} key={`${tratamiento.codGasto}-${index}`}
                     style={styles.card}
                     onPress={() =>
                         navigation.navigate(
                             'Añadir Tratamientos',
                             {
-                                trat: tratamiento,
+                                codCampo: route.params.codCampo, trat: tratamiento,
                                 index,
                                 onUpdate: updateTratamiento,
                                 primeraEntrada: false
                             })}>
                     <Text style={styles.textCard}>{tratamiento.nomProd}</Text>
+                    <Text>{tratamiento.cantTrat} {tratamiento.unidad} · {tratamiento.fechaTrat}</Text>
+                    <Text>{tratamiento.aplicacionManual ? 'Manual' : tratamiento.nomActivo}</Text>
                 </TouchableOpacity>
             ))}
 
             <View style={styles.addIcono}>
                 <TouchableOpacity
-                    style={styles.icon}
+                    disabled={guardando} style={styles.icon}
                     activeOpacity={0.7}
                     onPress={() =>
                         navigation.navigate(
                             'Añadir Tratamientos',
                             {
-                                onAdd: addTratamiento,
+                                codCampo: route.params.codCampo, onAdd: addTratamiento,
                                 primeraEntrada: false
                             })}>
                     <Ionicons
                         name="add"
                         size={25}
-                        color="#69B878" />
+                        color={paleta.iconoNuevo} />
                 </TouchableOpacity>
 
 
@@ -100,10 +113,10 @@ export default function PTratamientosFito({ navigation, route }) {
             </View>
 
             <TouchableOpacity
-                onPress={guardar}
+                disabled={guardando || !tratamientos.length} onPress={guardar}
                 style={styles.buttonGuardar}
                 activeOpacity={0.8}>
-                <Text style={styles.textGuardar}> Guardar </Text>
+                <Text style={styles.textGuardar}>{guardando ? 'Guardando…' : 'Guardar tratamientos (' + tratamientos.length + ')'}</Text>
             </TouchableOpacity>
 
             <Toast />
@@ -113,64 +126,14 @@ export default function PTratamientosFito({ navigation, route }) {
 }
 
 const styles = StyleSheet.create({
-    container: {
-        flex: 1,
-        backgroundColor: '#F7F4EB',
-        padding: 16,
-    },
-    content: {
-        paddingTop: 17,
-        paddingBottom: 30,
-    },
-    card: {
-        width: '70%',
-        backgroundColor: '#FFFFFF',
-        padding: 15,
-        borderRadius: 8,
-        alignItems: 'center',
-        alignSelf: 'center',
-        marginTop: 10,
-        marginBottom: 20,
-    },
-    textCard: {
-        color: '#444',
-        fontWeight: 'bold',
-    },
-    addIcono: {
-        alignItems: 'center',
-        justifyContent: 'center',
-        paddingVertical: 14,
-    },
-    icon: {
-        width: 42,
-        height: 42,
-        borderRadius: 21,
-        borderWidth: 1,
-        borderColor: '#69B878',
-        alignItems: 'center',
-        justifyContent: 'center',
-        marginBottom: 9,
-    },
-    textNvProd: {
-        color: '#99968E',
-        fontSize: 12,
-
-        fontStyle: 'italic',
-        fontWeight: '400',
-    },
-    buttonGuardar: {
-        width: '100%',
-        height: 49,
-        backgroundColor: '#E1EEDC',
-        borderRadius: 11,
-        alignItems: 'center',
-        justifyContent: 'center',
-        marginTop: 11,
-    },
-    textGuardar: {
-        color: '#37653A',
-        fontWeight: '700',
-        fontSize: 15,
-    },
+    container: base.pantallaConMargen,
+    content: base.contenido,
+    card: base.tarjeta,
+    textCard: listas.textoTarjeta,
+    addIcono: listas.agregar,
+    icon: listas.icono,
+    textNvProd: listas.textoNuevo,
+    buttonGuardar: formularios.guardar,
+    textGuardar: formularios.textoGuardar,
 
 });

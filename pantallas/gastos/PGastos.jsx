@@ -1,3 +1,6 @@
+import { base } from '../../src/styles/base';
+import { listas } from '../../src/styles/listas';
+import { paleta } from '../../src/styles/paleta';
 import { useCallback, useEffect, useState } from 'react';
 import { StyleSheet, View, TouchableOpacity, Text, Modal, Pressable, ScrollView } from 'react-native';
 import { FontAwesome6, FontAwesome5, MaterialCommunityIcons } from '@expo/vector-icons';
@@ -33,7 +36,7 @@ export default function PGastos({ navigation, route }) {
           <MaterialCommunityIcons
             name="bottle-tonic-outline"
             size={25}
-            color="#37653A"
+            color={paleta.primario}
           />
         </View>
         <View style={styles.textContainer}>
@@ -48,7 +51,7 @@ export default function PGastos({ navigation, route }) {
           <MaterialIcons
             name="chevron-right"
             size={20}
-            color="#9A968C"
+            color={paleta.gris}
           />
         </View>
       </TouchableOpacity>
@@ -60,7 +63,7 @@ export default function PGastos({ navigation, route }) {
           <MaterialCommunityIcons
             name="water-outline"
             size={27}
-            color="#37653A"
+            color={paleta.primario}
           />
         </View>
         <View style={styles.textContainer}>
@@ -75,7 +78,7 @@ export default function PGastos({ navigation, route }) {
           <MaterialIcons
             name="chevron-right"
             size={20}
-            color="#9A968C"
+            color={paleta.gris}
           />
         </View>
       </TouchableOpacity>
@@ -87,7 +90,7 @@ export default function PGastos({ navigation, route }) {
           <MaterialCommunityIcons
             name="file-document-outline"
             size={25}
-            color="#37653A" />
+            color={paleta.primario} />
         </View>
         <View style={styles.textContainer}>
           <Text style={styles.textButton}>Gastos administrativos</Text>
@@ -101,7 +104,7 @@ export default function PGastos({ navigation, route }) {
           <MaterialIcons
             name="chevron-right"
             size={20}
-            color="#9A968C"
+            color={paleta.gris}
           />
         </View>
       </TouchableOpacity>
@@ -114,7 +117,7 @@ export default function PGastos({ navigation, route }) {
           <MaterialCommunityIcons
             name="file-document-outline"
             size={25}
-            color="#37653A" />
+            color={paleta.primario} />
         </View>
         <View style={styles.textContainer}>
           <Text style={styles.textButton}>Compra de activos</Text>
@@ -128,7 +131,7 @@ export default function PGastos({ navigation, route }) {
           <MaterialIcons
             name="chevron-right"
             size={20}
-            color="#9A968C"
+            color={paleta.gris}
           />
         </View>
       </TouchableOpacity>
@@ -142,7 +145,7 @@ export default function PGastos({ navigation, route }) {
           <MaterialIcons
             name="euro-symbol"
             size={23}
-            color="#37653A" />
+            color={paleta.primario} />
         </View>
         <View style={styles.textContainer}>
           <Text style={styles.textButton}>Ingresos</Text>
@@ -156,7 +159,7 @@ export default function PGastos({ navigation, route }) {
           <MaterialIcons
             name="chevron-right"
             size={20}
-            color="#9A968C"
+            color={paleta.gris}
           />
         </View>
       </TouchableOpacity>
@@ -166,76 +169,22 @@ export default function PGastos({ navigation, route }) {
 }
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: '#F7F4EB'
-  },
-  content: {
-    paddingTop: 17,
-    paddingBottom: 30,
-  },
-  button: {
-    width: '92%',
-    minHeight: 80,
-    alignSelf: 'center',
-    backgroundColor: '#FFFFFF',
-    borderRadius: 16,
-    flexDirection: 'row',
-    alignItems: 'center',
-    paddingHorizontal: 13,
-    paddingVertical: 10,
-    marginBottom: 11,
-    borderWidth: 1,
-    borderColor: '#F0ECE2',
-    elevation: 2,
-    shadowColor: '#000',
-    shadowOffset: {
-      width: 0,
-      height: 2,
-    },
-    shadowOpacity: 0.05,
-    shadowRadius: 4,
-  },
-  textContainer: {
-    flex: 1,
-  },
-  textButton: {
-    fontSize: 16,
-    fontWeight: '700',
-    color: '#1F2A24',
-  },
-  arrow: {
-    width: 30,
-    height: 30,
-    borderRadius: 15,
-    borderWidth: 1,
-    borderColor: '#DFDBCF',
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginLeft: 8,
-  },
-  description: {
-    fontSize: 12,
-    fontStyle: 'italic',
-    color: '#918B7F',
-    lineHeight: 16,
-  },
-  iconContainer: {
-    width: 48, height: 48,
-    borderRadius: 14,
-    alignItems: 'center', justifyContent: 'center',
-    marginRight: 13,
-  },
+  container: base.pantalla,
+  content: base.contenido,
+  button: listas.botonMenu,
+  textContainer: base.flexible,
+  textButton: listas.textoMenu,
+  arrow: listas.flecha,
+  description: listas.descripcion,
+  iconContainer: listas.iconoMenu,
   title: {
     width: '92%',
     alignSelf: 'center',
     fontSize: 21,
     fontWeight: '700',
-    color: '#37653A',
+    color: paleta.primario,
     marginTop: 22,
     marginBottom: 12,
   },
-  iconGastos: {
-    backgroundColor: '#E4EFE0',
-  },
+  iconGastos: listas.iconGastos,
 })
