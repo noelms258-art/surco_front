@@ -1,13 +1,11 @@
 import { API_URL } from "./api";
-import AsyncStorage from '@react-native-async-storage/async-storage';
+import { fetchAuth } from './authService';
 
 export async function getCumplimientoResumen(codCampo) {
-  const token = await AsyncStorage.getItem("token");
-  const response = await fetch(`${API_URL}/cumplimiento/resumen?codCampo=${codCampo}`, {
+  const response = await fetchAuth(`${API_URL}/cumplimiento/resumen?codCampo=${codCampo}`, {
     method: 'GET',
     headers: {
       'Content-Type': 'application/json',
-      "Authorization": `Bearer ${token}`
     }
   });
 
@@ -23,12 +21,10 @@ export async function getCumplimientoResumen(codCampo) {
 }
 
 export async function getCumplimientoTotal(codCampo) {
-  const token = await AsyncStorage.getItem("token");
-  const response = await fetch(`${API_URL}/cumplimiento/total?codCampo=${codCampo}`, {
+  const response = await fetchAuth(`${API_URL}/cumplimiento/total?codCampo=${codCampo}`, {
     method: 'GET',
     headers: {
       'Content-Type': 'application/json',
-      "Authorization": `Bearer ${token}`
     }
   },
   );
@@ -45,12 +41,10 @@ export async function getCumplimientoTotal(codCampo) {
 }
 
 export async function getCumplimientoMacros(codCampo) {
-  const token = await AsyncStorage.getItem("token");
-  const response = await fetch(`${API_URL}/cumplimiento/macros?codCampo=${codCampo}`, {
+  const response = await fetchAuth(`${API_URL}/cumplimiento/macros?codCampo=${codCampo}`, {
     method: 'GET',
     headers: {
       'Content-Type': 'application/json',
-      "Authorization": `Bearer ${token}`
     }
   });
 
@@ -68,12 +62,10 @@ export async function getCumplimientoMacros(codCampo) {
 }
 
 export async function getCumplimientoProductos(codCampo) {
-  const token = await AsyncStorage.getItem("token");
-  const response = await fetch(`${API_URL}/cumplimiento/productos?codCampo=${codCampo}`, {
+  const response = await fetchAuth(`${API_URL}/cumplimiento/productos?codCampo=${codCampo}`, {
     method: 'GET',
     headers: {
       'Content-Type': 'application/json',
-      "Authorization": `Bearer ${token}`
     }
   });
 

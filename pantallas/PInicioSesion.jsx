@@ -16,8 +16,8 @@ export default function PInicioSesion({ navigation }) {
 
   const acceder = async () => {
     try {
-      const data = await getAuth(textUsu, textCon);
-      navigation.navigate("Menu Principal");
+      await getAuth(textUsu, textCon);
+      navigation.reset({ index: 0, routes: [{ name: "Menu Principal" }] });
     } catch (error) {
       Toast.show({
         type: 'error',

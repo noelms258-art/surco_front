@@ -45,7 +45,7 @@ const calcularEje = (datos) => {
         return salto * magnitud;
     };
 
-    const maxEje = calcularLimite(maxValor);
+    const maxEje = maxValor === 0 && minValor < 0 ? 0 : calcularLimite(maxValor);
     return {
         minEje: minValor < 0 ? -calcularLimite(minValor) : 0,
         maxEje,
@@ -104,6 +104,7 @@ function GraficaBarrasMargen({ datos, ancho, altura, minEje, maxEje }) {
                 barCategoryGap: '35%',
                 data: datos.map(campo => ({
                     value: campo.margen,
+                    itemStyle: campo.margen < 0 ? { color: '#B84235' } : undefined,
                     label: {
                         position: campo.margen < 0 ? 'left' : 'right',
                     },
@@ -150,7 +151,7 @@ export default function PGraficaMargenCampo({ graficaCampos = [] }) {
 export function GraficaMargen({ registros, categoria }) {
     const [anchoGrafica, setAnchoGrafica] = useState(0);
 
-    const datosMargen = useMemo(() => registros.map((registro) => {
+    const datosMargen = useMemo(() => registros.filter(registro => Number(registro.ingresos) > 0).map((registro) => {
         const ingresos = Number(registro.ingresos || 0);
         const gastos = Number(registro.gastos || 0);
 

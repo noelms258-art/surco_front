@@ -56,7 +56,7 @@ export default function PModificarExplotacion({ navigation, route }) {
                     </View>
 
                     <View style={styles.cultivosContainer}>
-                        {campo.frutas?.length > 0 ? (
+                        {campo?.frutas?.length > 0 ? (
                             campo.frutas.map((fruta) => (
                                 <TouchableOpacity
                                     key={fruta.codFruta}
@@ -97,7 +97,7 @@ export default function PModificarExplotacion({ navigation, route }) {
                         </TouchableOpacity>
 
                         <TouchableOpacity style={styles.fila}
-                            onPress={() => setAlquilado(prev => ({
+                            onPress={() => setCampo(prev => ({
                                 ...prev,
                                 alquilado: prev.alquilado === false ? null : false
                             }))}>
@@ -118,10 +118,10 @@ export default function PModificarExplotacion({ navigation, route }) {
                         <TextInput
                             placeholder='Introduce el cantidad'
                             style={[styles.textInput, errores.costeAlq && styles.inputError]}
-                            value={campo?.costeAlq ?? ''}
-                            keyboardType="number-pad"
+                            value={String(campo?.costeAlq ?? '')}
+                            keyboardType="decimal-pad"
                             onChangeText={(text) => {
-                                setTxtImpAlq(prev => ({
+                                setCampo(prev => ({
                                     ...prev,
                                     costeAlq: text
                                 }));

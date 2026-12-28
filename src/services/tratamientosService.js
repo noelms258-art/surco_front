@@ -1,14 +1,12 @@
 import { API_URL } from "./api";
-import AsyncStorage from '@react-native-async-storage/async-storage';
+import { fetchAuth } from './authService';
 
 
 export async function insertTratamiento(tratamientos, codCampo) {
-  const token = await AsyncStorage.getItem("token");
-  const response = await fetch(`${API_URL}/tratamientos`, {
+  const response = await fetchAuth(`${API_URL}/tratamientos`, {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',
-      "Authorization": `Bearer ${token}`
     },
     body: JSON.stringify({
       tratamientos: tratamientos,
@@ -26,10 +24,55 @@ export async function insertTratamiento(tratamientos, codCampo) {
   return await response.json();
 }
 
+async function consultaOpciones() {
+  return async function consultar(ruta) {
+    const response = await fetchAuth(`${API_URL}/tratamientos/${ruta}`, {
+      headers: { }
+    });
+    if (!response.ok) throw new Error('No se pudieron cargar las opciones del tratamiento.');
+    return response.json();
+  };
+}
+
+export const guardarFertilizacion = (campo, form) => guardarActuacion('fertilizacion', campo, form);
+export const guardarRiego = (campo, form) => guardarActuacion('riego', campo, form);
+
+async function guardarActuacion(tipo, campo, form) {
+  const response = await fetchAuth(`${API_URL}/tratamientos/${tipo}`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ ...form, campo })
+  });
+  const data = await response.json();
+  if (!response.ok || !data.ok) throw new Error(data.error || 'No se pudo guardar la actuación.');
+  return data;
+}
+
+export async function getOpcionesFertilizacion(campo) {
+  const consultar = await consultaOpciones();
+  const [datos, tipos, metodos, materiales, buenasPracticas, tratamientosEstiercol, sistemas] = await Promise.all([
+    consultar(`fertilizacion/opciones/${campo}`),
+    consultar('catalogos/tiposFertilizacion'),
+    consultar('catalogos/metodosAplicacionFertilizacion'),
+    consultar('catalogos/materialesFertilizantes'),
+    consultar('catalogos/buenasPracticas?ambito=fertilizacion'),
+    consultar('catalogos/tratamientosEstiercol'),
+    consultar('catalogos/sistemasRiego')
+  ]);
+  return { ...datos, tipos, metodos, materiales, buenasPracticas, tratamientosEstiercol, sistemas };
+}
+
+export async function getOpcionesRiego(campo) {
+  const consultar = await consultaOpciones();
+  const [datos, sistemas] = await Promise.all([
+    consultar(`riego/opciones/${campo}`), consultar('catalogos/sistemasRiego')
+  ]);
+  return { ...datos, sistemas };
+}
+
 export async function getOpcionesFito(campo) {
-  const token = await AsyncStorage.getItem('token');
-  const response = await fetch(`${API_URL}/tratamientos/opciones/${campo}`, {
-    headers: { Authorization: `Bearer ${token}` }
+  const response = await fetchAuth(`${API_URL}/tratamientos/opciones/${campo}`, {
+    headers: { }
   });
   const data = await response.json();
   if (!response.ok) throw new Error(data.error || 'No se pudieron cargar las compras');
@@ -37,12 +80,10 @@ export async function getOpcionesFito(campo) {
 }
 
 export async function getProblemas(tipProblema) {
-  const token = await AsyncStorage.getItem("token");
-  const response = await fetch(`${API_URL}/${tipProblema}/problemas`, {
+  const response = await fetchAuth(`${API_URL}/${tipProblema}/problemas`, {
     method: 'GET',
     headers: {
       'Content-Type': 'application/json',
-      "Authorization": `Bearer ${token}`
     },
   });
 
@@ -57,12 +98,10 @@ export async function getProblemas(tipProblema) {
 }
 
 export async function getTipoProblemas() {
-  const token = await AsyncStorage.getItem("token");
-  const response = await fetch(`${API_URL}/tipoProblemas`, {
+  const response = await fetchAuth(`${API_URL}/tipoProblemas`, {
     method: 'GET',
     headers: {
       'Content-Type': 'application/json',
-      "Authorization": `Bearer ${token}`
     },
   });
 
@@ -77,12 +116,10 @@ export async function getTipoProblemas() {
 }
 
 export async function getJustificaciones() {
-  const token = await AsyncStorage.getItem("token");
-  const response = await fetch(`${API_URL}/justificaciones`, {
+  const response = await fetchAuth(`${API_URL}/justificaciones`, {
     method: 'GET',
     headers: {
       'Content-Type': 'application/json',
-      "Authorization": `Bearer ${token}`
     },
   });
 
@@ -97,12 +134,10 @@ export async function getJustificaciones() {
 }
 
 export async function getEficacias() {
-  const token = await AsyncStorage.getItem("token");
-  const response = await fetch(`${API_URL}/eficaciaTrat`, {
+  const response = await fetchAuth(`${API_URL}/eficaciaTrat`, {
     method: 'GET',
     headers: {
       'Content-Type': 'application/json',
-      "Authorization": `Bearer ${token}`
     },
   });
   const data = await response.json();

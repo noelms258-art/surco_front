@@ -29,15 +29,6 @@ export default function PAñadirProducto({ navigation, route }) {
     const [openClase, setOpenClase] = useState(false);
     const [openProd, setOpenProd] = useState(false);
 
-    const obtenerProductos = async () => {
-        try {
-            const data = await getProductos(selClase);
-            setValorProd(Array.isArray(data) ? data : [])
-        } catch (error) {
-            console.log('Error en la llamada campos:', error)
-        }
-    }
-
     const obtenerClases = async () => {
         try {
             const data = await getProductosClases();
@@ -134,21 +125,23 @@ export default function PAñadirProducto({ navigation, route }) {
     }, []);
 
     useEffect(() => {
+        let activo = true;
+        setSelProd(null);
+        setValorProd([]);
         if (selClase) {
-            obtenerProductos();
+            getProductos(selClase).then(datos => {
+                if (!activo) return;
+                const lista = Array.isArray(datos) ? datos : [];
+                setValorProd(lista);
+                if (gastoEditar?.clasProd === selClase) {
+                    setSelProd(lista.find(p => String(p.codProd) === String(gastoEditar.codProd)) ?? null);
+                }
+            }).catch(() => {
+                if (activo) mostrarError('No se pudieron cargar los productos');
+            });
         }
-    }, [selClase]);
-
-    useEffect(() => {
-        if (gastoEditar && valorProd.length > 0) {
-            const producto = valorProd.find(
-                (prod) => prod.nomProd === gastoEditar.nomProd
-            )
-            if (producto) {
-                setSelProd(producto);
-            }
-        }
-    }, [gastoEditar, valorProd]);
+        return () => { activo = false; };
+    }, [selClase, gastoEditar]);
 
     return (
         <ScrollView

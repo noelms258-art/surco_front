@@ -21,7 +21,8 @@ export default function PDatosExplotacion({ navigation, route }) {
             const data = await getCampo(route.params?.codCampo);
             setCampo(data);
         } catch (error) {
-            console.log('Error en la llamada campos:', error);
+            setCampo(null);
+            Toast.show({ type: 'error', text1: 'No se pudo cargar la explotación' });
         }
     };
 
@@ -141,6 +142,7 @@ export default function PDatosExplotacion({ navigation, route }) {
             )}
 
             <TouchableOpacity
+                disabled={!campo}
                 onPress={() => navigation.navigate('Modificar explotacion', {
                     campo: campo
                 })}

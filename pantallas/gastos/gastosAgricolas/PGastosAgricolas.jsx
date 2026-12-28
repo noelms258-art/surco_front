@@ -1,3 +1,4 @@
+import { useGuardarMovimientos } from '../../../src/utils/useGuardarMovimientos';
 import { base } from '../../../src/styles/base';
 import { formularios } from '../../../src/styles/formularios';
 import { listas } from '../../../src/styles/listas';
@@ -44,16 +45,7 @@ export default function PGastosAgricolas({ navigation, route }) {
         });
     };
 
-    const guardar = async () => {
-        try {
-            await insertGastosAgricolas(productos);
-
-            navigation.navigate('Gastos', {guardado: true });
-
-        } catch (error) {
-            console.log('Error en la llamada campos:', error);
-        }
-    };
+    const { guardar, guardando } = useGuardarMovimientos(navigation, productos, insertGastosAgricolas);
 
     useEffect(() => {
 
@@ -118,10 +110,11 @@ export default function PGastosAgricolas({ navigation, route }) {
             </View>
 
             <TouchableOpacity
+                disabled={guardando || !productos.length}
                 onPress={guardar}
                 style={styles.buttonGuardar}
                 activeOpacity={0.8}>
-                <Text style={styles.textGuardar}> Guardar </Text>
+                <Text style={styles.textGuardar}>{guardando ? 'Guardando…' : 'Guardar'}</Text>
             </TouchableOpacity>
 
             <Toast />

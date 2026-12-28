@@ -2,7 +2,8 @@ import { base } from '../../src/styles/base';
 import { listas } from '../../src/styles/listas';
 import { paleta } from '../../src/styles/paleta';
 import { StyleSheet, View, TouchableOpacity, Text, ScrollView } from 'react-native';
-import { useEffect, useState } from 'react';
+import { useCallback, useState } from 'react';
+import { useFocusEffect } from '@react-navigation/native';
 import { MaterialCommunityIcons, Ionicons } from '@expo/vector-icons';
 import { getCumplimientoResumen } from '../../src/services/cumplimientoService';
 
@@ -10,19 +11,17 @@ export default function PCampo({ navigation, route }) {
   const [pctAnual, setPctAnual] = useState(0);
   const [pctMensual, setPctMensual] = useState(0);
 
-  const obtenerCumplimiento = async () => {
-    try {
-      const data = await getCumplimientoResumen(route.params?.codCampo);
-      setPctAnual(data.pct_anual ?? 0)
-      setPctMensual(data.pct_mensual ?? 0)
-    } catch (error) {
-      console.log('Error en la llamada obtener Plan Abonado:', error);
-    }
-  };
-
-  useEffect(() => {
-    obtenerCumplimiento();
-  }, []);
+  const [parcial, setParcial] = useState(false);
+  useFocusEffect(useCallback(() => {
+    let activo = true;
+    getCumplimientoResumen(route.params?.codCampo).then(data => {
+      if (!activo) return;
+      setPctAnual(data.pct_anual ?? 0);
+      setPctMensual(data.pct_mensual ?? 0);
+      setParcial(Boolean(data.sinConversion?.length));
+    }).catch(error => console.log('Error al consultar el cumplimiento', error));
+    return () => { activo = false; };
+  }, [route.params?.codCampo]));
 
   return (
     <ScrollView
@@ -35,7 +34,7 @@ export default function PCampo({ navigation, route }) {
           mesCierre: route.params?.mesCierre
         })}>
         <View style={styles.izquierda}>
-          <Text style={styles.textCumplimiento}>Cumplimiento{"\n"}abonado</Text>
+          <Text style={styles.textCumplimiento}>Cumplimiento{"\n"}abonado{parcial ? ' (parcial)' : ''}</Text>
         </View>
         <View style={styles.separador} />
         <View style={styles.derecha}>

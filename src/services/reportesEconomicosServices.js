@@ -1,13 +1,19 @@
 import { API_URL } from "./api";
-import AsyncStorage from '@react-native-async-storage/async-storage';
+import { fetchAuth } from './authService';
 
-export async function getIngresosTotales(anioInicio) {
-  const token = await AsyncStorage.getItem("token");
-  const response = await fetch(`${API_URL}/ingresosTotales?anioInicio=${anioInicio}`, {
+export async function getCampanaActual() {
+  const response = await fetchAuth(`${API_URL}/campanaActual`, { method: 'GET' });
+  if (!response.ok) throw new Error('No se pudo consultar la campaña');
+  const { anioCierre } = await response.json();
+  if (!Number.isInteger(anioCierre)) throw new Error('Año de cierre incorrecto');
+  return anioCierre;
+}
+
+export async function getIngresosTotales(anioCierre) {
+  const response = await fetchAuth(`${API_URL}/ingresosTotales?anioCierre=${anioCierre}`, {
     method: 'GET',
     headers: {
       'Content-Type': 'application/json',
-      "Authorization": `Bearer ${token}`
     }
   });
 
@@ -18,13 +24,11 @@ export async function getIngresosTotales(anioInicio) {
   return await response.json();
 }
 
-export async function getGastosTotales(anioInicio) {
-  const token = await AsyncStorage.getItem("token");
-  const response = await fetch(`${API_URL}/gastossTotales?anioInicio=${anioInicio}`, {
+export async function getGastosTotales(anioCierre) {
+  const response = await fetchAuth(`${API_URL}/gastossTotales?anioCierre=${anioCierre}`, {
     method: 'GET',
     headers: {
       'Content-Type': 'application/json',
-      "Authorization": `Bearer ${token}`
     }
   });
 
@@ -35,13 +39,11 @@ export async function getGastosTotales(anioInicio) {
   return await response.json();
 }
 
-export async function getGraficaCampos(anioInicio) {
-  const token = await AsyncStorage.getItem("token");
-  const response = await fetch(`${API_URL}/graficaCampos?anioInicio=${anioInicio}`, {
+export async function getGraficaCampos(anioCierre) {
+  const response = await fetchAuth(`${API_URL}/graficaCampos?anioCierre=${anioCierre}`, {
     method: 'GET',
     headers: {
       'Content-Type': 'application/json',
-      "Authorization": `Bearer ${token}`
     }
   });
 
@@ -55,13 +57,11 @@ export async function getGraficaCampos(anioInicio) {
   return data;
 }
 
-export async function getDesgloseGastos(codCampo, anioInicio) {
-  const token = await AsyncStorage.getItem("token");
-  const response = await fetch(`${API_URL}/desgloseGastosCampo?codCampo=${codCampo}&anioInicio=${anioInicio}`, {
+export async function getDesgloseGastos(codCampo, anioCierre) {
+  const response = await fetchAuth(`${API_URL}/desgloseGastosCampo?codCampo=${codCampo}&anioCierre=${anioCierre}`, {
     method: 'GET',
     headers: {
       'Content-Type': 'application/json',
-      "Authorization": `Bearer ${token}`
     }
   });
 
@@ -76,13 +76,11 @@ export async function getDesgloseGastos(codCampo, anioInicio) {
   return data;
 }
 
-export async function getGraficaCultivos(anioInicio) {
-  const token = await AsyncStorage.getItem("token");
-  const response = await fetch(`${API_URL}/graficaCultivos?anioInicio=${anioInicio}`, {
+export async function getGraficaCultivos(anioCierre) {
+  const response = await fetchAuth(`${API_URL}/graficaCultivos?anioCierre=${anioCierre}`, {
     method: 'GET',
     headers: {
       'Content-Type': 'application/json',
-      "Authorization": `Bearer ${token}`
     }
   });
 
@@ -96,13 +94,11 @@ export async function getGraficaCultivos(anioInicio) {
   return data;
 }
 
-export async function getDesgloseGastosCultivo(codFruta, anioInicio) {
-  const token = await AsyncStorage.getItem("token");
-  const response = await fetch(`${API_URL}/desgloseGastosCultivo?codFruta=${codFruta}&anioInicio=${anioInicio}`, {
+export async function getDesgloseGastosCultivo(codFruta, anioCierre) {
+  const response = await fetchAuth(`${API_URL}/desgloseGastosCultivo?codFruta=${codFruta}&anioCierre=${anioCierre}`, {
     method: 'GET',
     headers: {
       'Content-Type': 'application/json',
-      "Authorization": `Bearer ${token}`
     }
   });
 

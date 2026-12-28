@@ -1,13 +1,11 @@
 import { API_URL } from "./api";
-import AsyncStorage from '@react-native-async-storage/async-storage';
+import { fetchAuth } from './authService';
 
 export async function insertGastosAgricolas(productos) {
-  const token = await AsyncStorage.getItem("token");
-  const response = await fetch(`${API_URL}/insert/gastosProd`, {
+  const response = await fetchAuth(`${API_URL}/insert/gastosProd`, {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',
-      "Authorization": `Bearer ${token}`
     },
     body: JSON.stringify({
       gastosAgricolas: productos
@@ -26,12 +24,10 @@ export async function insertGastosAgricolas(productos) {
 
 
 export async function getTipGastos(clase) {
-  const token = await AsyncStorage.getItem("token");
-  const response = await fetch(`${API_URL}/${clase}/claseGasto`, {
+  const response = await fetchAuth(`${API_URL}/${clase}/claseGasto`, {
     method: 'GET',
     headers: {
       'Content-Type': 'application/json',
-      "Authorization": `Bearer ${token}`
     }
   });
 
@@ -43,12 +39,10 @@ export async function getTipGastos(clase) {
 }
 
 export async function getGastosClase(clase) {
-  const token = await AsyncStorage.getItem("token");
-  const response = await fetch(`${API_URL}/${clase}/gastos`, {
+  const response = await fetchAuth(`${API_URL}/${clase}/gastos`, {
     method: 'GET',
     headers: {
       'Content-Type': 'application/json',
-      "Authorization": `Bearer ${token}`
     }
   });
 
@@ -60,13 +54,11 @@ export async function getGastosClase(clase) {
 }
 
 export async function insertGastos(gastos) {
-  const token = await AsyncStorage.getItem("token");
   console.log(gastos)
-  const response = await fetch(`${API_URL}/insert/gastos`, {
+  const response = await fetchAuth(`${API_URL}/insert/gastos`, {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',
-      "Authorization": `Bearer ${token}`
     },
     body: JSON.stringify({
       gastos: gastos

@@ -1,7 +1,8 @@
 import { base } from '../../src/styles/base';
 import { listas } from '../../src/styles/listas';
 import { paleta } from '../../src/styles/paleta';
-import { useEffect, useState } from 'react';
+import { useFocusEffect } from '@react-navigation/native';
+import { useCallback, useState } from 'react';
 import { StyleSheet, View, Text, TouchableOpacity, ScrollView } from 'react-native';
 import { getCamposByUser } from '../../src/services/usuariosServices';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
@@ -11,18 +12,13 @@ export default function PCampos({ navigation }) {
 
   const [campos, setCampos] = useState([]);
 
-  const obtenerCampos = async () => {
-    try {
-      const data = await getCamposByUser();
-      setCampos(Array.isArray(data) ? data : [])
-    } catch (error) {
-      console.log('Error en la llamada campos:', error)
-    }
-  }
-
-  useEffect(() => {
-    obtenerCampos();
-  }, []);
+  useFocusEffect(useCallback(() => {
+    let activo = true;
+    getCamposByUser().then(data => {
+      if (activo) setCampos(Array.isArray(data) ? data : []);
+    }).catch(error => console.log('Error al consultar los campos', error));
+    return () => { activo = false; };
+  }, []));
 
   return (
     <ScrollView style={styles.container}

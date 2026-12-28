@@ -10,7 +10,7 @@ import PListadoDesgloseGastos from '../PListadoDesgloseGastos';
 
 export default function PDetalleCultivo({ route }) {
 
-    const { anioInicio, cultivo = [] } = route.params ?? {};
+    const { anioCierre, cultivo = [] } = route.params ?? {};
 
 
     const [desgloseGastos, setDesgloseGastos] = useState({
@@ -21,7 +21,7 @@ export default function PDetalleCultivo({ route }) {
 
     const obtenerDesgloseGastos = async () => {
         try {
-            const data = await getDesgloseGastosCultivo(cultivo.codFruta, anioInicio);
+            const data = await getDesgloseGastosCultivo(cultivo.codFruta, anioCierre);
 
             console.log("DESGLOSE CULTIVO BACKEND:", data);
 
@@ -43,16 +43,16 @@ export default function PDetalleCultivo({ route }) {
         if (cultivo.codFruta != null) {
             obtenerDesgloseGastos();
         }
-    }, [cultivo.codFruta, anioInicio]);
+    }, [cultivo.codFruta, anioCierre]);
 
     const ingresos = Number(cultivo.ingresos || 0) * 1000;
     const gastos = Number(cultivo.gastos || 0) * 1000;
     const superficie = Number(cultivo.superficie || 0);
     const kgIngreso = Number(cultivo.kgIngreso || 0);
     const beneficio = ingresos - gastos;
-    const rendimiento = ingresos > 0 && superficie > 0 ? beneficio / superficie : 0;
-    const margen = beneficio > 0 ? (beneficio / ingresos) * 100 : 0;
-    const beneficioKg = beneficio > 0 ? (beneficio / kgIngreso) : 0;
+    const rendimiento = superficie > 0 ? beneficio / superficie : 0;
+    const margen = ingresos > 0 ? (beneficio / ingresos) * 100 : 0;
+    const beneficioKg = kgIngreso > 0 ? (beneficio / kgIngreso) : 0;
 
     const formatearNumero = (valor, decimales = 2) => {
         return new Intl.NumberFormat('es-ES', {
@@ -74,11 +74,11 @@ export default function PDetalleCultivo({ route }) {
                 </View>
                 <View style={styles.card}>
                     <Text style={styles.cardTitle}>BENEFICIOS/KG</Text>
-                    <Text style={styles.cardValue}>{formatearNumero(beneficioKg)}€</Text>
+                    <Text style={styles.cardValue}>{kgIngreso > 0 ? formatearNumero(beneficioKg) + '€' : '—'}</Text>
                 </View>
                 <View style={styles.card}>
                     <Text style={styles.cardTitle}>MARGEN</Text>
-                    <Text style={styles.cardValue}>{formatearNumero(margen)}%</Text>
+                    <Text style={styles.cardValue}>{ingresos > 0 ? formatearNumero(margen) + '%' : '—'}</Text>
                 </View>
             </View>
 

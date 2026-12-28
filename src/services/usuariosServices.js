@@ -1,14 +1,12 @@
 import { API_URL } from "./api";
-import AsyncStorage from '@react-native-async-storage/async-storage';
+import { fetchAuth } from './authService';
 
 
 export async function getCamposByUser() {
-  const token = await AsyncStorage.getItem("token");
-  const response = await fetch(`${API_URL}/usuarios/campos`,
+  const response = await fetchAuth(`${API_URL}/usuarios/campos`,
     {
       method: "GET",
       headers: {
-        "Authorization": `Bearer ${token}`
       }
     }
   );
@@ -21,12 +19,10 @@ export async function getCamposByUser() {
 }
 
 export async function getTerceros() {
-  const token = await AsyncStorage.getItem("token");
-  const response = await fetch(`${API_URL}/terceros`,
+  const response = await fetchAuth(`${API_URL}/terceros`,
     {
       method: "GET",
       headers: {
-        "Authorization": `Bearer ${token}`
       }
     }
   );
@@ -39,12 +35,10 @@ export async function getTerceros() {
 }
 
 export async function getCampo(codCampo) {
-  const token = await AsyncStorage.getItem("token");
-  const response = await fetch(`${API_URL}/usuario/${codCampo}/campo`,
+  const response = await fetchAuth(`${API_URL}/usuario/${codCampo}/campo`,
     {
       method: "GET",
       headers: {
-        "Authorization": `Bearer ${token}`
       }
     }
   );
@@ -54,7 +48,7 @@ export async function getCampo(codCampo) {
   if (!response.ok) {
 
 
-    throw new Error("Error al insertar activos");
+    throw new Error("No se pudo consultar la explotación");
   }
 
   return data;

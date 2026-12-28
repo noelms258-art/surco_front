@@ -53,7 +53,7 @@ const calcularEje = (datos) => {
 
     const maxValor = Math.max(...valores, 0);
     const minValor = Math.min(...valores, 0);
-    const maxEje = calcularLimite(maxValor);
+    const maxEje = maxValor === 0 && minValor < 0 ? 0 : calcularLimite(maxValor);
 
     return {
         minEje: minValor < 0 ? -calcularLimite(minValor) : 0,
@@ -114,6 +114,7 @@ function GraficaBarrasRendimiento({ datos, ancho, altura, minEje, maxEje }) {
                 barWidth: 8,
                 data: datos.map(campo => ({
                     value: campo.rendimiento,
+                    itemStyle: campo.rendimiento < 0 ? { color: '#B84235' } : undefined,
                     label: {
                         position: campo.rendimiento < 0 ? 'left' : 'right',
                     },
@@ -166,13 +167,13 @@ export function GraficaRendimiento({ registros, categoria }) {
         Roboto: require('../../../assets/fonts/Roboto-Regular.ttf'),
     });
 
-    const datosRendimiento = useMemo(() => registros.map(campo => {
+    const datosRendimiento = useMemo(() => registros.filter(campo => Number(campo.superficie) > 0).map(campo => {
         const ingresos = Number(campo.ingresos ?? 0);
         const gastos = Number(campo.gastos ?? 0);
         const superficie = Number(campo.superficie ?? 0);
 
-        const rendimiento = ingresos > 0 && superficie > 0
-            ? (ingresos - gastos) / superficie
+        const rendimiento = superficie > 0
+            ? ((ingresos - gastos) * 1000) / superficie
             : 0;
 
         return {

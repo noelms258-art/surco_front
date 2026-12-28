@@ -1,14 +1,12 @@
 import { API_URL } from "./api";
-import AsyncStorage from '@react-native-async-storage/async-storage';
+import { fetchAuth } from './authService';
 
 
 export async function getTareas() {
-  const token = await AsyncStorage.getItem("token");
-  const response = await fetch(`${API_URL}/tareas`,
+  const response = await fetchAuth(`${API_URL}/tareas`,
     {
       method: "GET",
       headers: {
-        "Authorization": `Bearer ${token}`
       }
     }
   );
@@ -21,12 +19,10 @@ export async function getTareas() {
 }
 
 export async function insertTareas(tareas) {
-  const token = await AsyncStorage.getItem("token");
-  const response = await fetch(`${API_URL}/tareas`, {
+  const response = await fetchAuth(`${API_URL}/tareas`, {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',
-      "Authorization": `Bearer ${token}`
     },
     body: JSON.stringify({
       tareas: tareas

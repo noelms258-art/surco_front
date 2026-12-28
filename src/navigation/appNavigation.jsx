@@ -1,8 +1,9 @@
 import { navegacion } from '../styles/navegacion';
 import { paleta } from '../styles/paleta';
 import React from 'react'
+import { cerrarSesion, observarCierre, restaurarSesion } from '../services/authService';
 import { NavigationContainer } from "@react-navigation/native";
-import { TouchableOpacity } from 'react-native';
+import { Alert, TouchableOpacity } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { createNativeStackNavigator } from "@react-navigation/native-stack"
 import PInicioSesion from '../../pantallas/PInicioSesion';
@@ -50,16 +51,30 @@ import PModificarExplotacion from '../../pantallas/datos/datosExplotaciones/PMod
 import PDatosExplotacion from '../../pantallas/datos/datosExplotaciones/PDatosExplotacion';
 import PAñadirCultivo from '../../pantallas/datos/datosExplotaciones/PAñadirCultivo';
 import PTratamientosFito from '../../pantallas/explotaciones/Tratamientos/PTratamientosFito';
+import PFertilizaciones from '../../pantallas/explotaciones/Tratamientos/PFertilizaciones';
+import PAñadirFertilizacion from '../../pantallas/explotaciones/Tratamientos/PAñadirFertilizacion';
 import PAñadiRiego from '../../pantallas/explotaciones/Tratamientos/PAñadiRiego';
 
 
 const Stack = createNativeStackNavigator();
 
 export default function AppNavigation() {
+  const ref = React.useRef(null);
+  const [inicio, setInicio] = React.useState(null);
+  React.useEffect(() => {
+    const cancelar = observarCierre(() => {
+      ref.current?.resetRoot({ index: 0, routes: [{ name: 'SURCO' }] });
+    });
+    restaurarSesion().then(ok => setInicio(ok ? 'Menu Principal' : 'SURCO'))
+      .catch(() => setInicio('SURCO'));
+    return cancelar;
+  }, []);
+  if (!inicio) return null;
+
   return (
     <RegistroProvider>
-      <NavigationContainer>
-        <Stack.Navigator screenOptions={{
+      <NavigationContainer ref={ref}>
+        <Stack.Navigator initialRouteName={inicio} screenOptions={{
           headerStyle: {
             backgroundColor: paleta.primario,
           },
@@ -73,6 +88,18 @@ export default function AppNavigation() {
           <Stack.Screen
             name='Menu Principal'
             component={PMenuPrincipal}
+            options={{
+              headerRight: () => (
+                <TouchableOpacity accessibilityLabel="Cerrar sesión" style={navegacion.accion}
+                  onPress={() => Alert.alert('Cerrar sesión', '¿Quieres salir de SURCO?', [
+                    { text: 'Cancelar', style: 'cancel' },
+                    { text: 'Salir', onPress: () => cerrarSesion().catch(() =>
+                      Alert.alert('No se pudo confirmar el cierre de sesión con el servidor.')) }
+                  ])}>
+                  <Ionicons name="log-out-outline" size={24} color={paleta.blanco} />
+                </TouchableOpacity>
+              )
+            }}
           />
           <Stack.Screen
             name='Campos'
@@ -562,6 +589,12 @@ export default function AppNavigation() {
             <Stack.Screen 
             name='Fitosanitarios'
             component={PTratamientosFito}/>
+            <Stack.Screen
+            name='Fertilizaciones'
+            component={PFertilizaciones}/>
+            <Stack.Screen
+            name='Añadir fertilización'
+            component={PAñadirFertilizacion}/>
             <Stack.Screen
             name='Riego'
             component={PAñadiRiego}/>

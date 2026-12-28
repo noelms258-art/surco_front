@@ -12,7 +12,7 @@ import PGraficaRendimientoCampos from './Graficas/PGraficaRendimientoCampos';
 
 export default function PDetalleCampos({ route, navigation }) {
 
-    const { anioInicio, campos = [] } = route.params ?? {};
+    const { anioCierre, campos = [] } = route.params ?? {};
 
     const [tipoGrafica, setTipoGrafica] = useState("beneficio");
 
@@ -85,21 +85,21 @@ export default function PDetalleCampos({ route, navigation }) {
                         ? (beneficio / ingresos) * 100
                         : 0;
                 return (
-                    <TouchableOpacity onPress={() => navigation.navigate("Detalle campo", { anioInicio, campo })}
+                    <TouchableOpacity onPress={() => navigation.navigate("Detalle campo", { anioCierre, campo })}
                         key={campo.codCampo ?? campo.campo}>
                         <View style={styles.cardCampo} >
                             <View style={styles.iconoCampo}>
                             </View>
                             <View style={styles.infoCampo}>
                                 <Text style={styles.nombreCampo}>{campo.nomCampo}</Text>
-                                <Text style={styles.cultivoCampo}>Cultivo del campo</Text>
+                                <Text style={styles.cultivoCampo}>{campo.campo === 'sin_campo' ? 'Movimientos sin asignar' : 'Cultivo del campo'}</Text>
                             </View>
                             <View style={styles.datosCampo}>
                                 <Text style={styles.beneficioCampo}>
-                                    {beneficio.toFixed(2)}€
+                                    {(beneficio * 1000).toLocaleString('es-ES', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} €
                                 </Text>
                                 <Text style={styles.margenCampo}>
-                                    {Math.round(margen)}% margen
+                                    {ingresos > 0 ? Math.round(margen) + '% margen' : 'Sin ingresos'}
                                 </Text>
                             </View>
                             <View style={styles.arrow}>

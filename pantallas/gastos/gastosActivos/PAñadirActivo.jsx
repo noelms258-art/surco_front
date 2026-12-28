@@ -162,6 +162,7 @@ export default function PAñadirActivo({ navigation, route }) {
 
                             placeholder="Seleccione un tipo de activo"
 
+                            searchPlaceholder="Buscar tipo de activo..."
                             {...selectorProps(setOpenTipActivo)}/>
                     </View>
                 </View>

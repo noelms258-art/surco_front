@@ -37,7 +37,7 @@ export default function PTratamientos({ navigation, route }) {
       </Pressable>
 
       <Pressable style={({ pressed }) => [styles.button, pressed && styles.buttonPressed]}
-        onPress={() => navigation.navigate("Campos")}>
+        onPress={() => navigation.navigate("Fertilizaciones", route.params)}>
         <View style={[styles.iconContainer, styles.iconCampos]}>
           <MaterialCommunityIcons
             name="sprout-outline"
@@ -61,7 +61,7 @@ export default function PTratamientos({ navigation, route }) {
       </Pressable>
 
       <Pressable style={({ pressed }) => [styles.button, pressed && styles.buttonPressed]}
-        onPress={() => navigation.navigate("Riego")}>
+        onPress={() => navigation.navigate("Riego", route.params)}>
 
         <View style={[styles.iconContainer, styles.iconCampos]}>
           <MaterialCommunityIcons

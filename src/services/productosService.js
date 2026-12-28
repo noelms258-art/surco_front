@@ -1,13 +1,11 @@
 import { API_URL } from "./api";
-import AsyncStorage from '@react-native-async-storage/async-storage';
+import { fetchAuth } from './authService';
 
 export async function getProductos(clase) {
-  const token = await AsyncStorage.getItem("token");
-  const response = await fetch(`${API_URL}/${clase}/productos`, {
+  const response = await fetchAuth(`${API_URL}/${clase}/productos`, {
     method: 'GET',
     headers: {
       'Content-Type': 'application/json',
-      "Authorization": `Bearer ${token}`
     },
   });
 
@@ -22,12 +20,10 @@ export async function getProductos(clase) {
 }
 
 export async function getProductosUser() {
-  const token = await AsyncStorage.getItem("token");
-  const response = await fetch(`${API_URL}/productosUser`, {
+  const response = await fetchAuth(`${API_URL}/productosUser`, {
     method: 'GET',
     headers: {
       'Content-Type': 'application/json',
-      "Authorization": `Bearer ${token}`
     },
   });
   const data = await response.json();
@@ -41,12 +37,10 @@ export async function getProductosUser() {
 }
 
 export async function getProductosClases() {
-  const token = await AsyncStorage.getItem("token");
-  const response = await fetch(`${API_URL}/clases`, {
+  const response = await fetchAuth(`${API_URL}/clases`, {
     method: 'GET',
     headers: {
       'Content-Type': 'application/json',
-      "Authorization": `Bearer ${token}`
     },
   });
 

@@ -215,7 +215,6 @@ export default function PAñadirCultivo({ navigation, route }) {
                                     setOpenVariedad(false);
                                 }}
                                 placeholder="Seleccionar cultivo"
-                                searchable={true}
                                 searchPlaceholder="Buscar cultivo..."
                                 {...selectorProps(setOpenCultivo)}
                                 maxHeight={180}
@@ -248,7 +247,6 @@ export default function PAñadirCultivo({ navigation, route }) {
                                         ? 'Cargando variedades...'
                                         : 'Seleccionar variedad'
                                 }
-                                searchable={true}
                                 searchPlaceholder="Buscar variedad..."
                                 disabled={
                                     !selCultivo ||

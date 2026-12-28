@@ -1,3 +1,4 @@
+import { useGuardarMovimientos } from '../../../src/utils/useGuardarMovimientos';
 import { base } from '../../../src/styles/base';
 import { formularios } from '../../../src/styles/formularios';
 import { listas } from '../../../src/styles/listas';
@@ -43,25 +44,7 @@ export default function PIngresos({ navigation, route }) {
         });
     };
 
-    const guardar = async () => {
-        try {
-            await insertIngresos(ingresos);
-
-            navigation.navigate('Gastos', { guardado: true });
-
-        } catch (error) {
-            mostrarError("Ha ocurrido un error al insertar los ingresos")
-            console.log('Error al insertar ingresos:', error);
-        }
-    };
-
-    const mostrarError = (mensaje) => {
-        Toast.show({
-            type: 'error',
-            text1: mensaje,
-            visibilityTime: 2000,
-        });
-    }
+    const { guardar, guardando } = useGuardarMovimientos(navigation, ingresos, insertIngresos);
 
     useEffect(() => {
 
@@ -120,10 +103,11 @@ export default function PIngresos({ navigation, route }) {
             </View>
 
             <TouchableOpacity
+                disabled={guardando || !ingresos.length}
                 onPress={guardar}
                 style={styles.buttonGuardar}
                 activeOpacity={0.8}>
-                <Text style={styles.textGuardar}> Guardar </Text>
+                <Text style={styles.textGuardar}>{guardando ? 'Guardando…' : 'Guardar'}</Text>
             </TouchableOpacity>
 
             <Toast />

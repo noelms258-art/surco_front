@@ -174,7 +174,7 @@ function GraficaBarrasCultivos({ datos, ancho, altura, maxEje }) {
     return <SvgChart ref={chartRef} />;
 }
 
-export default function PGraficaCultivos({ anioInicio }) {
+export default function PGraficaCultivos({ anioCierre }) {
     const navigation = useNavigation();
     const [graficaCultivos, setGraficaCultivos] = useState([]);
     const [anchoGrafica, setAnchoGrafica] = useState(0);
@@ -190,7 +190,7 @@ export default function PGraficaCultivos({ anioInicio }) {
 
         const obtenerGraficaCultivos = async () => {
             try {
-                const data = await getGraficaCultivos(anioInicio);
+                const data = await getGraficaCultivos(anioCierre);
                 const list = Object.values(data ?? {});
 
                 const chartData = list.map(cultivo => ({
@@ -211,7 +211,7 @@ export default function PGraficaCultivos({ anioInicio }) {
 
         obtenerGraficaCultivos();
         return () => { activo = false; };
-    }, [anioInicio]);
+    }, [anioCierre]);
 
     const { maxEje } = useMemo(
         () => calcularEje(graficaCultivos),
@@ -227,7 +227,7 @@ export default function PGraficaCultivos({ anioInicio }) {
             activeOpacity={0.9}
             onPress={() => navigation.navigate(
                 'Detalle cultivos',
-                { anioInicio, cultivos: graficaCultivos }
+                { anioCierre, cultivos: graficaCultivos }
             )}>
             <View style={styles.contenedor}>
                 <View style={styles.cardGrafica}>

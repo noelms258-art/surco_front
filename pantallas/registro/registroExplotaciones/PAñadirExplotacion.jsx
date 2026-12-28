@@ -21,7 +21,6 @@ export default function PAñadirExplotacion({ navigation, route }) {
     const [txtMesCierre, setTxtMesCierre] = useState(exploEditar?.mesCierre ?? '');
     const [alquilado, setAlquilado] = useState(null);
     const [txtImpAlq, setTxtImpAlq] = useState(exploEditar?.impAlq ?? '');
-    const [ultimoCierre, setUltimoCierre] = useState(false);
 
     const [openCultivos, setOpenCultivos] = useState(false);
     const [openVariedades, setOpenVariedades] = useState(false);
@@ -78,8 +77,8 @@ export default function PAñadirExplotacion({ navigation, route }) {
             agregarError('impAlq', 'Si el campo es alquilado se debe rellenar su coste')
         }
 
-        if (!txtMesCierre) {
-            agregarError('mesCierre', 'El mes de cierre es obligatorio')
+        if (!/^(0?[1-9]|1[0-2])$/.test(txtMesCierre)) {
+            agregarError('mesCierre', 'Introduce un mes entre 1 y 12')
         }
 
         setErrores(nuevosErrores);
@@ -98,7 +97,6 @@ export default function PAñadirExplotacion({ navigation, route }) {
             alquilado: alquilado,
             impAlq: txtImpAlq,
             mesCierre: txtMesCierre,
-            ultimoCierre: ultimoCierre
         };
 
         if (route.params?.index !== undefined) {
@@ -118,7 +116,6 @@ export default function PAñadirExplotacion({ navigation, route }) {
         setAlquilado(null);
         setTxtImpAlq('');
         setTxtMesCierre('');
-        setUltimoCierre(null);
     };
 
     const limpiarError = (campo) => {
@@ -218,7 +215,6 @@ export default function PAñadirExplotacion({ navigation, route }) {
 
                             placeholder="Seleccione un cultivo"
 
-                            searchable={true}
                             searchPlaceholder="Buscar cultivo..."
 
                             {...selectorProps(setOpenCultivos, errores.nomFruta && styles.inputError)}
@@ -268,7 +264,6 @@ export default function PAñadirExplotacion({ navigation, route }) {
 
                             placeholder="Seleccione una variedad"
 
-                            searchable={true}
                             searchPlaceholder="Buscar variedad..."
 
                             {...selectorProps(setOpenVariedades, errores.variedad && styles.inputError)} />
@@ -352,33 +347,6 @@ export default function PAñadirExplotacion({ navigation, route }) {
                                 setTxtMesCierre(text);
                                 limpiarError('mesCierre')
                             }} />
-                    </View>
-                    <View style={styles.objeto}>
-                        <View style={styles.fila}>
-                            <Text style={styles.texto}>Ultimo cierre del año</Text>
-                        </View>
-
-                        <TouchableOpacity style={[styles.fila, { marginBottom: 3 }]}
-                            onPress={() => setUltimoCierre(ultimoCierre === true ? null : true)}>
-                            <Text style={formularios.margenDerecho}>Si</Text>
-                            <View style={styles.checkbox}>
-                                {ultimoCierre === true && (
-                                    <Text>✓</Text>
-                                )}
-                            </View>
-
-                        </TouchableOpacity>
-
-                        <TouchableOpacity style={styles.fila}
-                            onPress={() => setUltimoCierre(ultimoCierre === false ? null : false)}>
-                            <Text style={formularios.margenDerecho}>No</Text>
-                            <View style={styles.checkbox}>
-                                {ultimoCierre === false && (
-                                    <Text>✓</Text>
-                                )}
-                            </View>
-
-                        </TouchableOpacity>
                     </View>
                 </View>
             </View>

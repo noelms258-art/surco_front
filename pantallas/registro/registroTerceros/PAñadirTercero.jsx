@@ -12,10 +12,12 @@ export default function PAñadirTercero({ navigation, route }) {
     const [txtApellTercero, setTxtApellTercero] = useState(terceroEditar?.apellTercero ?? '');
     const [txtCorreoTercero, setTxtCorreoTercero] = useState(terceroEditar?.correoTercero ?? '');
     const [txtSalario, setTxtSalario] = useState(terceroEditar?.salario ?? '');
-    const [txtHoras, setTxtHoras] = useState(terceroEditar?.salario ?? '');
+    const [txtHoras, setTxtHoras] = useState(terceroEditar?.horario ?? '');
     const [txtDNI, setTxtDNI] = useState(terceroEditar?.dniTercero ?? '');
 
     const [errores, setErrores] = useState({});
+
+    const limpiarError = campo => setErrores(prev => ({ ...prev, [campo]: false }));
 
     const validarDNI = (dni) => {
         const dniLimpio = dni.trim().toUpperCase();

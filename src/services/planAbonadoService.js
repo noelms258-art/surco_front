@@ -1,41 +1,39 @@
+import { validarPlanAbonado } from '../utils/planAbonado';
 import { API_URL } from "./api";
-import AsyncStorage from '@react-native-async-storage/async-storage';
+import { fetchAuth } from './authService';
 
 export async function guardarPlanAbon(codCampo, nomCampo, plan) {
-    const token = await AsyncStorage.getItem("token");
+    validarPlanAbonado(plan);
     const body = {
         codCampo: codCampo,
         nomCampo: nomCampo,
         meses: plan
     }
 
-    const response = await fetch(`${API_URL}/planAbonado`, {
+    const response = await fetchAuth(`${API_URL}/planAbonado`, {
         method: 'POST',
         headers: {
             'Content-Type': 'application/json',
-            "Authorization": `Bearer ${token}`
         },
         body: JSON.stringify(body),
     });
 
     const data = await response.json();
-    console.log("RESPUESTA REAL:", data);
-    if (!response.ok) {
-
-
-        throw new Error("Error al insertar activos");
+    // Admitir también la respuesta [resultado, estado] del backend anterior.
+    const [resultado, estado] = Array.isArray(data) ? data : [data, response.status];
+    if (!response.ok || estado >= 400 || resultado?.ok !== true) {
+        throw new Error(estado === 400 && resultado?.error
+            ? resultado.error : 'No se pudo guardar el plan');
     }
 
-    return data;
+    return resultado;
 }
 
 export async function getPlanAbon(codCampo) {
-    const token = await AsyncStorage.getItem("token");
-    const response = await fetch(`${API_URL}/planAbonado?codCampo=${codCampo}`, {
+    const response = await fetchAuth(`${API_URL}/planAbonado?codCampo=${codCampo}`, {
         method: 'GET',
         headers: {
             'Content-Type': 'application/json',
-            "Authorization": `Bearer ${token}`
         }
     });
 

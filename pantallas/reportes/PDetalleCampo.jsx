@@ -10,14 +10,14 @@ import PListadoDesgloseGastos from './PListadoDesgloseGastos';
 
 export default function PDetalleCampo({ route }) {
 
-    const { anioInicio, campo = [] } = route.params ?? {};
+    const { anioCierre, campo = [] } = route.params ?? {};
 
 
     const [desgloseGastos, setDesgloseGastos] = useState({});
 
     const obtenerDesgloseGastos = async () => {
         try {
-            const data = await getDesgloseGastos(campo.campo, anioInicio);
+            const data = await getDesgloseGastos(campo.campo, anioCierre);
             setDesgloseGastos(data[String(campo.campo)] ?? null)
         } catch (error) {
             console.log('Error en la llamada desglose de gastos:', error)
@@ -26,16 +26,16 @@ export default function PDetalleCampo({ route }) {
 
     useEffect(() => {
         obtenerDesgloseGastos();
-    }, [campo.campo, anioInicio]);
+    }, [campo.campo, anioCierre]);
 
     const ingresos = Number(campo.ingresos || 0) * 1000;
     const gastos = Number(campo.gastos || 0) * 1000;
     const superficie = Number(campo.superficie || 0);
     const kgIngreso = Number(campo.kgIngreso || 0);
     const beneficio = ingresos - gastos;
-    const rendimiento = beneficio > 0 ? (beneficio / superficie) : 0;
-    const margen = beneficio > 0 ? (beneficio / ingresos) * 100 : 0;
-    const beneficioKg = beneficio > 0 ? (beneficio / kgIngreso) : 0;
+    const rendimiento = superficie > 0 ? (beneficio / superficie) : 0;
+    const margen = ingresos > 0 ? (beneficio / ingresos) * 100 : 0;
+    const beneficioKg = kgIngreso > 0 ? (beneficio / kgIngreso) : 0;
 
     const formatearNumero = (valor, decimales = 2) => {
         return new Intl.NumberFormat('es-ES', {
@@ -53,24 +53,19 @@ export default function PDetalleCampo({ route }) {
                 </View>
                 <View style={styles.card}>
                     <Text style={styles.cardTitle}>RENDIMIENTO (€/hng)</Text>
-                    <Text style={styles.cardValue}>{formatearNumero(rendimiento)}€</Text>
+                    <Text style={styles.cardValue}>{superficie > 0 ? formatearNumero(rendimiento) + '€' : '—'}</Text>
                 </View>
                 <View style={styles.card}>
                     <Text style={styles.cardTitle}>BENEFICIOS/KG</Text>
-                    <Text style={styles.cardValue}>{formatearNumero(beneficioKg)}€</Text>
+                    <Text style={styles.cardValue}>{kgIngreso > 0 ? formatearNumero(beneficioKg) + '€' : '—'}</Text>
                 </View>
                 <View style={styles.card}>
                     <Text style={styles.cardTitle}>MARGEN</Text>
-                    <Text style={styles.cardValue}>{formatearNumero(margen)}%</Text>
+                    <Text style={styles.cardValue}>{ingresos > 0 ? formatearNumero(margen) + '%' : '—'}</Text>
                 </View>
             </View>
 
             <Text style={styles.sectionTitle}>ESTRUCTURA DE GASTOS</Text>
-            <View style={reportes.cabeceraCentrada}>
-                <View style={styles.cardGrafica}>
-                </View>
-            </View>
-
             <View style={reportes.cabeceraCentrada}>
                 <View style={styles.cardGrafica}>
                     <PGraficaDesgloseGastos desgloseGastos={desgloseGastos} />

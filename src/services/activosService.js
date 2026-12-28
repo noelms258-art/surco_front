@@ -1,5 +1,5 @@
 import { API_URL } from "./api";
-import AsyncStorage from '@react-native-async-storage/async-storage';
+import { fetchAuth } from './authService';
 
 export async function getActivos() {
   const response = await fetch(`${API_URL}/activos`, {
@@ -17,13 +17,11 @@ export async function getActivos() {
 }
 
 export async function insertActivos(activos) {
-  const token = await AsyncStorage.getItem("token");
   console.log(activos)
-  const response = await fetch(`${API_URL}/activos`, {
+  const response = await fetchAuth(`${API_URL}/activos`, {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',
-      "Authorization": `Bearer ${token}`
     },
     body: JSON.stringify({
       activos: activos
@@ -41,12 +39,10 @@ export async function insertActivos(activos) {
 }
 
 export async function getActivosCliente() {
-  const token = await AsyncStorage.getItem("token");
-  const response = await fetch(`${API_URL}/activosCliente`, {
+  const response = await fetchAuth(`${API_URL}/activosCliente`, {
     method: 'GET',
     headers: {
       'Content-Type': 'application/json',
-      "Authorization": `Bearer ${token}`
     }
   });
 

@@ -1,23 +1,37 @@
+import { paleta } from '../styles/paleta';
+
 const picker = {
     width: '100%',
     height: 47,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: paleta.superficie,
     borderWidth: 1,
-    borderColor: '#ddd',
+    borderColor: paleta.bordeEntrada,
     borderRadius: 8,
     paddingHorizontal: 12,
 };
 
 const propsComunes = {
-    placeholderStyle: { color: '#AFA99D' },
-    disabledStyle: { backgroundColor: '#F0ECE2', opacity: 0.75 },
+    searchable: true,
+    translation: {
+        SEARCH_PLACEHOLDER: 'Buscar...',
+        NOTHING_TO_SHOW: 'Sin resultados',
+    },
+    searchPlaceholderTextColor: paleta.placeholder,
+    searchContainerStyle: { borderBottomColor: paleta.bordeEntrada },
+    searchTextInputStyle: {
+        borderColor: paleta.bordeEntrada,
+        borderRadius: 8,
+        color: paleta.texto,
+    },
+    placeholderStyle: { color: paleta.placeholder },
+    disabledStyle: { backgroundColor: paleta.borde, opacity: 0.75 },
     // La lista ocupa espacio en el formulario y desplaza los campos siguientes.
     dropDownDirection: 'BOTTOM',
     dropDownContainerStyle: {
         position: 'relative',
         top: 0,
-        backgroundColor: '#FFFFFF',
-        borderColor: '#ddd',
+        backgroundColor: paleta.superficie,
+        borderColor: paleta.bordeEntrada,
         borderWidth: 1,
         borderRadius: 8,
     },

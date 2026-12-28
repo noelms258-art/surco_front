@@ -52,13 +52,11 @@ export default function PRegistroExplotaciones({ navigation, route }) {
             return;
         }
 
-        if (!explotaciones.some((explo) => explo.ultimoCierre === true)) {
-            mostrarError('Alguna explotacion debe indicar el mes de cierre final');
-            return;
-        }
-
+        const cierre = Math.max(...explotaciones.map(e => Number(e.mesCierre)));
         actualizarRegistro({
-            explotaciones: explotaciones
+            explotaciones: explotaciones.map(e => ({
+                ...e, ultimoCierre: Number(e.mesCierre) === cierre
+            }))
         });
 
         navigation.navigate('Registro activos')

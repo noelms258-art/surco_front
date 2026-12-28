@@ -1,13 +1,11 @@
 import { API_URL } from "./api";
-import AsyncStorage from '@react-native-async-storage/async-storage';
+import { fetchAuth } from './authService';
 
 export async function getTipIngresos() {
-    const token = await AsyncStorage.getItem("token");
-    const response = await fetch(`${API_URL}/ingresos`, {
+    const response = await fetchAuth(`${API_URL}/ingresos`, {
         method: 'GET',
         headers: {
         'Content-Type': 'application/json',
-        "Authorization": `Bearer ${token}`
     }});
 
     const data = await response.json();
@@ -23,13 +21,11 @@ export async function getTipIngresos() {
 }
 
 export async function insertIngresos(ingresos) {
-  const token = await AsyncStorage.getItem("token");
   console.log(ingresos)
-  const response = await fetch(`${API_URL}/ingresos`, {
+  const response = await fetchAuth(`${API_URL}/ingresos`, {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',
-      "Authorization": `Bearer ${token}`
     },
     body: JSON.stringify({
       ingresos: ingresos

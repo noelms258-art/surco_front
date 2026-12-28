@@ -323,7 +323,6 @@ export default function PAñadirTratamientos({ navigation, route }) {
                                 value: String(p.codGasto),
                             }))}
                             loading={cargando}
-                            searchable
                             searchPlaceholder="Buscar producto..."
                             setValue={callback => {
                                 const id = callback(selProd ? String(selProd.codGasto) : null);
@@ -409,7 +408,6 @@ export default function PAñadirTratamientos({ navigation, route }) {
                                 : cargandoProblemas
                                     ? 'Cargando problemas...'
                                     : 'Seleccione un problema'}
-                            searchable={true}
                             searchPlaceholder="Buscar problema..."
                             {...selectorProps(setOpenProblema)} />
                     </View>
@@ -425,7 +423,7 @@ export default function PAñadirTratamientos({ navigation, route }) {
                             setOpenProd(false); setOpenProblema(false); setOpenTipoProblema(false);
                             setOpenActivo(false); setOpenEficacia(false);
                         }}
-                        searchable searchPlaceholder="Buscar justificación..."
+                        searchPlaceholder="Buscar justificación..."
                         placeholder="Seleccione una justificación"
                         {...selectorProps(setOpenMotivo)} />
                 </View>
@@ -452,7 +450,6 @@ export default function PAñadirTratamientos({ navigation, route }) {
                             placeholder={cargandoEficacias
                                 ? 'Cargando eficacias...'
                                 : eficacias.length ? 'Seleccione una eficacia' : 'Eficacias no disponibles'}
-                            searchable={true}
                             searchPlaceholder="Buscar eficacia..."
                             {...selectorProps(setOpenEficacia)} />
                     </View>
@@ -499,7 +496,6 @@ export default function PAñadirTratamientos({ navigation, route }) {
                                 : estadoActivos === 'error'
                                     ? 'No se pudieron cargar los activos'
                                     : activos.length ? 'Seleccione un activo' : 'No hay activos registrados'}
-                            searchable={true}
                             searchPlaceholder="Buscar activo..."
                             {...selectorProps(setOpenActivo)} />
                     </View>

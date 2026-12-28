@@ -45,15 +45,6 @@ export default function PAñadirGastoOperativo({ navigation, route }) {
         }
     }
 
-    const obtenerGastos = async () => {
-        try {
-            const data = await getGastosClase(selClasGasto);
-            setListaGastos(Array.isArray(data) ? data : [])
-        } catch (error) {
-            console.log('Error en la llamada para obtener los gatos operativos por clase:', error)
-        }
-    }
-
     const obtenerCampos = async () => {
         try {
             const data = await getCamposByUser();
@@ -160,26 +151,27 @@ export default function PAñadirGastoOperativo({ navigation, route }) {
     }, []);
 
     useEffect(() => {
+        let activo = true;
+        setSelGasto(null);
+        setListaGastos([]);
         if (selClasGasto) {
-            obtenerGastos();
+            getGastosClase(selClasGasto).then(datos => {
+                if (!activo) return;
+                const lista = Array.isArray(datos) ? datos : [];
+                setListaGastos(lista);
+                if (gastoEditar?.clasGasto === selClasGasto) {
+                    setSelGasto(lista.find(g => String(g.codTipGasto) === String(gastoEditar.codTipGasto)) ?? null);
+                }
+            }).catch(() => {
+                if (activo) mostrarError('No se pudieron cargar los gastos');
+            });
         }
-    }, [selClasGasto]);
+        return () => { activo = false; };
+    }, [selClasGasto, gastoEditar]);
 
     useEffect(() => {
         obtenerCampos();
     }, []);
-
-    useEffect(() => {
-        if (gastoEditar && listaGastos.length > 0) {
-            const gasto = listaGastos.find(
-                (gasto) => gasto.codTipGasto === gastoEditar.codTipGasto
-            );
-
-            if (gasto) {
-                setSelGasto(gasto);
-            }
-        }
-    }, [gastoEditar, listaGastos]);
 
     useEffect(() => {
         if (gastoEditar && campos.length > 0) {

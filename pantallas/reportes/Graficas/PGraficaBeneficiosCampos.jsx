@@ -64,7 +64,7 @@ const calcularEje = (datos) => {
         return salto * magnitud;
     };
 
-    const maxEje = calcularLimite(maxValor);
+    const maxEje = maxValor === 0 && minValor < 0 ? 0 : calcularLimite(maxValor);
 
     if (minValor < 0) {
         return {
@@ -149,6 +149,7 @@ function GraficaBarrasBeneficios({
                 barWidth: 8,
                 data: datos.map(campo => ({
                     value: campo.beneficio,
+                    itemStyle: campo.beneficio < 0 ? { color: '#B84235' } : undefined,
                     label: {
                         position:
                             campo.beneficio < 0
@@ -220,8 +221,7 @@ export function GraficaBeneficios({ registros, categoria }) {
         return registros.map(campo => ({
             nombre: categoria === 'cultivo' ? (campo.nomFruta ?? `Cultivo ${campo.codFruta}`) : campo.nomCampo,
             beneficio:
-                Number(campo.ingresos || 0) -
-                Number(campo.gastos || 0),
+                (Number(campo.ingresos || 0) - Number(campo.gastos || 0)) * 1000,
         }));
     }, [registros, categoria]);
 
@@ -246,7 +246,7 @@ export function GraficaBeneficios({ registros, categoria }) {
             <View style={styles.cardGrafica}>
 
                 <View style={styles.cabecera}>
-                    <Text style={styles.titulo}>Beneficio en miles</Text>
+                    <Text style={styles.titulo}>Beneficio en euros</Text>
                 </View>
                 <View
                     style={[

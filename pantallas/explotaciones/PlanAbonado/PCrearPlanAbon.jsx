@@ -1,8 +1,10 @@
+import { cantidadProductoValida } from '../../../src/utils/planAbonado';
 import { base } from '../../../src/styles/base';
 import { formularios } from '../../../src/styles/formularios';
 import { planAbonado } from '../../../src/styles/planAbonado';
 import React, { useState, useEffect } from 'react';
 import {
+  Alert,
   View,
   Text,
   Pressable,
@@ -78,8 +80,10 @@ export default function PCrearPlanAbon({ navigation, route }) {
 
   const guardarPlan = async () => {
     try {
-      const data = await guardarPlanAbon(route.params?.codCampo, route.params?.nomCampo, plan);
-      Toast.show({
+      const { avisos } = await guardarPlanAbon(route.params?.codCampo, route.params?.nomCampo, plan);
+      if (avisos?.length) {
+        Alert.alert('Plan guardado con avisos', avisos.join('\n'));
+      } else Toast.show({
         type: 'success',
         text1: 'Plan guardado',
         text2: 'Se ha guardado correctamente',
@@ -90,7 +94,7 @@ export default function PCrearPlanAbon({ navigation, route }) {
       Toast.show({
         type: 'error',
         text1: 'Error',
-        text2: 'No se pudo guardar el plan',
+        text2: error.message || 'No se pudo guardar el plan',
         visibilityTime: 3000,
       });
     }
@@ -104,10 +108,27 @@ export default function PCrearPlanAbon({ navigation, route }) {
     console.log(route.params);
   }, [route]);
 
-  const openDialogProduct = (mes) => {
+  const [indiceProducto, setIndiceProducto] = useState(null);
+
+  const accionesProducto = (mes, indice, producto) => {
+    Alert.alert(producto.nomProd, '¿Qué quieres hacer con este producto?', [
+      { text: 'Cancelar', style: 'cancel' },
+      { text: 'Modificar', onPress: () => openDialogProduct(mes, indice) },
+      { text: 'Quitar del plan', style: 'destructive', onPress: () => {
+        setPlan(prev => ({
+          ...prev,
+          [mes]: { ...prev[mes], productos: prev[mes].productos.filter((_, i) => i !== indice) },
+        }));
+      } },
+    ]);
+  };
+
+  const openDialogProduct = (mes, indice = null) => {
+    const producto = indice === null ? null : plan[mes].productos[indice];
+    setIndiceProducto(indice);
     setMesSeleccionado(mes);
-    setSelProd('');
-    setCantidad('');
+    setSelProd(producto?.codProd ?? '');
+    setCantidad(String(producto?.cant ?? ''));
     setDigProduct(true);
   };
 
@@ -121,7 +142,11 @@ export default function PCrearPlanAbon({ navigation, route }) {
   };
 
   const guardarMes = () => {
-    if (!mesSeleccionado || !selProd || !cantidad) return;
+    if (!mesSeleccionado || !selProd) return;
+    if (!cantidadProductoValida(cantidad)) {
+      Alert.alert('Cantidad incorrecta', 'Introduce una cantidad mayor que cero, por ejemplo 2,5 o 2.5.');
+      return;
+    }
 
     const productoSeleccionado = valorProd.find(
       (prod) => String(prod.codProd) === String(selProd)
@@ -139,7 +164,9 @@ export default function PCrearPlanAbon({ navigation, route }) {
       ...prev,
       [mesSeleccionado]: {
         ...prev[mesSeleccionado],
-        productos: [...prev[mesSeleccionado].productos, nuevoProd],
+        productos: indiceProducto === null
+          ? [...prev[mesSeleccionado].productos, nuevoProd]
+          : prev[mesSeleccionado].productos.map((prod, i) => i === indiceProducto ? nuevoProd : prod),
       },
     }));
 
@@ -201,9 +228,9 @@ export default function PCrearPlanAbon({ navigation, route }) {
                 {tabActiva === 'productos' && (
                   <View>
                     {plan[mes].productos.map((item, i) => (
-                      <TouchableOpacity key={i} style={styles.card}>
+                      <TouchableOpacity key={i} style={styles.card} onPress={() => accionesProducto(mes, i, item)}>
                         <Text style={styles.texto}>
-                          {item.nomProd} - {item.cant}
+                          {item.nomProd} - {item.cant}   ·   Editar
                         </Text>
                       </TouchableOpacity>
                     ))}
@@ -219,6 +246,7 @@ export default function PCrearPlanAbon({ navigation, route }) {
 
                 {tabActiva === 'nutrientes' && (
                   <View>
+                    <Text style={styles.texto}>Indica el objetivo total de cada nutriente. Déjalo vacío para usar el aporte de los productos. Si escribes 0, el objetivo será cero.</Text>
                     <View style={styles.fila}>
                       <Text>Macronutrientres</Text>
                       <Text>Mg / Hg</Text>
@@ -229,7 +257,7 @@ export default function PCrearPlanAbon({ navigation, route }) {
                         style={styles.inputPequeno}
                         value={plan[mes].nutrientes.fosforo}
                         onChangeText={(value) => actualizaNutr(mes, 'fosforo', value)}
-                        keyboardType="numeric"
+                        keyboardType="decimal-pad"
                       />
                     </View>
                     <View style={styles.fila}>
@@ -238,7 +266,7 @@ export default function PCrearPlanAbon({ navigation, route }) {
                         style={styles.inputPequeno}
                         value={plan[mes].nutrientes.nitrogeno}
                         onChangeText={(value) => actualizaNutr(mes, 'nitrogeno', value)}
-                        keyboardType="numeric"
+                        keyboardType="decimal-pad"
                       />
                     </View>
                     <View style={styles.fila}>
@@ -247,7 +275,7 @@ export default function PCrearPlanAbon({ navigation, route }) {
                         style={styles.inputPequeno}
                         value={plan[mes].nutrientes.potasio}
                         onChangeText={(value) => actualizaNutr(mes, 'potasio', value)}
-                        keyboardType="numeric"
+                        keyboardType="decimal-pad"
                       />
                     </View>
                     <View style={styles.fila}>
@@ -256,7 +284,7 @@ export default function PCrearPlanAbon({ navigation, route }) {
                         style={styles.inputPequeno}
                         value={plan[mes].nutrientes.calcio}
                         onChangeText={(value) => actualizaNutr(mes, 'calcio', value)}
-                        keyboardType="numeric"
+                        keyboardType="decimal-pad"
                       />
                     </View>
                     <View style={styles.fila}>
@@ -269,7 +297,7 @@ export default function PCrearPlanAbon({ navigation, route }) {
                         style={styles.inputPequeno}
                         value={plan[mes].nutrientes.hierro}
                         onChangeText={(value) => actualizaNutr(mes, 'hierro', value)}
-                        keyboardType="numeric"
+                        keyboardType="decimal-pad"
                       />
                     </View>
                     <View style={styles.fila}>
@@ -278,7 +306,7 @@ export default function PCrearPlanAbon({ navigation, route }) {
                         style={styles.inputPequeno}
                         value={plan[mes].nutrientes.zinc}
                         onChangeText={(value) => actualizaNutr(mes, 'zinc', value)}
-                        keyboardType="numeric"
+                        keyboardType="decimal-pad"
                       />
                     </View>
                     <View style={styles.fila}>
@@ -287,7 +315,7 @@ export default function PCrearPlanAbon({ navigation, route }) {
                         style={styles.inputPequeno}
                         value={plan[mes].nutrientes.manganeso}
                         onChangeText={(value) => actualizaNutr(mes, 'manganeso', value)}
-                        keyboardType="numeric"
+                        keyboardType="decimal-pad"
                       />
                     </View>
                     <View style={styles.fila}>
@@ -296,7 +324,7 @@ export default function PCrearPlanAbon({ navigation, route }) {
                         style={styles.inputPequeno}
                         value={plan[mes].nutrientes.cobre}
                         onChangeText={(value) => actualizaNutr(mes, 'cobre', value)}
-                        keyboardType="numeric"
+                        keyboardType="decimal-pad"
                       />
                     </View>
                   </View>
@@ -334,7 +362,6 @@ export default function PCrearPlanAbon({ navigation, route }) {
                 setValue={setSelProd}
 
                 placeholder="Seleccione un producto"
-                searchable={true}
                 searchPlaceholder="Buscar producto..."
                 {...selectorProps(setOpenProd)}
                 maxHeight={220}
@@ -348,7 +375,7 @@ export default function PCrearPlanAbon({ navigation, route }) {
                 value={cantidad}
                 onChangeText={setCantidad}
                 placeholder="Ingrese cantidad"
-                keyboardType="numeric"
+                keyboardType="decimal-pad"
               />
 
               <View>

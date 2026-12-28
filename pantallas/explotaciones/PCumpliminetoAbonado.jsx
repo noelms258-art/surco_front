@@ -46,6 +46,7 @@ function GraficaCumplimientoMensual({ datos }) {
         yAxis: {
             type: 'value',
             min: 0,
+            max: 100,
             splitNumber: 5,
             axisLine: { show: false },
             axisTick: { show: false },
@@ -62,19 +63,19 @@ function GraficaCumplimientoMensual({ datos }) {
         },
         series: [
             {
+                name: 'Cumplimiento',
+                type: 'bar',
+                data: datos.map(item => item.cumplimiento),
+                barWidth: 8,
+                itemStyle: { color: paleta.primario },
+            },
+            {
                 name: 'Objetivo',
                 type: 'bar',
                 data: datos.map(item => item.objetivo),
                 barWidth: 8,
                 barGap: '15%',
                 itemStyle: { color: '#C49A6C' },
-            },
-            {
-                name: 'Cumplimiento',
-                type: 'bar',
-                data: datos.map(item => item.cumplimiento),
-                barWidth: 8,
-                itemStyle: { color: paleta.primario },
             },
         ],
     }), [datos]);
@@ -111,6 +112,7 @@ export default function PCumplimientoAbonado({ route }) {
 
     const [dataGrafica, setDataGrafica] = useState([]);
     const [macrosAnuales, setMacrosAnuales] = useState({});
+    const [omitidos, setOmitidos] = useState([]);
     const [vista, setVista] = useState('nutrientes');
     const [productosPendientes, setProductosPendientes] = useState([]);
 
@@ -137,13 +139,11 @@ export default function PCumplimientoAbonado({ route }) {
         try {
             const data = await getCumplimientoTotal(route.params?.codCampo);
             const datosFormateados = [
-                { mes: '', cumplimiento: 0, objetivo: 0 },
                 ...(data ?? []).map((item) => ({
                     mes: item.mes ? item.mes.slice(0, 3) : '',
-                    cumplimiento: Number(item.cumplimiento ?? 0),
+                    cumplimiento: item.cumplimiento == null ? null : Number(item.cumplimiento),
                     objetivo: Number(item.objetivo ?? 0),
                 })).filter((item) => item.mes !== ''),
-                { mes: '', cumplimiento: 0, objetivo: 0 },
             ];
             setDataGrafica(datosFormateados);
         } catch (error) {
@@ -154,8 +154,7 @@ export default function PCumplimientoAbonado({ route }) {
     const obtenerCumplimientoMacros = async () => {
         try {
             const data = await getCumplimientoMacros(route.params?.codCampo);
-            console.log('DATA COMPLETA:', data);
-            console.log('DATA MACROS:', data.macros_anuales);
+            setOmitidos(data.sinConversion ?? []);
             setMacrosAnuales(data.macros_anuales ?? {});
         } catch (error) {
             console.log('Error en la llamada obtener Cumplimiento:', error);
@@ -185,7 +184,7 @@ export default function PCumplimientoAbonado({ route }) {
                     <Circle cx={size / 2} cy={size / 2} r={radio} stroke="#EEECE4" strokeWidth={strokeWidth} fill="none" />
                     <Circle cx={size / 2} cy={size / 2} r={radio} stroke={color} strokeWidth={strokeWidth} fill="none" strokeDasharray={circunferencia} strokeDashoffset={offset} rotation="-90" origin={`${size / 2}, ${size / 2}`} />
                 </Svg>
-                <Text style={styles.porcentaje}>{Math.round(porcentaje)}%</Text>
+                <Text numberOfLines={1} adjustsFontSizeToFit style={styles.porcentaje}>{pct.toLocaleString('es-ES')}%</Text>
             </View>
         );
     };
@@ -206,6 +205,9 @@ export default function PCumplimientoAbonado({ route }) {
 
     return (
         <ScrollView style={styles.container} contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
+            {omitidos.length > 0 && (
+                <Text style={styles.textoBarra}>Cálculo parcial de la campaña. Revisa la unidad o densidad de {omitidos.join(', ')}.</Text>
+            )}
             <View style={styles.resumenFila}>
                 <View style={styles.resumenCard}>
                     <Text style={styles.resumenTitulo}>Mes actual</Text>
@@ -259,7 +261,7 @@ export default function PCumplimientoAbonado({ route }) {
                 }
                 {vista === 'productos' && (productosPendientes.length === 0 ? (
                     <View style={styles.sinDatos}>
-                        <Text style={styles.sinDatosTexto}>Datos de productos pendientes de cargar</Text>
+                        <Text style={styles.sinDatosTexto}>Sin productos planificados este mes</Text>
                     </View>
                 ) : (productosPendientes.map((producto, index) => {
                     const objetivo = Number(producto.objetivo ?? 0);
@@ -273,15 +275,15 @@ export default function PCumplimientoAbonado({ route }) {
                             <View style={styles.infoPendiente}>
                                 <View style={styles.nombreFila}>
                                     <Text style={styles.nombreNutriente}>{producto.nomProd}</Text>
-                                    <Text style={styles.valorNutriente}>{pendiente.toLocaleString('es-ES')} kg</Text>
+                                    <Text style={styles.valorNutriente}>{pendiente.toLocaleString('es-ES')} {producto.unidad}</Text>
                                 </View>
                                 <View style={styles.barraFondo}>
                                     <View style={[styles.barraProgreso, { width: `${progreso}%` }]} />
                                 </View>
                                 <View style={styles.datosBarra}>
-                                    <Text style={styles.textoBarra}> Aplicado · <Text style={styles.valorBarra}>{cumplimiento.toLocaleString('es-ES')} kg</Text>
+                                    <Text style={styles.textoBarra}> Aplicado · <Text style={styles.valorBarra}>{cumplimiento.toLocaleString('es-ES')} {producto.unidad}</Text>
                                     </Text>
-                                    <Text style={styles.textoBarra}>Objetivo · <Text style={styles.valorBarra}>{objetivo.toLocaleString('es-ES')} kg</Text>
+                                    <Text style={styles.textoBarra}>Objetivo · <Text style={styles.valorBarra}>{objetivo.toLocaleString('es-ES')} {producto.unidad}</Text>
                                     </Text>
                                 </View>
                             </View>
@@ -353,7 +355,7 @@ const styles = StyleSheet.create({
     },
     porcentaje: {
         position: 'absolute',
-        fontSize: 25,
+        fontSize: 18,
         fontWeight: '800',
         color: paleta.texto,
     },

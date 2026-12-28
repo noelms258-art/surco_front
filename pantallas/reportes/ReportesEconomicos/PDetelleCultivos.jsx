@@ -13,7 +13,7 @@ import { useState } from 'react';
 
 export default function PDetalleCultivos({ route, navigation }) {
 
-    const { anioInicio, cultivos = [] } = route.params ?? {};
+    const { anioCierre, cultivos = [] } = route.params ?? {};
 
     const [tipoGrafica, setTipoGrafica] = useState("beneficio");
 
@@ -83,7 +83,7 @@ export default function PDetalleCultivos({ route, navigation }) {
                 {tipoGrafica === "rendimiento" && (
                     <View>
                         <Text style={styles.tituloGrafica}>
-                            Rendimiento por cultivo (miles de €/hng)
+                            Rendimiento por cultivo (€/hng)
                         </Text>
                         <PGraficaRendimientoCultivos graficaCultivos={cultivos} />
                     </View>
@@ -127,7 +127,7 @@ export default function PDetalleCultivos({ route, navigation }) {
                         onPress={() =>
                             navigation.navigate(
                                 "Detalle cultivo",
-                                { anioInicio, cultivo }
+                                { anioCierre, cultivo }
                             )
                         }>
                         <View style={styles.cardCultivo}>
@@ -161,7 +161,7 @@ export default function PDetalleCultivos({ route, navigation }) {
                                     )} €
                                 </Text>
                                 <Text style={styles.margenCultivo}>
-                                    {Math.round(margen)}% margen
+                                    {ingresos > 0 ? Math.round(margen) + '% margen' : 'Sin ingresos'}
                                 </Text>
                             </View>
 

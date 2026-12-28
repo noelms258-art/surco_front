@@ -46,7 +46,7 @@ export default function PRegistroContra({ navigation, route }) {
         setErrores(nuevosErrores);
 
         if (mensajeError) {
-            mostrarError(mensajeError);
+            Toast.show({ type: 'error', text1: mensajeError });
             return;
         }
 

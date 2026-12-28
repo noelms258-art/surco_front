@@ -33,7 +33,7 @@ export default function PRegistroTerceros({ navigation, route }) {
     };
 
     const updateTerceros = (index, terceroActu) => {
-        setExplotaciones((prev) =>
+        setTerceros((prev) =>
             prev.map((p, i) => (
                 i === index ? terceroActu : p
             ))
