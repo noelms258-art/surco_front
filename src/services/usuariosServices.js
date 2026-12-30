@@ -44,7 +44,6 @@ export async function getCampo(codCampo) {
   );
 
   const data = await response.json();
-  console.log("RESPUESTA REAL:", data);
   if (!response.ok) {
 
 

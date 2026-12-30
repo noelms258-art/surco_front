@@ -1,3 +1,4 @@
+import { Obligatorio, LeyendaObligatorios } from '../src/components/Obligatorio';
 import { base } from '../src/styles/base';
 import { formularios } from '../src/styles/formularios';
 import { paleta } from '../src/styles/paleta';
@@ -32,9 +33,11 @@ export default function PInicioSesion({ navigation }) {
       style={styles.container}
       contentContainerStyle={styles.content}
       showsVerticalScrollIndicator={false}>
-      <Text style={styles.text}>Usuario</Text>
+      <LeyendaObligatorios />
+      <Text style={styles.text}>Usuario<Obligatorio /></Text>
       <TextInput
         placeholder='Introduce tu usuario'
+        placeholderTextColor={paleta.textoMedio}
         keyboardType="email-address"
         autoCapitalize="none"
         autoCorrect={false}
@@ -42,11 +45,14 @@ export default function PInicioSesion({ navigation }) {
         value={textUsu}
         onChangeText={setTextUsu} />
 
-      <Text style={styles.text}>Contraseña</Text>
+      <Text style={styles.text}>Contraseña<Obligatorio /></Text>
       <View style={styles.passwordContainer}>
         <TextInput
           placeholder='Introduce tu contraseña'
-          style={styles.textInput}
+          style={[styles.textInput, styles.passwordInput]}
+          placeholderTextColor={paleta.textoMedio}
+          autoCapitalize="none"
+          autoCorrect={false}
           secureTextEntry={!mostrarPassword}
           value={textCon}
           onChangeText={setTextCon} />
@@ -94,7 +100,9 @@ const styles = StyleSheet.create({
   container: base.pantallaConMargen,
   content: base.contenido,
   text: formularios.etiqueta,
+  passwordInput: { paddingRight: 48 },
   textInput: {
+    color: paleta.texto,
     backgroundColor: paleta.blanco,
     padding: 12,
     borderRadius: 8,

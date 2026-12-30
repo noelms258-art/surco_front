@@ -1,14 +1,17 @@
+import { Obligatorio, LeyendaObligatorios } from '../../src/components/Obligatorio';
+import { Alert } from 'react-native';
+import { crearCuenta } from '../../src/services/registroService';
 import { base } from '../../src/styles/base';
 import { formularios } from '../../src/styles/formularios';
 import { StyleSheet, View, Text, TouchableOpacity, TextInput, ScrollView } from 'react-native';
-import { useState, useEffect } from 'react';
+import { useState, useRef } from 'react';
 import Toast from 'react-native-toast-message';
 import { useRegistro } from '../../src/utils/RegistroContext';
 import { Ionicons } from '@expo/vector-icons';
 
 export default function PRegistroContra({ navigation, route }) {
 
-    const { datosRegistro, actualizarRegistro } = useRegistro();
+    const { datosRegistro, limpiarRegistro } = useRegistro();
 
     const [txtContra, setTxtContra] = useState('');
     const [txtContraConfirm, setTxtContraConfirm] = useState('');
@@ -17,6 +20,9 @@ export default function PRegistroContra({ navigation, route }) {
     const [mostrarConfirm, setMostrarConfirm] = useState(false);
 
     const [errores, setErrores] = useState({});
+
+    const bloqueado = useRef(false);
+    const [enviando, setEnviando] = useState(false);
 
     const guardar = async () => {
         const nuevosErrores = {};
@@ -50,21 +56,30 @@ export default function PRegistroContra({ navigation, route }) {
             return;
         }
 
-        actualizarRegistro({
-            contra: txtContra
-        });
-
-        navigation.navigate('Protege tu cuenta')
+        if (bloqueado.current) return;
+        bloqueado.current = true;
+        setEnviando(true);
+        try {
+            await crearCuenta({ ...datosRegistro, contra: txtContra });
+            limpiarRegistro();
+            navigation.reset({ index: 0, routes: [{ name: 'SURCO' }] });
+            Alert.alert('Cuenta creada', 'Ya puedes iniciar sesión con tu correo y contraseña.');
+        } catch (error) {
+            bloqueado.current = false;
+            setEnviando(false);
+            Alert.alert('Registro pendiente', error.message);
+        }
     };
 
     return (
         <ScrollView style={styles.container}
             contentContainerStyle={styles.content}
             showsVerticalScrollIndicator={false}>
+            <LeyendaObligatorios />
             <View style={styles.card}>
                 <View style={styles.objeto}>
                     <View style={styles.fila}>
-                        <Text style={styles.texto}>Contraseña</Text>
+                        <Text style={styles.texto}>Contraseña<Obligatorio /></Text>
                     </View>
                     <View style={styles.passwordContainer}>
                         <TextInput
@@ -85,7 +100,7 @@ export default function PRegistroContra({ navigation, route }) {
                 </View>
                 <View style={styles.objeto}>
                     <View style={styles.fila}>
-                        <Text style={styles.texto}>Confirmar contraseña</Text>
+                        <Text style={styles.texto}>Confirmar contraseña<Obligatorio /></Text>
                     </View>
                     <View style={styles.passwordContainer}>
                         <TextInput
@@ -117,13 +132,13 @@ export default function PRegistroContra({ navigation, route }) {
             </View>
 
             <TouchableOpacity
-                onPress={guardar}
+                disabled={enviando} onPress={guardar}
                 style={styles.buttonGuardar}>
-                <Text style={styles.textGuardar}>Siguiente</Text>
+                <Text style={styles.textGuardar}>{enviando ? 'Creando cuenta…' : 'Crear cuenta'}</Text>
             </TouchableOpacity>
 
             <TouchableOpacity
-                style={styles.buttonCancelar}>
+                disabled={enviando} onPress={() => navigation.goBack()} style={styles.buttonCancelar}>
                 <Text style={styles.textCancelar}>Cancelar</Text>
             </TouchableOpacity>
 

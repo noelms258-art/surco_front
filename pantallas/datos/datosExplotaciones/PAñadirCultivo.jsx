@@ -1,3 +1,4 @@
+import { Obligatorio, LeyendaObligatorios } from '../../../src/components/Obligatorio';
 import { base } from '../../../src/styles/base';
 import { paleta } from '../../../src/styles/paleta';
 import { useEffect, useState } from 'react';
@@ -192,8 +193,9 @@ export default function PAñadirCultivo({ navigation, route }) {
                         keyboardShouldPersistTaps="handled"
                         nestedScrollEnabled={true}>
 
+                        <LeyendaObligatorios />
                         <View style={styles.selectorCultivo}>
-                            <Text style={styles.label}>Cultivo</Text>
+                            <Text style={styles.label}>Cultivo<Obligatorio /></Text>
                             <DropDownPicker
                                 open={openCultivo}
                                 value={selCultivo}
@@ -222,7 +224,7 @@ export default function PAñadirCultivo({ navigation, route }) {
                         </View>
 
                         <View style={styles.selectorVariedad}>
-                            <Text style={styles.label}>Variedad</Text>
+                            <Text style={styles.label}>Variedad<Obligatorio /></Text>
                             <DropDownPicker
                                 open={openVariedad}
                                 value={selVariedad}
@@ -273,7 +275,7 @@ export default function PAñadirCultivo({ navigation, route }) {
                         </View>
 
                         <View style={styles.campoInput}>
-                            <Text style={styles.label}>Número de árboles</Text>
+                            <Text style={styles.label}>Número de árboles<Obligatorio /></Text>
                             <TextInput
                                 style={styles.input}
                                 value={numArboles}

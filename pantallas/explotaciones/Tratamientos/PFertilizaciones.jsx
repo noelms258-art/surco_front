@@ -20,8 +20,8 @@ export default function PFertilizaciones({ navigation, route }) {
     const enviando = useRef(false);
     const primera = useRef(true);
 
-    const abrir = useCallback((lista, posicion) => {
-        navigation.navigate('Añadir fertilización', { codCampo, nomCampo, pendientes: lista, posicion });
+    const abrir = useCallback((lista, posicion, primeraEntrada = false) => {
+        navigation.navigate('Añadir fertilización', { codCampo, nomCampo, pendientes: lista, posicion, primeraEntrada });
     }, [navigation, codCampo, nomCampo]);
 
     useFocusEffect(useCallback(() => {
@@ -38,7 +38,7 @@ export default function PFertilizaciones({ navigation, route }) {
                 resumen: 'Borrador recuperado'
             }];
             setPendientes(lista);
-            if (primera.current && !lista.length) abrir(lista, 0);
+            if (primera.current && !lista.length) abrir(lista, 0, true);
             primera.current = false;
         }).catch(() => { if (activo) informar('No se pudo recuperar la lista de fertilizaciones.'); });
         return () => { activo = false; };

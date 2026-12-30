@@ -1,7 +1,9 @@
+import { ajustarBarras, alturaBarras } from '../../../src/utils/graficasBarras';
+import { LabelLayout } from 'echarts/features';
 import { base } from '../../../src/styles/base';
 import { desglose } from '../../../src/styles/desglose';
 import { graficas } from '../../../src/styles/graficas';
-import { paleta } from '../../../src/styles/paleta';
+import { coloresGrafica } from '../../../src/styles/commonStyles';
 import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigation } from '@react-navigation/native';
@@ -11,12 +13,7 @@ import { BarChart } from 'echarts/charts';
 import { GridComponent } from 'echarts/components';
 import { getGraficaCultivos } from '../../../src/services/reportesEconomicosServices';
 
-echarts.use([SVGRenderer, BarChart, GridComponent]);
-
-const COLOR_INGRESOS = '#356B3D';
-const COLOR_GASTOS = '#C39A69';
-const MIN_CULTIVOS_VISUALES = 5;
-const ALTO_POR_CULTIVO = 34;
+echarts.use([SVGRenderer, BarChart, GridComponent, LabelLayout]);
 
 const calcularEje = (datos) => {
     if (!datos.length) {
@@ -65,16 +62,9 @@ const formatearImporte = (valor) =>
 function GraficaBarrasCultivos({ datos, ancho, altura, maxEje }) {
     const chartRef = useRef(null);
 
-    const opciones = useMemo(() => ({
+    const opciones = useMemo(() => ajustarBarras(ancho, altura, {
         animation: true,
         animationDuration: 600,
-        grid: {
-            top: 10,
-            bottom: 25,
-            left: 115,
-            right: 42,
-            containLabel: false,
-        },
         xAxis: {
             type: 'value',
             min: 0,
@@ -82,11 +72,11 @@ function GraficaBarrasCultivos({ datos, ancho, altura, maxEje }) {
             interval: maxEje / 2,
             axisLine: {
                 show: true,
-                lineStyle: { color: paleta.arena },
+                lineStyle: { color: coloresGrafica.eje },
             },
             axisTick: { show: false },
             axisLabel: {
-                color: paleta.grisSuave,
+                color: coloresGrafica.etiqueta,
                 fontSize: 10,
                 formatter: (valor) => {
                     if (maxEje < 0.1) {
@@ -111,9 +101,8 @@ function GraficaBarrasCultivos({ datos, ancho, altura, maxEje }) {
             axisLine: { show: false },
             axisTick: { show: false },
             axisLabel: {
-                color: paleta.grisOscuro,
+                color: coloresGrafica.etiqueta,
                 fontSize: 10,
-                width: 105,
                 overflow: 'truncate',
                 margin: 8,
             },
@@ -123,15 +112,10 @@ function GraficaBarrasCultivos({ datos, ancho, altura, maxEje }) {
                 name: 'Ingresos',
                 type: 'bar',
                 data: datos.map(cultivo => cultivo.ingresos),
-                barWidth: 8,
-                barGap: '15%',
-                barCategoryGap: '35%',
-                itemStyle: { color: COLOR_INGRESOS },
+                itemStyle: { color: coloresGrafica.ingresos },
                 label: {
                     show: true,
-                    position: 'right',
-                    distance: 3,
-                    color: paleta.grisOscuro,
+                    color: coloresGrafica.valor,
                     fontSize: 9,
                     formatter: ({ value }) =>
                         Number(value) !== 0 ? formatearImporte(value) : '',
@@ -141,20 +125,17 @@ function GraficaBarrasCultivos({ datos, ancho, altura, maxEje }) {
                 name: 'Gastos',
                 type: 'bar',
                 data: datos.map(cultivo => cultivo.gastos),
-                barWidth: 8,
-                itemStyle: { color: COLOR_GASTOS },
+                itemStyle: { color: coloresGrafica.gastos },
                 label: {
                     show: true,
-                    position: 'right',
-                    distance: 3,
-                    color: paleta.grisOscuro,
+                    color: coloresGrafica.valor,
                     fontSize: 9,
                     formatter: ({ value }) =>
                         Number(value) !== 0 ? formatearImporte(value) : '',
                 },
             },
         ],
-    }), [datos, maxEje]);
+    }), [ancho, altura, datos, maxEje]);
 
     useEffect(() => {
         if (!chartRef.current || ancho <= 0) return;
@@ -179,11 +160,7 @@ export default function PGraficaCultivos({ anioCierre }) {
     const [graficaCultivos, setGraficaCultivos] = useState([]);
     const [anchoGrafica, setAnchoGrafica] = useState(0);
 
-    const numeroCultivosVisuales = Math.max(
-        graficaCultivos.length,
-        MIN_CULTIVOS_VISUALES
-    );
-    const alturaGrafica = numeroCultivosVisuales * ALTO_POR_CULTIVO;
+    const alturaGrafica = alturaBarras(anchoGrafica, graficaCultivos.length, true);
 
     useEffect(() => {
         let activo = true;
@@ -237,14 +214,14 @@ export default function PGraficaCultivos({ anioCierre }) {
                             <View style={styles.leyendaItem}>
                                 <View style={[
                                     styles.cuadroLeyenda,
-                                    { backgroundColor: COLOR_INGRESOS },
+                                    { backgroundColor: coloresGrafica.ingresos },
                                 ]} />
                                 <Text style={styles.textoLeyenda}>Ingresos</Text>
                             </View>
                             <View style={styles.leyendaItem}>
                                 <View style={[
                                     styles.cuadroLeyenda,
-                                    { backgroundColor: COLOR_GASTOS },
+                                    { backgroundColor: coloresGrafica.gastos },
                                 ]} />
                                 <Text style={styles.textoLeyenda}>Gastos</Text>
                             </View>

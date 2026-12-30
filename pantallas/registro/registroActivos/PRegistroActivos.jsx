@@ -16,9 +16,10 @@ import Toast from 'react-native-toast-message';
 import { useRegistro } from '../../../src/utils/RegistroContext';
 
 
-export default function PRegistroActivos({ navigation, route }) {
+export default function PRegistroActivos({ navigation, route, datos }) {
 
-    const { datosRegistro, actualizarRegistro } = useRegistro();
+    const consulta = datos !== undefined;
+    const { actualizarRegistro } = useRegistro();
 
     const [activos, setActivos] = useState([]);
 
@@ -56,6 +57,7 @@ export default function PRegistroActivos({ navigation, route }) {
     };
 
     useEffect(() => {
+        if (consulta) return;
         if (
             activos.length === 0 &&
             !route.params?.activo
@@ -67,6 +69,7 @@ export default function PRegistroActivos({ navigation, route }) {
         }
 
     }, [
+        consulta,
         activos.length,
         route.params?.gasto,
         navigation
@@ -74,15 +77,18 @@ export default function PRegistroActivos({ navigation, route }) {
 
     return (
         <ScrollView
-            style={styles.container}
+            style={consulta && datos.length ? base.pantalla : styles.container}
             contentContainerStyle={styles.content}
             showsVerticalScrollIndicator={false}>
-            {activos.map((activo, index) => (
+            {consulta && datos.length === 0 && <Text>No hay activos registrados.</Text>}
+            {(consulta ? datos : activos).map((activo, index) => (
                 <TouchableOpacity
-                    key={`${activo.nomActivo}-${index}`}
-                    style={styles.card}
-                    onPress={() =>
-                        navigation.navigate(
+                    key={activo.codActivo ?? index}
+                    style={consulta ? [listas.botonMenu, listas.contenidoDatos] : styles.card}
+                    accessibilityRole="button"
+                    onPress={() => consulta
+                        ? navigation.navigate('Datos activo', { activo })
+                        : navigation.navigate(
                             'Añadir activos',
                             {
                                 activo: activo,
@@ -90,38 +96,55 @@ export default function PRegistroActivos({ navigation, route }) {
                                 onUpdate: updateActivo,
                                 primeraEntrada: false
                             })}>
-                        <Text style={styles.textCard}>{activo.nomActivo}</Text>
+                    {consulta ? (
+                        <View style={listas.fila}>
+                            <Text style={listas.textoTarjetaCampo}>{activo.nomActivo || 'Activo'}</Text>
+                            <Ionicons name="chevron-forward" size={20} color={paleta.gris} />
+                        </View>
+                    ) : <Text style={styles.textCard}>{activo.nomActivo}</Text>}
+                    {!!activo.codRoma && <Text style={consulta ? listas.detalleDatos : undefined}>Código ROMA: {activo.codRoma}</Text>}
+                    {consulta && (
+                        <>
+                            <Text style={consulta ? listas.detalleDatos : undefined}>Importe: {activo.txtImp ? activo.txtImp + ' €' : 'Sin indicar'}</Text>
+                            <Text style={consulta ? listas.detalleDatos : undefined}>Vida útil: {activo.txtVidaUtil ? activo.txtVidaUtil + ' años' : 'Sin indicar'}</Text>
+                            <Text style={consulta ? listas.detalleDatos : undefined}>Compra: {activo.fechaActivo?.split('-').reverse().join('/') || 'Sin indicar'}</Text>
+                        </>
+                    )}
                 </TouchableOpacity>
             ))}
 
-            <View style={styles.addIcono}>
-                <TouchableOpacity
-                    style={styles.icon}
-                    activeOpacity={0.7}
-                    onPress={() =>
-                        navigation.navigate(
-                            'Añadir activos',
-                            {
-                                onAdd: addActivo,
-                                primeraEntrada: false
-                            })}>
-                    <Ionicons
-                        name="add"
-                        size={25}
-                        color={paleta.iconoNuevo}/>
-                </TouchableOpacity>
+            {!consulta && (
+                <>
+                    <View style={styles.addIcono}>
+                        <TouchableOpacity
+                            style={styles.icon}
+                            activeOpacity={0.7}
+                            onPress={() =>
+                                navigation.navigate(
+                                    'Añadir activos',
+                                    {
+                                        onAdd: addActivo,
+                                        primeraEntrada: false
+                                    })}>
+                            <Ionicons
+                                name="add"
+                                size={25}
+                                color={paleta.iconoNuevo}/>
+                        </TouchableOpacity>
 
 
-                <Text style={styles.textNvProd}>Introducir nuevo activo</Text>
+                        <Text style={styles.textNvProd}>Introducir nuevo activo</Text>
 
-            </View>
+                    </View>
 
-            <TouchableOpacity
-                onPress={guardar}
-                style={styles.buttonGuardar}
-                activeOpacity={0.8}>
-                <Text style={styles.textGuardar}> Guardar </Text>
-            </TouchableOpacity>
+                    <TouchableOpacity
+                        onPress={guardar}
+                        style={styles.buttonGuardar}
+                        activeOpacity={0.8}>
+                        <Text style={styles.textGuardar}> Guardar </Text>
+                    </TouchableOpacity>
+                </>
+            )}
 
             <Toast />
 

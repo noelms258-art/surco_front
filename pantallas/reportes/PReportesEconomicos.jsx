@@ -1,3 +1,4 @@
+import ResumenEconomico from '../../src/components/ResumenEconomico';
 import { base } from '../../src/styles/base';
 import { reportes } from '../../src/styles/reportes';
 import { View, Text, StyleSheet, Pressable, Modal, FlatList, ActivityIndicator, ScrollView } from 'react-native';
@@ -8,20 +9,26 @@ import PGraficaCampos from './Graficas/PGraficaCampos';
 import PGraficaCultivos from './Graficas/PGraficaCultivos';
 
 
+const formatearEuros = valor => Number(valor).toLocaleString('es-ES', {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+}) + '€';
+
 export default function PReportesEconomicos({ navigation }) {
 
-    const [actual, setActual] = useState(null);
+    const [campanas, setCampanas] = useState(null);
     const [anioCierre, setAnioCierre] = useState(null);
     const [visible, setVisible] = useState(false);
 
     useEffect(() => {
         let activo = true;
-        getCampanaActual().then(anio => {
+        getCampanaActual().then(({ anioCierre, ultimoAnioDisponible }) => {
             if (activo) {
-                setActual(anio);
-                setAnioCierre(anio);
+                const cantidad = 6 + ultimoAnioDisponible - anioCierre;
+                setCampanas(Array.from({ length: cantidad }, (_, i) => ultimoAnioDisponible - i));
+                setAnioCierre(anioCierre);
             }
-        }).catch(() => { if (activo) setActual(false); });
+        }).catch(() => { if (activo) setCampanas(false); });
         return () => { activo = false; };
     }, []);
 
@@ -39,8 +46,8 @@ export default function PReportesEconomicos({ navigation }) {
         });
     }, [navigation, anioCierre]);
 
-    if (actual === false) return <Text>No se ha podido consultar el año de cierre de la campaña.</Text>;
-    if (!actual) return <ActivityIndicator />;
+    if (campanas === false) return <Text>No se ha podido consultar el año de cierre de la campaña.</Text>;
+    if (!campanas) return <ActivityIndicator />;
 
     return (
         <>
@@ -50,7 +57,7 @@ export default function PReportesEconomicos({ navigation }) {
                     <View style={styles.lista}>
                         <Text style={styles.titulo}>Año de cierre de campaña</Text>
                         <FlatList
-                            data={Array.from({ length: 6 }, (_, i) => actual - i)}
+                            data={campanas}
                             keyExtractor={String}
                             renderItem={({ item }) => (
                                 <Pressable style={styles.opcion} onPress={() => {
@@ -94,43 +101,14 @@ function ResumenCampana({ anioCierre }) {
             {!totales ? <ActivityIndicator /> : totales.error ? (
                 <Text>No se han podido cargar los totales de la campaña.</Text>
             ) : (
-                <View style={styles.cards}>
-                    <View style={styles.fila}>
-                        <View style={styles.card}>
-                            <Text style={styles.cardTitle}>INGRESOS TOTALES</Text>
-                            <Text style={styles.cardValue} numberOfLines={1} adjustsFontSizeToFit>{Number(ingresoTotal).toLocaleString('es-ES', {
-                                minimumFractionDigits: 2,
-                                maximumFractionDigits: 2,
-                            })}€</Text>
-                        </View>
-                        <View style={styles.card}>
-                            <Text style={styles.cardTitle}>GASTOS TOTALES</Text>
-                            <Text style={styles.cardValue} numberOfLines={1} adjustsFontSizeToFit>{Number(gastoTotal).toLocaleString('es-ES', {
-                                minimumFractionDigits: 2,
-                                maximumFractionDigits: 2,
-                            })}€</Text>
-                            <View style={styles.tag}>
-                                <Text style={styles.tagText}>incl. impuestos</Text>
-                            </View>
-                        </View>
-                    </View>
-                    <View style={styles.fila}>
-                        <View style={styles.card}>
-                            <Text style={styles.cardTitle}>BENEFICIOS TOTALES</Text>
-                            <Text style={styles.cardValue} numberOfLines={1} adjustsFontSizeToFit>{Number(ingresoTotal - gastoTotal).toLocaleString('es-ES', {
-                                minimumFractionDigits: 2,
-                                maximumFractionDigits: 2,
-                            })}€</Text>
-                        </View>
-                        <View style={styles.card}>
-                            <Text style={styles.cardTitle}>MARGEN</Text>
-                            <Text style={styles.cardValue} numberOfLines={1} adjustsFontSizeToFit>{ingresoTotal ? Math.trunc(((ingresoTotal - gastoTotal) / ingresoTotal) * 100) + '%' : '—'}</Text>
-                            <View style={styles.tagV}>
-                                <Text style={styles.tagText}>sobre ingresos</Text>
-                            </View>
-                        </View>
-                    </View>
-                </View>
+                <ResumenEconomico indicadores={[
+                    { titulo: "INGRESOS TOTALES", valor: formatearEuros(ingresoTotal) },
+                    { titulo: "GASTOS TOTALES", valor: formatearEuros(gastoTotal),
+                      nota: <View style={styles.tag}><Text style={styles.tagText}>incl. impuestos</Text></View> },
+                    { titulo: "BENEFICIOS TOTALES", valor: formatearEuros(ingresoTotal - gastoTotal) },
+                    { titulo: "MARGEN", valor: ingresoTotal ? Math.trunc(((ingresoTotal - gastoTotal) / ingresoTotal) * 100) + '%' : '—',
+                      nota: <View style={styles.tagV}><Text style={styles.tagText}>sobre ingresos</Text></View> },
+                ]} />
             )}
 
             <Text style={styles.sectionTitle}>RENDIMIENTO POR CAMPO</Text>
@@ -158,11 +136,6 @@ const styles = StyleSheet.create({
     titulo: { fontSize: 17, fontWeight: '700', marginBottom: 10 },
     opcion: { height: 48, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
     container: base.pantalla,
-    cards: { padding: reportes.cards.padding, gap: reportes.cards.gap },
-    fila: { flexDirection: 'row', gap: reportes.cards.gap },
-    card: { ...reportes.card, width: 'auto', flex: 1 },
-    cardTitle: reportes.cardTitle,
-    cardValue: reportes.cardValue,
     sectionTitle: reportes.sectionTitle,
     grafica: reportes.graficaResumen,
     cardGrafica: reportes.tarjetaResumen,

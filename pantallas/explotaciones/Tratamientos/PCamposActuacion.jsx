@@ -1,3 +1,4 @@
+import { Obligatorio } from '../../../src/components/Obligatorio';
 import { useState } from 'react';
 import { Platform, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import DateTimePicker from '@react-native-community/datetimepicker';
@@ -16,7 +17,7 @@ export function Fecha({ titulo, valor, cambiar }) {
     const [visible, mostrar] = useState(false);
     const fecha = new Date(valor + 'T12:00:00');
     return <View style={base.flexible}>
-        <Text style={f.etiqueta}>{titulo}</Text>
+        <Text style={f.etiqueta}>{titulo}<Obligatorio /></Text>
         {Platform.OS === 'web'
             ? <input type="date" value={valor} onChange={e => e.target.value && cambiar(e.target.value)} />
             : <Pressable style={f.entrada} onPress={() => mostrar(true)}>
@@ -37,7 +38,7 @@ export function Cantidad({ etiqueta, valor, cambiar }) {
 export function Superficies({ datos, areas, cambiar, total, excedido, titulo, resumen }) {
     return (
         <View style={s.tarjeta}>
-            <Text style={f.etiquetaCampo}>{titulo}</Text>
+            <Text style={f.etiquetaCampo}>{titulo}<Obligatorio /></Text>
             {!datos.cultivos.length && <Text style={s.error}>El campo no tiene cultivos registrados.</Text>}
             {datos.cultivos.map(({ codigo, nombre }) => {
                 const marcado = areas[codigo] !== undefined;
@@ -51,7 +52,7 @@ export function Superficies({ datos, areas, cambiar, total, excedido, titulo, re
                         }}>
                         <MaterialCommunityIcons name={marcado ? 'checkbox-marked' : 'checkbox-blank-outline'}
                             size={24} color={p.primario} />
-                        <Text style={base.flexible}>{nombre}</Text>
+                        <Text style={base.flexible}>{nombre}{marcado && <Obligatorio />}</Text>
                     </Pressable>
                     {marcado && <>
                         <Cantidad etiqueta={'Hectáreas de ' + nombre} valor={areas[codigo]}

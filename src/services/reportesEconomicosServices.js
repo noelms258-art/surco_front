@@ -4,9 +4,9 @@ import { fetchAuth } from './authService';
 export async function getCampanaActual() {
   const response = await fetchAuth(`${API_URL}/campanaActual`, { method: 'GET' });
   if (!response.ok) throw new Error('No se pudo consultar la campaña');
-  const { anioCierre } = await response.json();
+  const { anioCierre, ultimoAnioDisponible = anioCierre } = await response.json();
   if (!Number.isInteger(anioCierre)) throw new Error('Año de cierre incorrecto');
-  return anioCierre;
+  return { anioCierre, ultimoAnioDisponible };
 }
 
 export async function getIngresosTotales(anioCierre) {

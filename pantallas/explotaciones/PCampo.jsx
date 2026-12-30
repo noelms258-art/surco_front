@@ -5,15 +5,28 @@ import { StyleSheet, View, TouchableOpacity, Text, ScrollView } from 'react-nati
 import { useCallback, useState } from 'react';
 import { useFocusEffect } from '@react-navigation/native';
 import { MaterialCommunityIcons, Ionicons } from '@expo/vector-icons';
+import { getCampo } from '../../src/services/usuariosServices';
 import { getCumplimientoResumen } from '../../src/services/cumplimientoService';
 
 export default function PCampo({ navigation, route }) {
+  const [campo, setCampo] = useState(null);
+  const frutas = campo?.frutas ?? [];
+  const cultivo = [...new Set(frutas.map(f => f.nomFruta).filter(Boolean))].join(', ');
+  const arboles = frutas.reduce((total, f) => total + Number(f.numArboles ?? 0), 0);
+  const regimen = campo?.alquilado == null ? '-' : campo.alquilado ? 'Alquilado' : 'En propiedad';
+
   const [pctAnual, setPctAnual] = useState(0);
   const [pctMensual, setPctMensual] = useState(0);
 
   const [parcial, setParcial] = useState(false);
   useFocusEffect(useCallback(() => {
     let activo = true;
+    getCampo(route.params?.codCampo).then(data => {
+      if (activo) setCampo(data);
+    }).catch(error => {
+      if (activo) setCampo(null);
+      console.log('Error al consultar el campo', error);
+    });
     getCumplimientoResumen(route.params?.codCampo).then(data => {
       if (!activo) return;
       setPctAnual(data.pct_anual ?? 0);
@@ -95,32 +108,32 @@ export default function PCampo({ navigation, route }) {
       <View style={styles.infoCard}>
   <View style={styles.infoFila}>
     <Text style={styles.infoLabel}>Cultivo</Text>
-    <Text style={styles.infoValor}>{route.params?.cultivo ?? '-'}</Text>
+    <Text style={styles.infoValor}>{cultivo || '-'}</Text>
   </View>
 
   <View style={styles.infoFila}>
     <Text style={styles.infoLabel}>Superficie</Text>
-    <Text style={styles.infoValor}>{route.params?.superficie ?? '-'}</Text>
+    <Text style={styles.infoValor}>{campo?.superficie ?? '-'}</Text>
   </View>
 
   <View style={styles.infoFila}>
     <Text style={styles.infoLabel}>Árboles</Text>
-    <Text style={styles.infoValor}>{route.params?.arboles ?? '-'}</Text>
+    <Text style={styles.infoValor}>{campo ? arboles : '-'}</Text>
   </View>
 
   <View style={styles.infoFila}>
     <Text style={styles.infoLabel}>Referencia catastral</Text>
-    <Text style={styles.infoValor}>{route.params?.referenciaCatastral ?? '-'}</Text>
+    <Text style={styles.infoValor}>{campo?.referenciaCatastral ?? '-'}</Text>
   </View>
 
   <View style={styles.infoFila}>
     <Text style={styles.infoLabel}>Recinto SIGPAC</Text>
-    <Text style={styles.infoValor}>{route.params?.sigpac ?? '-'}</Text>
+    <Text style={styles.infoValor}>{campo?.sigpac ?? '-'}</Text>
   </View>
 
   <View style={[styles.infoFila, styles.infoFilaFinal]}>
     <Text style={styles.infoLabel}>Régimen</Text>
-    <Text style={styles.infoValor}>{route.params?.regimen ?? '-'}</Text>
+    <Text style={styles.infoValor}>{regimen}</Text>
   </View>
 </View>
     </ScrollView>

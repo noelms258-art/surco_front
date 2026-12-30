@@ -1,18 +1,7 @@
 import { useGuardarMovimientos } from '../../../src/utils/useGuardarMovimientos';
-import { base } from '../../../src/styles/base';
-import { formularios } from '../../../src/styles/formularios';
-import { listas } from '../../../src/styles/listas';
-import { paleta } from '../../../src/styles/paleta';
-import {
-    StyleSheet,
-    View,
-    TouchableOpacity,
-    Text,
-    ScrollView
-} from 'react-native';
+import ListaMovimientos from '../../../src/components/ListaMovimientos';
 
 import { useState, useEffect } from 'react';
-import { Ionicons } from '@expo/vector-icons';
 import { insertGastos } from '../../../src/services/gastosService';
 import Toast from 'react-native-toast-message';
 
@@ -59,73 +48,18 @@ export default function PGastosAdministrativos({ navigation, route }) {
     }, [gastos.length, route.params?.gasto, navigation]);
 
     return (
-        <ScrollView
-            style={styles.container}
-            contentContainerStyle={styles.content}
-            showsVerticalScrollIndicator={false}>
-            {gastos.map((gasto, index) => (
-                <TouchableOpacity
-                    key={`${gasto.nomGasto}-${index}`}
-                    style={styles.card}
-                    onPress={() =>
-                        navigation.navigate(
-                            'Añadir Gastos Administrativos',
-                            {
-                                gasto: gasto,
-                                index,
-                                onUpdate: updateGasto,
-                                primeraEntrada: false
-                            })}>
-                    <Text style={styles.textCard}>{gasto.nomGasto}</Text>
-                </TouchableOpacity>
-            ))}
-
-            <View style={styles.addIcono}>
-                <TouchableOpacity
-                    style={styles.icon}
-                    activeOpacity={0.7}
-                    onPress={() =>
-                        navigation.navigate(
-                            'Añadir Gastos Administrativos',
-                            {
-                                onAdd: addGasto,
-                                primeraEntrada: false
-                            })}>
-                    <Ionicons
-                        name="add"
-                        size={25}
-                        color={paleta.iconoNuevo} />
-                </TouchableOpacity>
-
-
-                <Text style={styles.textNvProd}>Introducir nuevo gasto</Text>
-
-            </View>
-
-            <TouchableOpacity
-                disabled={guardando || !gastos.length}
-                onPress={guardar}
-                style={styles.buttonGuardar}
-                activeOpacity={0.8}>
-                <Text style={styles.textGuardar}>{guardando ? 'Guardando…' : 'Guardar'}</Text>
-            </TouchableOpacity>
-
-            <Toast />
-
-        </ScrollView>
+        <ListaMovimientos
+            movimientos={gastos}
+            tipo="administrativo"
+            concepto="gasto"
+            onEditar={(dato, index) => navigation.navigate('Añadir Gastos Administrativos', {
+                gasto: dato, index, onUpdate: updateGasto, primeraEntrada: false,
+            })}
+            onAgregar={() => navigation.navigate('Añadir Gastos Administrativos', {
+                onAdd: addGasto, primeraEntrada: false,
+            })}
+            guardar={guardar}
+            guardando={guardando}
+        />
     );
 }
-
-const styles = StyleSheet.create({
-
-    container: base.pantallaConMargen,
-    content: base.contenido,
-    card: base.tarjeta,
-    textCard: listas.textoTarjeta,
-    addIcono: listas.agregar,
-    icon: listas.icono,
-    textNvProd: listas.textoNuevo,
-    buttonGuardar: formularios.guardar,
-    textGuardar: formularios.textoGuardar,
-
-});

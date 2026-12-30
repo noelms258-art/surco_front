@@ -1,35 +1,26 @@
+import { Obligatorio, LeyendaObligatorios } from '../../src/components/Obligatorio';
+import { validarDNI } from '../../src/utils/documento';
 import { base } from '../../src/styles/base';
 import { formularios } from '../../src/styles/formularios';
 import { StyleSheet, View, Text, TouchableOpacity, TextInput, ScrollView } from 'react-native';
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import Toast from 'react-native-toast-message';
 import { useRegistro } from '../../src/utils/RegistroContext';
 
-export default function PRegistro({ navigation, route }) {
+export default function PRegistro({ navigation, datos }) {
 
-    const [txtNombre, setTxtNombre] = useState('');
-    const [txtApellidos, setTxtApellidos] = useState('');
-    const [txtDNI, setTxtDNI] = useState('');
-    const [txtCorreo, setTxtCorreo] = useState('');
-    const [txtTelefono, setTxtTelf] = useState('');
+    const consulta = datos !== undefined;
+    const [ropo, setRopo] = useState(datos?.ropo ?? '');
+    const [txtNombre, setTxtNombre] = useState(datos?.nombre ?? '');
+    const [txtApellidos, setTxtApellidos] = useState(datos?.apellidos ?? '');
+    const [txtDNI, setTxtDNI] = useState(datos?.dni ?? '');
+    const [txtCorreo, setTxtCorreo] = useState(datos?.correo ?? '');
+    const [txtTelefono, setTxtTelf] = useState(datos?.telefono ?? '');
 
     const [errores, setErrores] = useState({});
 
     const { actualizarRegistro } = useRegistro();
 
-    const validarDNI = (dni) => {
-        const dniLimpio = dni.trim().toUpperCase();
-
-        if (!/^\d{8}[A-Z]$/.test(dniLimpio)) {
-            return false;
-        }
-
-        const letras = 'TRWAGMYFPDXBNJZSQVHLCKE';
-        const numero = parseInt(dniLimpio.substring(0, 8), 10);
-        const letra = dniLimpio.charAt(8);
-
-        return letras[numero % 23] === letra;
-    };
 
     const validarTelefono = (telefono) => {
         const telefonoLimpio = telefono.replace(/\s/g, '');
@@ -59,9 +50,9 @@ export default function PRegistro({ navigation, route }) {
         }
 
         if (!txtDNI.trim()) {
-            agregarError('dni', 'Se debe informar el DNI');
+            agregarError('dni', 'Se debe informar el DNI, NIE o NIF');
         } else if (!validarDNI(txtDNI)) {
-            agregarError('dni', 'El DNI introducido no es válido');
+            agregarError('dni', 'El documento introducido no es válido');
         }
 
         if (!txtCorreo.trim()) {
@@ -82,6 +73,7 @@ export default function PRegistro({ navigation, route }) {
         }
 
         actualizarRegistro({
+            ropo: ropo.trim(),
             nombre: txtNombre,
             apellidos: txtApellidos,
             dni: txtDNI,
@@ -112,13 +104,15 @@ export default function PRegistro({ navigation, route }) {
         <ScrollView style={styles.container}
             contentContainerStyle={styles.content}
             showsVerticalScrollIndicator={false}>
+            {!consulta && <LeyendaObligatorios />}
             <View style={styles.card}>
                 <View style={styles.objeto}>
                     <View style={styles.fila}>
-                        <Text style={styles.texto}>Nombre</Text>
+                        <Text style={styles.texto}>Nombre{!consulta && <Obligatorio />}</Text>
                     </View>
 
                     <TextInput
+                        editable={!consulta}
                         placeholder='Introduce el nombre'
                         style={[styles.textInput, errores.nombre && styles.inputError]}
                         value={txtNombre}
@@ -131,10 +125,11 @@ export default function PRegistro({ navigation, route }) {
 
                 <View style={styles.objeto}>
                     <View style={styles.fila}>
-                        <Text style={styles.texto}>Apellidos</Text>
+                        <Text style={styles.texto}>Apellidos{!consulta && <Obligatorio />}</Text>
                     </View>
 
                     <TextInput
+                        editable={!consulta}
                         placeholder='Introduce los apellidos'
                         style={[styles.textInput, errores.apellidos && styles.inputError]}
                         value={txtApellidos}
@@ -147,10 +142,11 @@ export default function PRegistro({ navigation, route }) {
 
                 <View style={styles.objeto}>
                     <View style={styles.fila}>
-                        <Text style={styles.texto}>DNI</Text>
+                        <Text style={styles.texto}>DNI / NIE / NIF{!consulta && <Obligatorio />}</Text>
                     </View>
                     <TextInput
-                        placeholder='Introduce el DNI'
+                        editable={!consulta}
+                        placeholder='Introduce el DNI, NIE o NIF'
                         style={[styles.textInput, errores.dni && styles.inputError]}
                         value={txtDNI}
                         maxLength={9}
@@ -164,10 +160,11 @@ export default function PRegistro({ navigation, route }) {
 
                 <View style={styles.objeto}>
                     <View style={styles.fila}>
-                        <Text style={styles.texto}>Correo electrónico</Text>
+                        <Text style={styles.texto}>Correo electrónico{!consulta && <Obligatorio />}</Text>
                     </View>
 
                     <TextInput
+                        editable={!consulta}
                         placeholder='Introduce el correo'
                         style={[styles.textInput, errores.correo && styles.inputError]}
                         value={txtCorreo}
@@ -183,10 +180,11 @@ export default function PRegistro({ navigation, route }) {
 
                 <View style={styles.objeto}>
                     <View style={styles.fila}>
-                        <Text style={styles.texto}>Telefono (opcional)</Text>
+                        <Text style={styles.texto}>Teléfono</Text>
                     </View>
 
                     <TextInput
+                        editable={!consulta}
                         placeholder='Introduce el telefono'
                         style={[styles.textInput, errores.telefono && styles.inputError]}
                         value={txtTelefono}
@@ -198,18 +196,28 @@ export default function PRegistro({ navigation, route }) {
                         }} />
                 </View>
 
+                <View style={styles.objeto}>
+                    <Text style={styles.texto}>Código ROPO</Text>
+                    <TextInput editable={!consulta} style={styles.textInput} value={ropo}
+                        placeholder="Introduce el código ROPO" autoCapitalize="characters"
+                        maxLength={50} onChangeText={setRopo} />
+                </View>
             </View>
 
-            <TouchableOpacity
-                onPress={guardar}
-                style={styles.buttonGuardar}>
-                <Text style={styles.textGuardar}>Siguiente</Text>
-            </TouchableOpacity>
+            {!consulta && (
+                <>
+                    <TouchableOpacity
+                        onPress={guardar}
+                        style={styles.buttonGuardar}>
+                        <Text style={styles.textGuardar}>Siguiente</Text>
+                    </TouchableOpacity>
 
-            <TouchableOpacity
-                style={styles.buttonCancelar}>
-                <Text style={styles.textCancelar}>Cancelar</Text>
-            </TouchableOpacity>
+                    <TouchableOpacity
+                        style={styles.buttonCancelar}>
+                        <Text style={styles.textCancelar}>Cancelar</Text>
+                    </TouchableOpacity>
+                </>
+            )}
 
             <Toast />
         </ScrollView>

@@ -1,3 +1,4 @@
+import ResumenEconomico from '../../../src/components/ResumenEconomico';
 import { base } from '../../../src/styles/base';
 import { reportes } from '../../../src/styles/reportes';
 import { View, Text, StyleSheet, Pressable, TouchableOpacity, ScrollView } from 'react-native';
@@ -63,24 +64,12 @@ export default function PDetalleCultivo({ route }) {
 
     return (
         <ScrollView style={styles.container}>
-            <View style={styles.cards}>
-                <View style={styles.card}>
-                    <Text style={styles.cardTitle}>BENEFICIOS</Text>
-                    <Text style={styles.cardValue}>{formatearNumero(beneficio)}€</Text>
-                </View>
-                <View style={styles.card}>
-                    <Text style={styles.cardTitle}>RENDIMIENTO (€/hng)</Text>
-                    <Text style={styles.cardValue}>{superficie > 0 ? formatearNumero(rendimiento) + ' €' : 'Sin superficie'}</Text>
-                </View>
-                <View style={styles.card}>
-                    <Text style={styles.cardTitle}>BENEFICIOS/KG</Text>
-                    <Text style={styles.cardValue}>{kgIngreso > 0 ? formatearNumero(beneficioKg) + '€' : '—'}</Text>
-                </View>
-                <View style={styles.card}>
-                    <Text style={styles.cardTitle}>MARGEN</Text>
-                    <Text style={styles.cardValue}>{ingresos > 0 ? formatearNumero(margen) + '%' : '—'}</Text>
-                </View>
-            </View>
+            <ResumenEconomico indicadores={[
+                { titulo: "BENEFICIOS", valor: formatearNumero(beneficio) + '€' },
+                { titulo: "RENDIMIENTO (€/hng)", valor: superficie > 0 ? formatearNumero(rendimiento) + ' €' : 'Sin superficie' },
+                { titulo: "BENEFICIOS/KG", valor: kgIngreso > 0 ? formatearNumero(beneficioKg) + '€' : '—' },
+                { titulo: "MARGEN", valor: ingresos > 0 ? formatearNumero(margen) + '%' : '—' },
+            ]} />
 
             <Text style={styles.sectionTitle}>ESTRUCTURA DE GASTOS</Text>
             <View style={reportes.cabeceraCentrada}>
@@ -97,10 +86,6 @@ export default function PDetalleCultivo({ route }) {
 
 const styles = StyleSheet.create({
     container: base.pantalla,
-    cards: reportes.cards,
-    card: reportes.card,
-    cardTitle: reportes.cardTitle,
-    cardValue: reportes.cardValue,
     sectionTitle: reportes.sectionTitle,
     grafica: reportes.graficaResumen,
     cardGrafica: reportes.tarjetaResumen,

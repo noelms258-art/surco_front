@@ -13,6 +13,20 @@ export const listas = StyleSheet.create({
         marginLeft: 8
     },
 
+    contenidoDatos: {
+        flexDirection: 'column',
+        alignItems: 'stretch',
+        justifyContent: 'center',
+        paddingVertical: 14,
+        gap: 3
+    },
+
+    detalleDatos: {
+        color: paleta.secundario,
+        fontSize: 14,
+        lineHeight: 20
+    },
+
     textoTarjeta: {
         color: paleta.textoInfo,
         fontWeight: 'bold'

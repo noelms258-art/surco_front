@@ -1,3 +1,4 @@
+import { LeyendaObligatorios } from '../../../src/components/Obligatorio';
 import { useState } from 'react';
 import { Modal, Pressable, ScrollView, Text, View, KeyboardAvoidingView, Platform } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -37,7 +38,8 @@ export default function PProductoFertilizacion({ datos, total, productos, indice
                 <ScrollView style={base.pantallaConMargen} contentContainerStyle={[base.contenido, s.bloque]}
                     nestedScrollEnabled keyboardShouldPersistTaps="handled" {...fuera}>
                     <Text style={s.titulo}>{productos[indice] ? 'Editar producto' : 'Añadir producto'}</Text>
-                    <Selector titulo="Producto comprado" control={picker('compra')} valor={item.codGasto}
+                    <LeyendaObligatorios />
+                    <Selector obligatorio titulo="Producto comprado" control={picker('compra')} valor={item.codGasto}
                         cambiar={elegirCompra} opciones={disponibles.map(c => ({ value: c.codGasto,
                             label: [c.nomProd, c.fecha, decimal(c.disponible) + ' ' + unidad(c.unidad), '#' + c.codGasto].filter(Boolean).join(' · ')
                         }))} />
@@ -45,27 +47,27 @@ export default function PProductoFertilizacion({ datos, total, productos, indice
                     {compra && <>
                         <View style={s.tarjeta}>
                             <Text style={f.etiquetaCampo}>Disponible · {decimal(compra.disponible)} {ud}</Text>
-                            <Entrada titulo={'Cantidad utilizada (' + ud + ')'} numerica valor={item.cantidad}
+                            <Entrada obligatorio titulo={'Cantidad utilizada (' + ud + ')'} numerica valor={item.cantidad}
                                 cambiar={cantidad => cambiar({ cantidad })} />
                             <Text style={f.etiquetaCampo}>Dosis media · {dosis(item.cantidad, total, ud) || 'Pendiente de cantidad y superficie'}</Text>
                         </View>
-                        <Selector titulo="Material fertilizante" control={picker('material')} valor={material}
+                        <Selector obligatorio titulo="Material fertilizante" control={picker('material')} valor={material}
                             opciones={items(datos.materiales, 'MaterialFertilizante')}
                             cambiar={id => {
                                 informar('');
                                 setItem({ codGasto: item.codGasto, codProd: item.codProd, cantidad: item.cantidad, material: id });
                             }} />
                         {proveedor(material) && <>
-                            <Entrada titulo="Empresa suministradora" valor={item.empresa} cambiar={empresa => cambiar({ empresa })} />
+                            <Entrada obligatorio titulo="Empresa suministradora" valor={item.empresa} cambiar={empresa => cambiar({ empresa })} />
                             {(estiercol(material) || residuo(material)) &&
-                                <Eleccion titulo="Identificación del suministrador" valor={item.tipoId || 'NIF'}
+                                <Eleccion obligatorio titulo="Identificación del suministrador" valor={item.tipoId || 'NIF'}
                                     opciones={[['NIF','NIF'],[codigo,codigo]]} cambiar={tipoId => cambiar({ tipoId, identificador: '' })} />}
-                            <Entrada titulo={item.tipoId || 'NIF'} valor={item.identificador} cambiar={identificador => cambiar({ identificador })} />
+                            <Entrada obligatorio titulo={item.tipoId || 'NIF'} valor={item.identificador} cambiar={identificador => cambiar({ identificador })} />
                         </>}
-                        {estiercol(material) && <Selector titulo="Tratamiento del estiércol (opcional)" control={picker('tratamiento')}
+                        {estiercol(material) && <Selector titulo="Tratamiento del estiércol" control={picker('tratamiento')}
                             opciones={items(datos.tratamientosEstiercol,'TratamientoEstiercol')} valor={item.tratamiento}
                             cambiar={tratamiento => cambiar({ tratamiento })} />}
-                        {material === '22' && <Eleccion titulo="¿Dispones del documento de aplicación de lodos?"
+                        {material === '22' && <Eleccion obligatorio titulo="¿Dispones del documento de aplicación de lodos?"
                             valor={item.documento} cambiar={documento => cambiar({ documento })} />}
                     </>}
                     {!!error && <Text style={s.error}>{error}</Text>}

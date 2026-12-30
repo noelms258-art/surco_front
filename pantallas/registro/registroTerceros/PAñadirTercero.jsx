@@ -1,3 +1,7 @@
+import { Obligatorio, LeyendaObligatorios } from '../../../src/components/Obligatorio';
+import { Switch } from 'react-native';
+import { esPositivo } from '../../../src/utils/movimientos';
+import { validarDNI } from '../../../src/utils/documento';
 import { base } from '../../../src/styles/base';
 import { formularios } from '../../../src/styles/formularios';
 import { StyleSheet, View, Text, TouchableOpacity, TextInput, ScrollView } from 'react-native';
@@ -11,6 +15,7 @@ export default function PAñadirTercero({ navigation, route }) {
     const [txtNomTercero, setTxtNomTercero] = useState(terceroEditar?.nomTercero ?? '');
     const [txtApellTercero, setTxtApellTercero] = useState(terceroEditar?.apellTercero ?? '');
     const [txtCorreoTercero, setTxtCorreoTercero] = useState(terceroEditar?.correoTercero ?? '');
+    const [asalariado, setAsalariado] = useState(terceroEditar?.asalariado ?? true);
     const [txtSalario, setTxtSalario] = useState(terceroEditar?.salario ?? '');
     const [txtHoras, setTxtHoras] = useState(terceroEditar?.horario ?? '');
     const [txtDNI, setTxtDNI] = useState(terceroEditar?.dniTercero ?? '');
@@ -19,19 +24,6 @@ export default function PAñadirTercero({ navigation, route }) {
 
     const limpiarError = campo => setErrores(prev => ({ ...prev, [campo]: false }));
 
-    const validarDNI = (dni) => {
-        const dniLimpio = dni.trim().toUpperCase();
-
-        if (!/^\d{8}[A-Z]$/.test(dniLimpio)) {
-            return false;
-        }
-
-        const letras = 'TRWAGMYFPDXBNJZSQVHLCKE';
-        const numero = parseInt(dniLimpio.substring(0, 8), 10);
-        const letra = dniLimpio.charAt(8);
-
-        return letras[numero % 23] === letra;
-    };
 
     const guardar = () => {
 
@@ -50,22 +42,22 @@ export default function PAñadirTercero({ navigation, route }) {
             agregarError('nomTercero', 'El nombre es obligatorio')
         }
 
-        if (!txtCorreoTercero) {
-            agregarError('correoTercero', 'El correo electronico es obligatorio')
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(txtCorreoTercero.trim())) {
+            agregarError('correoTercero', 'Introduce un correo válido')
         }
 
-        if (!txtSalario) {
+        if (asalariado && !esPositivo(txtSalario)) {
             agregarError('salario', 'El salario es obligatorio')
         }
 
-        if (!txtHoras) {
+        if (asalariado && !esPositivo(txtHoras)) {
             agregarError('horario', 'Las horas mensuales son obligatorias')
         }
 
         if (!txtDNI.trim()) {
-            agregarError('dni', 'Se debe informar el DNI');
+            agregarError('dni', 'Se debe informar el DNI, NIE o NIF');
         } else if (!validarDNI(txtDNI)) {
-            agregarError('dni', 'El DNI introducido no es válido');
+            agregarError('dni', 'El documento introducido no es válido');
         }
 
         setErrores(nuevosErrores);
@@ -79,8 +71,9 @@ export default function PAñadirTercero({ navigation, route }) {
             nomTercero: txtNomTercero,
             apellTercero: txtApellTercero,
             correoTercero: txtCorreoTercero,
-            salario: txtSalario,
-            horario: txtHoras,
+            asalariado,
+            salario: asalariado ? txtSalario : null,
+            horario: asalariado ? txtHoras : null,
             dniTercero: txtDNI
         };
 
@@ -116,10 +109,11 @@ export default function PAñadirTercero({ navigation, route }) {
         <ScrollView style={styles.container}
             contentContainerStyle={styles.content}
             showsVerticalScrollIndicator={false}>
+            <LeyendaObligatorios />
             <View style={styles.card}>
                 <View style={styles.objeto}>
                     <View style={styles.fila}>
-                        <Text style={styles.texto}>Nombre</Text>
+                        <Text style={styles.texto}>Nombre<Obligatorio /></Text>
                     </View>
 
                     <TextInput
@@ -149,7 +143,7 @@ export default function PAñadirTercero({ navigation, route }) {
 
                 <View style={styles.objeto}>
                     <View style={styles.fila}>
-                        <Text style={styles.texto}>Correo electrónico</Text>
+                        <Text style={styles.texto}>Correo electrónico<Obligatorio /></Text>
                     </View>
 
                     <TextInput
@@ -162,9 +156,14 @@ export default function PAñadirTercero({ navigation, route }) {
                         }} />
                 </View>
 
+                <View style={styles.fila}>
+                    <Text style={styles.texto}>Asalariado<Obligatorio /></Text>
+                    <Switch accessibilityLabel="Asalariado" value={asalariado} onValueChange={setAsalariado} />
+                </View>
+                {asalariado && <>
                 <View style={styles.objeto}>
                     <View style={styles.fila}>
-                        <Text style={styles.texto}>Salario bruto anual</Text>
+                        <Text style={styles.texto}>Salario bruto anual{asalariado && <Obligatorio />}</Text>
                     </View>
 
                     <TextInput
@@ -180,7 +179,7 @@ export default function PAñadirTercero({ navigation, route }) {
 
                 <View style={styles.objeto}>
                     <View style={styles.fila}>
-                        <Text style={styles.texto}>Horas mensuales</Text>
+                        <Text style={styles.texto}>Horas mensuales{asalariado && <Obligatorio />}</Text>
                     </View>
 
                     <TextInput
@@ -194,12 +193,13 @@ export default function PAñadirTercero({ navigation, route }) {
                         }} />
                 </View>
 
+                </>}
                 <View style={styles.objeto}>
                     <View style={styles.fila}>
-                        <Text style={styles.texto}>DNI</Text>
+                        <Text style={styles.texto}>DNI / NIE / NIF<Obligatorio /></Text>
                     </View>
                     <TextInput
-                        placeholder='Introduce el DNI'
+                        placeholder='Introduce el DNI, NIE o NIF'
                         style={[styles.textInput, errores.dni && styles.inputError]}
                         value={txtDNI}
                         maxLength={9}

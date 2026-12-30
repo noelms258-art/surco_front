@@ -1,3 +1,4 @@
+import { Obligatorio, LeyendaObligatorios } from '../../../src/components/Obligatorio';
 import { esPositivo, fechaMovimiento } from '../../../src/utils/movimientos';
 import { base } from '../../../src/styles/base';
 import { formularios } from '../../../src/styles/formularios';
@@ -153,10 +154,11 @@ export default function PAñadirProducto({ navigation, route }) {
             showsVerticalScrollIndicator={false}
             nestedScrollEnabled={true}
             keyboardShouldPersistTaps="handled">
+            <LeyendaObligatorios />
             <View style={styles.card}>
                 <View style={[styles.objeto, { zIndex: 3000 }]}>
                     <View style={styles.fila}>
-                        <Text style={styles.texto}>Clase de producto</Text>
+                        <Text style={styles.texto}>Clase de producto<Obligatorio /></Text>
                         <Pressable style={styles.infoIcon}
                             onPress={() =>
                                 setVisible(true)}>
@@ -208,7 +210,7 @@ export default function PAñadirProducto({ navigation, route }) {
 
                 <View style={[styles.objeto, { zIndex: 2000 }]}>
                     <View style={styles.fila}>
-                        <Text style={styles.texto}>Producto</Text>
+                        <Text style={styles.texto}>Producto<Obligatorio /></Text>
                         <Pressable style={styles.infoIcon}
                             onPress={() =>
                                 setVisibleProd(true)}>
@@ -284,7 +286,7 @@ export default function PAñadirProducto({ navigation, route }) {
                 <View style={styles.dobleFila}>
                     <View style={styles.objeto}>
                         <View style={styles.fila}>
-                            <Text style={styles.texto}>Unidades</Text>
+                            <Text style={styles.texto}>Unidades<Obligatorio /></Text>
                         </View>
                         <TextInput
                             placeholder='0'
@@ -296,7 +298,7 @@ export default function PAñadirProducto({ navigation, route }) {
 
                     <View style={styles.objeto}>
                         <View style={styles.fila}>
-                            <Text style={styles.texto}>Importe</Text>
+                            <Text style={styles.texto}>Importe<Obligatorio /></Text>
                         </View>
                         <TextInput
                             placeholder='€ / ud'
@@ -309,7 +311,7 @@ export default function PAñadirProducto({ navigation, route }) {
 
                 <View style={styles.objeto}>
                     <View style={styles.fila}>
-                        <Text style={styles.texto}>Fecha</Text>
+                        <Text style={styles.texto}>Fecha<Obligatorio /></Text>
                     </View>
                     <TouchableOpacity
                         style={styles.textInput}

@@ -1,3 +1,5 @@
+import { SistemaRiego } from './PCamposFertilizacion';
+import { LeyendaObligatorios } from '../../../src/components/Obligatorio';
 import { useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, Pressable, ScrollView, Text, View } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
@@ -7,7 +9,7 @@ import { paleta as p } from '../../../src/styles/paleta';
 import { getOpcionesRiego, guardarRiego, guardarFertilizacion } from '../../../src/services/tratamientosService';
 import { nuevaSolicitud, superficie, clavePendientes, datosAgua, validarCampo } from '../../../src/utils/fertilizacion';
 import { Fecha, Superficies, fechaLocal, decimal, positivo, s } from './PCamposActuacion';
-import { Selector, Entrada, Eleccion, items, useSelectores } from './PCamposFertilizacion';
+import { Entrada, Eleccion, useSelectores } from './PCamposFertilizacion';
 
 export default function PAñadiRiego({ navigation, route }) {
     const { codCampo, nomCampo, desdeAbono, abono } = route.params;
@@ -32,8 +34,9 @@ export default function PAñadiRiego({ navigation, route }) {
             const areas = {};
             if (opciones.cultivos.length === 1) areas[opciones.cultivos[0].codigo] = decimal(opciones.superficie ?? '');
             const previo = texto ? JSON.parse(texto) : null;
-            setForm({ inicio: hoy, fin: hoy, areas, sistema: null, agua: '', unidad: 'm³',
-                nitrico: '', fosforo: '', idSolicitud: nuevaSolicitud(), ...(desdeAbono || previo?.riego || previo) });
+            setForm({ inicio: hoy, fin: hoy, areas, agua: '', unidad: 'm³',
+                nitrico: '', fosforo: '', idSolicitud: nuevaSolicitud(), ...(desdeAbono || previo?.riego || previo),
+                sistema: opciones.codSistemaRiego ?? (desdeAbono || previo?.riego || previo)?.sistema ?? null });
             if (previo?.abono) {
                 vincular(previo.abono);
                 seleccionar(true);
@@ -119,6 +122,7 @@ export default function PAñadiRiego({ navigation, route }) {
     return <ScrollView style={base.pantallaConMargen} contentContainerStyle={[base.contenido, s.bloque]}
         keyboardShouldPersistTaps="handled" nestedScrollEnabled {...fuera}>
         <Text style={s.titulo}>{nomCampo || 'Añadir riego'}</Text>
+        <LeyendaObligatorios />
         {desdeAbono ? <Text style={f.etiquetaCampo}>Datos de la fertilización · {inicio} – {fin} · {decimal(total)} ha</Text> : <>
             <View style={s.fila}>
                 <Fecha titulo="Fecha de inicio" valor={inicio} cambiar={d => cambiar({ inicio: d, fin: fin === inicio || fin < d ? d : fin })} />
@@ -127,14 +131,14 @@ export default function PAñadiRiego({ navigation, route }) {
             <Superficies datos={datos} areas={areas} cambiar={cambiar} total={total} excedido={total > Number(datos.superficie)}
                 titulo="Superficie regada por cultivo" resumen="Total regado" />
         </>}
-        <Selector titulo="Sistema de riego" control={picker('sistema')} opciones={items(datos.sistemas,'SistemaRiego')}
-            valor={form.sistema} cambiar={sistema => cambiar({ sistema })} />
-        <Entrada titulo="Cantidad de agua" numerica valor={form.agua} cambiar={agua => cambiar({ agua })} />
-        <Eleccion titulo="Unidad" opciones={[['m³','m³'],['L','L']]} valor={form.unidad} cambiar={unidad => cambiar({ unidad })} />
+        <SistemaRiego datos={datos} control={picker('sistema')} valor={form.sistema}
+                cambiar={sistema => cambiar({ sistema })} recordar />
+        <Entrada obligatorio titulo="Cantidad de agua" numerica valor={form.agua} cambiar={agua => cambiar({ agua })} />
+        <Eleccion obligatorio titulo="Unidad" opciones={[['m³','m³'],['L','L']]} valor={form.unidad} cambiar={unidad => cambiar({ unidad })} />
         {!desdeAbono && <Eleccion titulo="¿Añades fertilizantes?" valor={anadir} cambiar={v => { informar(''); seleccionar(v); }} />}
         {(desdeAbono || anadir) && <View style={s.tarjeta}>
-            <Entrada titulo="Nitrógeno nítrico (mg/L)" numerica valor={form.nitrico} cambiar={nitrico => cambiar({ nitrico })} />
-            <Entrada titulo="P₂O₅ soluble (mg/L)" numerica valor={form.fosforo} cambiar={fosforo => cambiar({ fosforo })} />
+            <Entrada obligatorio titulo="Nitrógeno nítrico (mg/L)" numerica valor={form.nitrico} cambiar={nitrico => cambiar({ nitrico })} />
+            <Entrada obligatorio titulo="P₂O₅ soluble (mg/L)" numerica valor={form.fosforo} cambiar={fosforo => cambiar({ fosforo })} />
             {!desdeAbono && <>
                 {!!vinculo && <Text style={f.textoInfo}>{vinculo.resumen}</Text>}
                 <Pressable style={[f.entrada, s.activo]} disabled={guardando} onPress={abrirAbono}>

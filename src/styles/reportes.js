@@ -106,13 +106,12 @@ export const reportes = StyleSheet.create({
 
     tabs: {
         flexDirection: 'row',
-        gap: 10,
+        gap: 6,
         marginBottom: 16
     },
 
     tab: {
-        flex: 1,
-        height: 50,
+        height: 48,
         borderRadius: 14,
         backgroundColor: paleta.superficie,
         borderWidth: 1,
@@ -127,7 +126,9 @@ export const reportes = StyleSheet.create({
     },
 
     textoTab: {
-        fontSize: 15,
+        fontSize: 13,
+        width: '100%',
+        textAlign: 'center',
         color: '#928D82'
     },
 

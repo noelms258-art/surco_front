@@ -61,7 +61,7 @@ export default function PTratamientos({ navigation, route }) {
       </Pressable>
 
       <Pressable style={({ pressed }) => [styles.button, pressed && styles.buttonPressed]}
-        onPress={() => navigation.navigate("Riego", route.params)}>
+        onPress={() => navigation.navigate("Riego", { ...route.params, primeraEntrada: true })}>
 
         <View style={[styles.iconContainer, styles.iconCampos]}>
           <MaterialCommunityIcons

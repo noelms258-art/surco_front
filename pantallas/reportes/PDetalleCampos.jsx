@@ -1,3 +1,4 @@
+import SelectorGrafica from '../../src/components/SelectorGrafica';
 import { base } from '../../src/styles/base';
 import { listas } from '../../src/styles/listas';
 import { paleta } from '../../src/styles/paleta';
@@ -20,34 +21,7 @@ export default function PDetalleCampos({ route, navigation }) {
         <ScrollView style={styles.container}
             contentContainerStyle={styles.contenido}
             showsVerticalScrollIndicator={false}>
-            <View style={styles.tabs}>
-                <TouchableOpacity
-                    activeOpacity={0.9}
-                    style={[styles.tab, tipoGrafica === "beneficio" && styles.tabActivo]}
-                    onPress={() => setTipoGrafica("beneficio")}>
-                    <Text style={[styles.textoTab, tipoGrafica === "beneficio" && styles.textoTabActivo]}>
-                        Beneficio
-                    </Text>
-                </TouchableOpacity>
-
-                <TouchableOpacity
-                    activeOpacity={0.9}
-                    style={[styles.tab, tipoGrafica === "rendimiento" && styles.tabActivo]}
-                    onPress={() => setTipoGrafica("rendimiento")}>
-                    <Text style={[styles.textoTab, tipoGrafica === "rendimiento" && styles.textoTabActivo]} >
-                        Rendimiento
-                    </Text>
-                </TouchableOpacity>
-
-                <TouchableOpacity
-                    activeOpacity={0.9}
-                    style={[styles.tab, tipoGrafica === "margen" && styles.tabActivo]}
-                    onPress={() => setTipoGrafica("margen")}>
-                    <Text style={[styles.textoTab, tipoGrafica === "margen" && styles.textoTabActivo]}>
-                        Margen
-                    </Text>
-                </TouchableOpacity>
-            </View>
+            <SelectorGrafica valor={tipoGrafica} onChange={setTipoGrafica} />
 
             <View style={styles.cardGrafica}>
                 {tipoGrafica === "beneficio" && (
@@ -91,7 +65,9 @@ export default function PDetalleCampos({ route, navigation }) {
                             <View style={styles.iconoCampo}>
                             </View>
                             <View style={styles.infoCampo}>
-                                <Text style={styles.nombreCampo}>{campo.nomCampo}</Text>
+                                <Text style={styles.nombreCampo} numberOfLines={1} ellipsizeMode="tail">
+                                    {campo.nomCampo}
+                                </Text>
                                 <Text style={styles.cultivoCampo}>{campo.campo === 'sin_campo' ? 'Movimientos sin asignar' : 'Cultivo del campo'}</Text>
                             </View>
                             <View style={styles.datosCampo}>
@@ -120,11 +96,6 @@ export default function PDetalleCampos({ route, navigation }) {
 const styles = StyleSheet.create({
     container: base.pantalla,
     contenido: reportes.contenido,
-    tabs: reportes.tabs,
-    tab: reportes.tab,
-    tabActivo: reportes.tabActivo,
-    textoTab: reportes.textoTab,
-    textoTabActivo: base.textoTabActivo,
     cardGrafica: reportes.cardGrafica,
     tituloGrafica: reportes.tituloGrafica,
     cabeceraDetalle: reportes.cabeceraDetalle,
@@ -132,7 +103,7 @@ const styles = StyleSheet.create({
     textoEntrar: reportes.textoEntrar,
     cardCampo: reportes.tarjetaDetalle,
     iconoCampo: reportes.iconoDetalle,
-    infoCampo: base.flexible,
+    infoCampo: { flex: 1, minWidth: 0, marginRight: 8 },
     nombreCampo: reportes.textoResultado,
     cultivoCampo: reportes.descripcionDetalle,
     datosCampo: reportes.datosDetalle,

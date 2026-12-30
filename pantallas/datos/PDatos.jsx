@@ -18,7 +18,7 @@ export default function PDatos({ navigation }) {
                     styles.button,
                     pressed && styles.buttonPressed
                 ]}
-                onPress={() => navigation.navigate("Reportes ecónomicos")}>
+                onPress={() => navigation.navigate("Datos usuario")}>
 
                 <View style={[styles.iconContainer, styles.iconDatos]}>
                     <Feather
@@ -75,7 +75,7 @@ export default function PDatos({ navigation }) {
                     styles.button,
                     pressed && styles.buttonPressed
                 ]}
-                onPress={() => navigation.navigate("Cuaderno de campo")}>
+                onPress={() => navigation.navigate("Datos activos")}>
 
                 <View style={[styles.iconContainer, styles.iconDatos]}>
                     <MaterialCommunityIcons
@@ -103,7 +103,7 @@ export default function PDatos({ navigation }) {
                     styles.button,
                     pressed && styles.buttonPressed
                 ]}
-                onPress={() => navigation.navigate("Cuaderno de campo")}>
+                onPress={() => navigation.navigate("Datos terceros")}>
 
                 <View style={[styles.iconContainer, styles.iconDatos]}>
                     <Feather

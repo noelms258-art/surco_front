@@ -39,6 +39,8 @@ import PDetalleCampo from '../../pantallas/reportes/PDetalleCampo';
 import PRegistroExplotaciones from '../../pantallas/registro/registroExplotaciones/PRegistroExplotaciones';
 import PAñadirExplotacion from '../../pantallas/registro/registroExplotaciones/PAñadirExplotacion';
 import { RegistroProvider } from '../utils/RegistroContext';
+import PDatosTercero from '../../pantallas/datos/PDatosTercero';
+import PDatosActivo from '../../pantallas/datos/PDatosActivo';
 import PRegistroActivos from '../../pantallas/registro/registroActivos/PRegistroActivos';
 import PRegistroTerceros from '../../pantallas/registro/registroTerceros/PRegistroTerceros';
 import PAñadirTercero from '../../pantallas/registro/registroTerceros/PAñadirTercero';
@@ -46,7 +48,7 @@ import PRegistroContra from '../../pantallas/registro/PRegistroContra';
 import PDetelleCultivos from '../../pantallas/reportes/ReportesEconomicos/PDetelleCultivos';
 import PDetelleCultivo from '../../pantallas/reportes/ReportesEconomicos/PDetalleCultivo';
 import PDatos from '../../pantallas/datos/PDatos';
-import PListaExplotaciones from '../../pantallas/datos/datosExplotaciones/PListaExplotaciones';
+import { conDatosRegistro } from '../../pantallas/datos/conDatosRegistro';
 import PModificarExplotacion from '../../pantallas/datos/datosExplotaciones/PModificarExplotacion';
 import PDatosExplotacion from '../../pantallas/datos/datosExplotaciones/PDatosExplotacion';
 import PAñadirCultivo from '../../pantallas/datos/datosExplotaciones/PAñadirCultivo';
@@ -55,8 +57,45 @@ import PFertilizaciones from '../../pantallas/explotaciones/Tratamientos/PFertil
 import PAñadirFertilizacion from '../../pantallas/explotaciones/Tratamientos/PAñadirFertilizacion';
 import PAñadiRiego from '../../pantallas/explotaciones/Tratamientos/PAñadiRiego';
 
+const ConsultaUsuario = conDatosRegistro(PRegistro, 'usuario');
+const ConsultaExplotaciones = conDatosRegistro(PRegistroExplotaciones, 'explotaciones');
+const ConsultaActivos = conDatosRegistro(PRegistroActivos, 'activos');
+const ConsultaTerceros = conDatosRegistro(PRegistroTerceros, 'terceros');
+
 
 const Stack = createNativeStackNavigator();
+
+function IconoVolver() {
+  return <Ionicons name="arrow-back" size={28} color={paleta.superficie} />;
+}
+
+function origenActivos(navigation) {
+  const { routes, index } = navigation.getState();
+  return routes[index - 1]?.name === 'Registro activos' ? 'Registro explotaciones' : 'Gastos';
+}
+
+function opcionesAlta(title, destino) {
+  return ({ navigation, route }) => ({
+    title,
+    headerLeft: () => (
+      <TouchableOpacity
+        accessibilityRole="button"
+        accessibilityLabel="Volver"
+        onPress={() => {
+          if (route.params?.primeraEntrada) {
+            const volverA = typeof destino === 'function' ? destino(navigation) : destino;
+            navigation.popTo(volverA, undefined, { merge: true });
+          } else {
+            navigation.goBack();
+          }
+        }}
+        style={navegacion.accionAmplia}
+      >
+        <IconoVolver />
+      </TouchableOpacity>
+    ),
+  });
+}
 
 export default function AppNavigation() {
   const ref = React.useRef(null);
@@ -74,13 +113,24 @@ export default function AppNavigation() {
   return (
     <RegistroProvider>
       <NavigationContainer ref={ref}>
-        <Stack.Navigator initialRouteName={inicio} screenOptions={{
+        <Stack.Navigator initialRouteName={inicio} screenOptions={({ navigation }) => ({
+          headerBackVisible: false,
+          headerLeft: ({ canGoBack }) => canGoBack ? (
+            <TouchableOpacity
+              accessibilityRole="button"
+              accessibilityLabel="Volver"
+              style={navegacion.accionAmplia}
+              onPress={() => navigation.goBack()}
+            >
+              <IconoVolver />
+            </TouchableOpacity>
+          ) : null,
           headerStyle: {
             backgroundColor: paleta.primario,
           },
           headerTintColor: paleta.blanco,
           headerTitleAlign: 'center'
-        }}>
+        })}>
           <Stack.Screen
             name='SURCO'
             component={PInicioSesion}
@@ -93,8 +143,10 @@ export default function AppNavigation() {
                 <TouchableOpacity accessibilityLabel="Cerrar sesión" style={navegacion.accion}
                   onPress={() => Alert.alert('Cerrar sesión', '¿Quieres salir de SURCO?', [
                     { text: 'Cancelar', style: 'cancel' },
-                    { text: 'Salir', onPress: () => cerrarSesion().catch(() =>
-                      Alert.alert('No se pudo confirmar el cierre de sesión con el servidor.')) }
+                    {
+                      text: 'Salir', onPress: () => cerrarSesion().catch(() =>
+                        Alert.alert('No se pudo confirmar el cierre de sesión con el servidor.'))
+                    }
                   ])}>
                   <Ionicons name="log-out-outline" size={24} color={paleta.blanco} />
                 </TouchableOpacity>
@@ -116,10 +168,7 @@ export default function AppNavigation() {
                     });
                   }}
                   style={navegacion.accion}>
-                  <Ionicons
-                    name="arrow-back"
-                    size={24}
-                    color={paleta.blanco} />
+                  <IconoVolver />
                 </TouchableOpacity>
               )
             })}
@@ -146,10 +195,7 @@ export default function AppNavigation() {
                     });
                   }}
                   style={navegacion.accion}>
-                  <Ionicons
-                    name="arrow-back"
-                    size={24}
-                    color={paleta.blanco} />
+                  <IconoVolver />
                 </TouchableOpacity>
               )
             })}
@@ -169,10 +215,7 @@ export default function AppNavigation() {
                     });
                   }}
                   style={navegacion.accion}>
-                  <Ionicons
-                    name="arrow-back"
-                    size={24}
-                    color={paleta.blanco} />
+                  <IconoVolver />
                 </TouchableOpacity>
               )
             })}
@@ -192,10 +235,7 @@ export default function AppNavigation() {
                     });
                   }}
                   style={navegacion.accion}>
-                  <Ionicons
-                    name="arrow-back"
-                    size={24}
-                    color={paleta.blanco} />
+                  <IconoVolver />
                 </TouchableOpacity>
               )
             })}
@@ -215,10 +255,7 @@ export default function AppNavigation() {
                     });
                   }}
                   style={navegacion.accion}>
-                  <Ionicons
-                    name="arrow-back"
-                    size={24}
-                    color={paleta.blanco} />
+                  <IconoVolver />
                 </TouchableOpacity>
               )
             })}
@@ -226,54 +263,12 @@ export default function AppNavigation() {
           <Stack.Screen
             name='Añadir Gastos Administrativos'
             component={PAñadirGastoAdmin}
-            options={({ navigation, route }) => ({
-              title: 'Gastos Administrativos',
-
-              headerLeft: () => (
-                <TouchableOpacity
-                  onPress={() => {
-                    if (route.params?.primeraEntrada) {
-                      navigation.popTo('Gastos');
-                    } else {
-                      navigation.goBack();
-                    }
-                  }}
-                  style={navegacion.accionAmplia}
-                >
-                  <Ionicons
-                    name="arrow-back"
-                    size={28}
-                    color={paleta.superficie}
-                  />
-                </TouchableOpacity>
-              ),
-            })}
+            options={opcionesAlta('Gastos Administrativos', 'Gastos')}
           />
           <Stack.Screen
             name='Añadir Producto'
             component={PAñadirProducto}
-            options={({ navigation, route }) => ({
-              title: 'Gastos agrícolas',
-
-              headerLeft: () => (
-                <TouchableOpacity
-                  onPress={() => {
-                    if (route.params?.primeraEntrada) {
-                      navigation.popTo('Gastos');
-                    } else {
-                      navigation.goBack();
-                    }
-                  }}
-                  style={navegacion.accionAmplia}
-                >
-                  <Ionicons
-                    name="arrow-back"
-                    size={28}
-                    color={paleta.superficie}
-                  />
-                </TouchableOpacity>
-              ),
-            })}
+            options={opcionesAlta('Gastos agrícolas', 'Gastos')}
           />
           <Stack.Screen
             name='Tratamientos'
@@ -282,6 +277,7 @@ export default function AppNavigation() {
           <Stack.Screen
             name='Añadir Tratamientos'
             component={PAñadirTratamientos}
+            options={opcionesAlta('Fitosanitarios', 'Campo')}
           />
           <Stack.Screen
             name='Tareas'
@@ -290,28 +286,7 @@ export default function AppNavigation() {
           <Stack.Screen
             name='Añadir tarea'
             component={PAñadirTarea}
-            options={({ navigation, route }) => ({
-              title: 'Tareas',
-
-              headerLeft: () => (
-                <TouchableOpacity
-                  onPress={() => {
-                    if (route.params?.primeraEntrada) {
-                      navigation.popTo('Campo');
-                    } else {
-                      navigation.goBack();
-                    }
-                  }}
-                  style={navegacion.accionAmplia}
-                >
-                  <Ionicons
-                    name="arrow-back"
-                    size={28}
-                    color={paleta.superficie}
-                  />
-                </TouchableOpacity>
-              ),
-            })}
+            options={opcionesAlta('Tareas', 'Campo')}
           />
           <Stack.Screen
             name='Plan abonado'
@@ -320,6 +295,7 @@ export default function AppNavigation() {
           <Stack.Screen
             name='Crear plan abonado'
             component={PCrearPlanAbon}
+            options={opcionesAlta('Crear plan abonado', 'Campo')}
           />
           <Stack.Screen
             name='Editar plan abonado'
@@ -364,10 +340,7 @@ export default function AppNavigation() {
                     });
                   }}
                   style={navegacion.accion}>
-                  <Ionicons
-                    name="arrow-back"
-                    size={24}
-                    color={paleta.blanco} />
+                  <IconoVolver />
                 </TouchableOpacity>
               )
             })}
@@ -375,28 +348,7 @@ export default function AppNavigation() {
           <Stack.Screen
             name='Añadir gasto operativo'
             component={PAñadirGastoOperativo}
-            options={({ navigation, route }) => ({
-              title: 'Gastos operativo',
-
-              headerLeft: () => (
-                <TouchableOpacity
-                  onPress={() => {
-                    if (route.params?.primeraEntrada) {
-                      navigation.popTo('Gastos');
-                    } else {
-                      navigation.goBack();
-                    }
-                  }}
-                  style={navegacion.accionAmplia}
-                >
-                  <Ionicons
-                    name="arrow-back"
-                    size={28}
-                    color={paleta.superficie}
-                  />
-                </TouchableOpacity>
-              ),
-            })}
+            options={opcionesAlta('Gastos operativos', 'Gastos')}
           />
           <Stack.Screen
             name='Compra de activos'
@@ -405,32 +357,12 @@ export default function AppNavigation() {
           <Stack.Screen
             name='Añadir activos'
             component={PAñadirActivo}
+            options={opcionesAlta('Activos', origenActivos)}
           />
           <Stack.Screen
             name='Añadir ingreso'
             component={PAñadirIngreso}
-            options={({ navigation, route }) => ({
-              title: 'Ingresos',
-
-              headerLeft: () => (
-                <TouchableOpacity
-                  onPress={() => {
-                    if (route.params?.primeraEntrada) {
-                      navigation.popTo('Gastos');
-                    } else {
-                      navigation.goBack();
-                    }
-                  }}
-                  style={navegacion.accionAmplia}
-                >
-                  <Ionicons
-                    name="arrow-back"
-                    size={28}
-                    color={paleta.superficie}
-                  />
-                </TouchableOpacity>
-              ),
-            })}
+            options={opcionesAlta('Ingresos', 'Gastos')}
           />
           <Stack.Screen
             name='Detalle campo'
@@ -447,44 +379,18 @@ export default function AppNavigation() {
               headerLeft: () => (
                 <TouchableOpacity
                   onPress={() => {
-                    navigation.reset({
-                      index: 0,
-                      routes: [{ name: 'Registro usuario' }]
-                    });
+                    navigation.goBack();
                   }}
                   style={navegacion.accion}>
-                  <Ionicons
-                    name="arrow-back"
-                    size={24}
-                    color={paleta.blanco} />
+                  <IconoVolver />
                 </TouchableOpacity>
               )
             })} />
           <Stack.Screen
             name='Añadir explotacion'
             component={PAñadirExplotacion}
-            options={({ navigation, route }) => ({
-              title: 'Registro explotaciones',
-
-              headerLeft: () => (
-                <TouchableOpacity
-                  onPress={() => {
-                    if (route.params?.primeraEntrada) {
-                      navigation.popTo('Registro usuario');
-                    } else {
-                      navigation.goBack();
-                    }
-                  }}
-                  style={navegacion.accionAmplia}
-                >
-                  <Ionicons
-                    name="arrow-back"
-                    size={28}
-                    color={paleta.superficie}
-                  />
-                </TouchableOpacity>
-              ),
-            })} />
+            options={opcionesAlta('Registro explotaciones', 'Registro usuario')}
+          />
           <Stack.Screen
             name='Registro activos'
             component={PRegistroActivos}
@@ -494,16 +400,10 @@ export default function AppNavigation() {
               headerLeft: () => (
                 <TouchableOpacity
                   onPress={() => {
-                    navigation.reset({
-                      index: 0,
-                      routes: [{ name: 'Registro explotaciones' }]
-                    });
+                    navigation.goBack();
                   }}
                   style={navegacion.accion}>
-                  <Ionicons
-                    name="arrow-back"
-                    size={24}
-                    color={paleta.blanco} />
+                  <IconoVolver />
                 </TouchableOpacity>
               )
             })} />
@@ -516,44 +416,18 @@ export default function AppNavigation() {
               headerLeft: () => (
                 <TouchableOpacity
                   onPress={() => {
-                    navigation.reset({
-                      index: 0,
-                      routes: [{ name: 'Registro activos' }]
-                    });
+                    navigation.goBack();
                   }}
                   style={navegacion.accion}>
-                  <Ionicons
-                    name="arrow-back"
-                    size={24}
-                    color={paleta.blanco} />
+                  <IconoVolver />
                 </TouchableOpacity>
               )
             })} />
           <Stack.Screen
             name='Añadir tercero'
             component={PAñadirTercero}
-            options={({ navigation, route }) => ({
-              title: 'Añadir tercero',
-
-              headerLeft: () => (
-                <TouchableOpacity
-                  onPress={() => {
-                    if (route.params?.primeraEntrada) {
-                      navigation.popTo('Registro activos');
-                    } else {
-                      navigation.goBack();
-                    }
-                  }}
-                  style={navegacion.accionAmplia}
-                >
-                  <Ionicons
-                    name="arrow-back"
-                    size={28}
-                    color={paleta.superficie}
-                  />
-                </TouchableOpacity>
-              ),
-            })} />
+            options={opcionesAlta('Añadir tercero', 'Registro activos')}
+          />
           <Stack.Screen
             name='Protege tu cuenta'
             component={PRegistroContra} />
@@ -567,8 +441,29 @@ export default function AppNavigation() {
             name='Datos'
             component={PDatos} />
           <Stack.Screen
+            name='Datos usuario'
+            component={ConsultaUsuario}
+            options={{ title: 'Usuario' }} />
+          <Stack.Screen
             name='Datos explotaciones'
-            component={PListaExplotaciones} />
+            component={ConsultaExplotaciones}
+            options={{ title: 'Explotaciones' }} />
+          <Stack.Screen
+            name='Datos activo'
+            component={PDatosActivo}
+            options={{ title: 'Detalle del activo' }} />
+          <Stack.Screen
+            name='Datos activos'
+            component={ConsultaActivos}
+            options={{ title: 'Activos' }} />
+          <Stack.Screen
+            name='Datos tercero'
+            component={PDatosTercero}
+            options={{ title: 'Detalle del tercero' }} />
+          <Stack.Screen
+            name='Datos terceros'
+            component={ConsultaTerceros}
+            options={{ title: 'Terceros' }} />
           <Stack.Screen
             name='Datos explotacion'
             component={PDatosExplotacion} />
@@ -585,19 +480,23 @@ export default function AppNavigation() {
               contentStyle: {
                 backgroundColor: 'transparent',
               },
-            }}/>
-            <Stack.Screen 
+            }} />
+          <Stack.Screen
             name='Fitosanitarios'
-            component={PTratamientosFito}/>
-            <Stack.Screen
+            component={PTratamientosFito} />
+          <Stack.Screen
             name='Fertilizaciones'
-            component={PFertilizaciones}/>
-            <Stack.Screen
+            component={PFertilizaciones} />
+          <Stack.Screen
             name='Añadir fertilización'
-            component={PAñadirFertilizacion}/>
-            <Stack.Screen
+            component={PAñadirFertilizacion}
+            options={opcionesAlta('Fertilizaciones', 'Campo')}
+          />
+          <Stack.Screen
             name='Riego'
-            component={PAñadiRiego}/>
+            component={PAñadiRiego}
+            options={opcionesAlta('Riego', 'Campo')}
+          />
         </Stack.Navigator>
 
       </NavigationContainer>

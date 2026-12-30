@@ -17,7 +17,7 @@ export async function getActivos() {
 }
 
 export async function insertActivos(activos) {
-  console.log(activos)
+
   const response = await fetchAuth(`${API_URL}/activos`, {
     method: 'POST',
     headers: {

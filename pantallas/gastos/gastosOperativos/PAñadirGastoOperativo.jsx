@@ -1,3 +1,4 @@
+import { Obligatorio, LeyendaObligatorios } from '../../../src/components/Obligatorio';
 import { esPositivo, fechaMovimiento } from '../../../src/utils/movimientos';
 import { base } from '../../../src/styles/base';
 import { formularios } from '../../../src/styles/formularios';
@@ -197,10 +198,11 @@ export default function PAñadirGastoOperativo({ navigation, route }) {
             showsVerticalScrollIndicator={false}
             keyboardShouldPersistTaps="handled"
             nestedScrollEnabled={true}>
+            <LeyendaObligatorios />
             <View style={styles.card}>
                 <View style={[styles.objeto, { zIndex: 3000 }]}>
                     <View style={styles.fila}>
-                        <Text style={styles.texto}>Clase de gasto</Text>
+                        <Text style={styles.texto}>Clase de gasto<Obligatorio /></Text>
                     </View>
                     <View style={styles.pickerContainer}>
                         <DropDownPicker
@@ -223,7 +225,7 @@ export default function PAñadirGastoOperativo({ navigation, route }) {
 
                 <View style={[styles.objeto, { zIndex: 2000 }]}>
                     <View style={styles.fila}>
-                        <Text style={styles.texto}>Detalle</Text>
+                        <Text style={styles.texto}>Detalle<Obligatorio /></Text>
                     </View>
                     <View style={styles.pickerContainer}>
                         <DropDownPicker
@@ -271,7 +273,7 @@ export default function PAñadirGastoOperativo({ navigation, route }) {
                 <View style={styles.dobleFila}>
                     <View style={styles.objeto}>
                         <View style={styles.fila}>
-                            <Text style={styles.texto}>Unidades</Text>
+                            <Text style={styles.texto}>Unidades<Obligatorio /></Text>
                         </View>
                         <TextInput
                             placeholder='0'
@@ -283,7 +285,7 @@ export default function PAñadirGastoOperativo({ navigation, route }) {
 
                     <View style={styles.objeto}>
                         <View style={styles.fila}>
-                            <Text style={styles.texto}>Importe</Text>
+                            <Text style={styles.texto}>Importe<Obligatorio /></Text>
                         </View>
                         <TextInput
                             placeholder='€ / ud'
@@ -340,7 +342,7 @@ export default function PAñadirGastoOperativo({ navigation, route }) {
 
                 <View style={styles.objeto}>
                     <View style={styles.fila}>
-                        <Text style={styles.texto}>Fecha</Text>
+                        <Text style={styles.texto}>Fecha<Obligatorio /></Text>
                     </View>
                     <TouchableOpacity
                         style={styles.textInput}
@@ -382,7 +384,7 @@ export default function PAñadirGastoOperativo({ navigation, route }) {
             <TouchableOpacity
                 style={styles.buttonGuardar}
                 onPress={guardarGasto}>
-                <Text style={styles.textGuardar}>Guardar producto</Text>
+                <Text style={styles.textGuardar}>Guardar gasto</Text>
             </TouchableOpacity>
 
             <TouchableOpacity

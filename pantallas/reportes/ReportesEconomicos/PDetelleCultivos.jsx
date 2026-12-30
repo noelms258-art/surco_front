@@ -1,3 +1,4 @@
+import SelectorGrafica from '../../../src/components/SelectorGrafica';
 import { base } from '../../../src/styles/base';
 import { listas } from '../../../src/styles/listas';
 import { paleta } from '../../../src/styles/paleta';
@@ -22,52 +23,7 @@ export default function PDetalleCultivos({ route, navigation }) {
             style={styles.container}
             contentContainerStyle={styles.contenido}
             showsVerticalScrollIndicator={false}>
-            <View style={styles.tabs}>
-                <TouchableOpacity
-                    activeOpacity={0.9}
-                    style={[
-                        styles.tab,
-                        tipoGrafica === "beneficio" && styles.tabActivo
-                    ]}
-                    onPress={() => setTipoGrafica("beneficio")}>
-                    <Text style={[
-                        styles.textoTab,
-                        tipoGrafica === "beneficio" && styles.textoTabActivo
-                    ]}>
-                        Beneficio
-                    </Text>
-                </TouchableOpacity>
-
-                <TouchableOpacity
-                    activeOpacity={0.9}
-                    style={[
-                        styles.tab,
-                        tipoGrafica === "rendimiento" && styles.tabActivo
-                    ]}
-                    onPress={() => setTipoGrafica("rendimiento")}>
-                    <Text style={[
-                        styles.textoTab,
-                        tipoGrafica === "rendimiento" && styles.textoTabActivo
-                    ]}>
-                        Rendimiento
-                    </Text>
-                </TouchableOpacity>
-
-                <TouchableOpacity
-                    activeOpacity={0.9}
-                    style={[
-                        styles.tab,
-                        tipoGrafica === "margen" && styles.tabActivo
-                    ]}
-                    onPress={() => setTipoGrafica("margen")}>
-                    <Text style={[
-                        styles.textoTab,
-                        tipoGrafica === "margen" && styles.textoTabActivo
-                    ]}>
-                        Margen
-                    </Text>
-                </TouchableOpacity>
-            </View>
+            <SelectorGrafica valor={tipoGrafica} onChange={setTipoGrafica} />
 
             <View style={styles.cardGrafica}>
 
@@ -183,11 +139,6 @@ export default function PDetalleCultivos({ route, navigation }) {
 const styles = StyleSheet.create({
     container: base.pantalla,
     contenido: reportes.contenido,
-    tabs: reportes.tabs,
-    tab: reportes.tab,
-    tabActivo: reportes.tabActivo,
-    textoTab: reportes.textoTab,
-    textoTabActivo: base.textoTabActivo,
     cardGrafica: reportes.cardGrafica,
     tituloGrafica: reportes.tituloGrafica,
     cabeceraDetalle: reportes.cabeceraDetalle,

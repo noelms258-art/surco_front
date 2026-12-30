@@ -1,5 +1,7 @@
+import { ajustarBarras, alturaBarras } from '../../../src/utils/graficasBarras';
+import { LabelLayout } from 'echarts/features';
 import { graficas } from '../../../src/styles/graficas';
-import { paleta } from '../../../src/styles/paleta';
+import { coloresGrafica } from '../../../src/styles/commonStyles';
 
 import { View, Text, StyleSheet } from 'react-native';
 import { useEffect, useMemo, useRef, useState } from 'react';
@@ -14,12 +16,8 @@ echarts.use([
     SVGRenderer,
     BarChart,
     GridComponent,
+    LabelLayout,
 ]);
-
-const COLOR_BENEFICIO = '#356B3D';
-
-const ALTO_POR_CAMPO = 34;
-const MIN_CAMPOS_VISUALES = 4;
 
 const calcularEje = (datos) => {
     if (!datos.length) {
@@ -88,16 +86,9 @@ function GraficaBarrasBeneficios({
 }) {
     const chartRef = useRef(null);
 
-    const opciones = useMemo(() => ({
+    const opciones = useMemo(() => ajustarBarras(ancho, altura, {
         animation: true,
         animationDuration: 600,
-        grid: {
-            top: 10,
-            bottom: 22,
-            left: 115,
-            right: 45,
-            containLabel: false,
-        },
         xAxis: {
             type: 'value',
             min: minEje,
@@ -106,14 +97,14 @@ function GraficaBarrasBeneficios({
             axisLine: {
                 show: true,
                 lineStyle: {
-                    color: paleta.arena,
+                    color: coloresGrafica.eje,
                 },
             },
             axisTick: {
                 show: false,
             },
             axisLabel: {
-                color: paleta.grisSuave,
+                color: coloresGrafica.etiqueta,
                 fontSize: 10,
                 fontFamily: 'Roboto',
                 formatter: value =>
@@ -134,10 +125,9 @@ function GraficaBarrasBeneficios({
                 show: false,
             },
             axisLabel: {
-                color: paleta.grisOscuro,
+                color: coloresGrafica.etiqueta,
                 fontSize: 10,
                 fontFamily: 'Roboto',
-                width: 105,
                 overflow: 'truncate',
                 margin: 8,
             },
@@ -146,26 +136,18 @@ function GraficaBarrasBeneficios({
             {
                 name: 'Beneficio',
                 type: 'bar',
-                barWidth: 8,
                 data: datos.map(campo => ({
                     value: campo.beneficio,
-                    itemStyle: campo.beneficio < 0 ? { color: '#B84235' } : undefined,
-                    label: {
-                        position:
-                            campo.beneficio < 0
-                                ? 'left'
-                                : 'right',
-                    },
+                    itemStyle: campo.beneficio < 0 ? { color: coloresGrafica.negativo } : undefined,
                 })),
 
                 itemStyle: {
-                    color: COLOR_BENEFICIO,
+                    color: coloresGrafica.positivo,
                 },
 
                 label: {
                     show: true,
-                    distance: 4,
-                    color: '#444444',
+                    color: coloresGrafica.valor,
                     fontSize: 10,
                     fontFamily: 'Roboto',
 
@@ -181,7 +163,7 @@ function GraficaBarrasBeneficios({
                 },
             },
         ],
-    }), [datos, minEje, maxEje]);
+    }), [ancho, altura, datos, minEje, maxEje]);
 
     useEffect(() => {
         if (!chartRef.current || ancho <= 0) return;
@@ -225,12 +207,7 @@ export function GraficaBeneficios({ registros, categoria }) {
         }));
     }, [registros, categoria]);
 
-    const numeroCamposVisuales = Math.max(
-        datosBeneficio.length,
-        MIN_CAMPOS_VISUALES
-    );
-
-    const alturaGrafica = numeroCamposVisuales * ALTO_POR_CAMPO;
+    const alturaGrafica = alturaBarras(anchoGrafica, datosBeneficio.length);
 
     const { minEje, maxEje } = useMemo(
         () => calcularEje(datosBeneficio),

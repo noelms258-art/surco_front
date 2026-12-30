@@ -1,3 +1,4 @@
+import { Obligatorio, LeyendaObligatorios } from '../../../src/components/Obligatorio';
 import { esPositivo, fechaMovimiento } from '../../../src/utils/movimientos';
 import { base } from '../../../src/styles/base';
 import { formularios } from '../../../src/styles/formularios';
@@ -68,7 +69,7 @@ export default function PAñadirIngreso({ navigation, route }) {
                 <View style={styles.dobleFila}>
                     <View style={styles.objeto}>
                         <View style={styles.fila}>
-                            <Text style={styles.texto}>Horas</Text>
+                            <Text style={styles.texto}>Horas<Obligatorio /></Text>
                         </View>
 
                         <TextInput
@@ -82,7 +83,7 @@ export default function PAñadirIngreso({ navigation, route }) {
 
                     <View style={styles.objeto}>
                         <View style={styles.fila}>
-                            <Text style={styles.texto}>Precio/Hora</Text>
+                            <Text style={styles.texto}>Precio/Hora<Obligatorio /></Text>
                         </View>
 
                         <TextInput
@@ -101,7 +102,7 @@ export default function PAñadirIngreso({ navigation, route }) {
             return (
                 <View style={styles.objeto}>
                     <View style={styles.fila}>
-                        <Text style={styles.texto}>Importe</Text>
+                        <Text style={styles.texto}>Importe<Obligatorio /></Text>
                     </View>
 
                     <TextInput
@@ -120,7 +121,7 @@ export default function PAñadirIngreso({ navigation, route }) {
                 <View style={styles.dobleFila}>
                     <View style={styles.objeto}>
                         <View style={styles.fila}>
-                            <Text style={styles.texto}>Kgs</Text>
+                            <Text style={styles.texto}>Kgs<Obligatorio /></Text>
                         </View>
 
                         <TextInput
@@ -134,7 +135,7 @@ export default function PAñadirIngreso({ navigation, route }) {
 
                     <View style={styles.objeto}>
                         <View style={styles.fila}>
-                            <Text style={styles.texto}>Precio/kgs</Text>
+                            <Text style={styles.texto}>Precio/kgs<Obligatorio /></Text>
                         </View>
 
                         <TextInput
@@ -152,7 +153,7 @@ export default function PAñadirIngreso({ navigation, route }) {
         return (
             <View style={styles.objeto}>
                 <View style={styles.fila}>
-                    <Text style={styles.texto}>Importe</Text>
+                    <Text style={styles.texto}>Importe<Obligatorio /></Text>
                 </View>
 
                 <TextInput
@@ -272,10 +273,11 @@ export default function PAñadirIngreso({ navigation, route }) {
             showsVerticalScrollIndicator={false}
             keyboardShouldPersistTaps="handled"
             nestedScrollEnabled={true}>
+            <LeyendaObligatorios />
             <View style={styles.card}>
                 <View style={[styles.objeto, { zIndex: 3000 }]}>
                     <View style={styles.fila}>
-                        <Text style={styles.texto}>Detalle</Text>
+                        <Text style={styles.texto}>Detalle<Obligatorio /></Text>
                     </View>
                     <View style={styles.pickerContainer}>
                         <DropDownPicker
@@ -323,7 +325,7 @@ export default function PAñadirIngreso({ navigation, route }) {
 
                 <View style={[styles.objeto, { zIndex: 2000 }]}>
                     <View style={styles.fila}>
-                        <Text style={styles.texto}>Campos</Text>
+                        <Text style={styles.texto}>Campos{campoHabilitado && <Obligatorio />}</Text>
                     </View>
                     <View style={styles.pickerContainer}>
                         <DropDownPicker
@@ -375,7 +377,7 @@ export default function PAñadirIngreso({ navigation, route }) {
                 {campoHabilitado && selCampo && (
                     <View style={[styles.objeto, { zIndex: 1000 }]}>
                         <View style={styles.fila}>
-                            <Text style={styles.texto}>Cultivo</Text>
+                            <Text style={styles.texto}>Cultivo<Obligatorio /></Text>
                         </View>
                         <View style={styles.pickerContainer}>
                             <DropDownPicker
@@ -395,7 +397,7 @@ export default function PAñadirIngreso({ navigation, route }) {
 
                 <View style={styles.objeto}>
                     <View style={styles.fila}>
-                        <Text style={styles.texto}>Fecha</Text>
+                        <Text style={styles.texto}>Fecha<Obligatorio /></Text>
                     </View>
                     <TouchableOpacity
                         style={styles.textInput}
@@ -421,7 +423,7 @@ export default function PAñadirIngreso({ navigation, route }) {
             <TouchableOpacity
                 style={styles.buttonGuardar}
                 onPress={guardarIngreso}>
-                <Text style={styles.textGuardar}>Guardar producto</Text>
+                <Text style={styles.textGuardar}>Guardar ingreso</Text>
             </TouchableOpacity>
 
             <TouchableOpacity

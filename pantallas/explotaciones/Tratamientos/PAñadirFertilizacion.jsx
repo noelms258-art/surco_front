@@ -1,3 +1,5 @@
+import { SistemaRiego } from './PCamposFertilizacion';
+import { Obligatorio, LeyendaObligatorios } from '../../../src/components/Obligatorio';
 import { useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, Pressable, ScrollView, Text, View } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
@@ -24,7 +26,7 @@ export default function PAñadirFertilizacion({ route, navigation }) {
     const { codCampo, nomCampo, pendientes, posicion, desdeRiego, fertilizacion, aguaVinculada } = route.params;
     const previo = desdeRiego ? fertilizacion : pendientes[posicion]?.form;
     const [datos, setDatos] = useState(null);
-    const [form, setForm] = useState(null);
+    const [borrador, setForm] = useState(null);
     const [fallo, setFallo] = useState(false);
     const [intento, reintentar] = useState(0);
     const [indice, editar] = useState(null);
@@ -58,6 +60,8 @@ export default function PAñadirFertilizacion({ route, navigation }) {
     </Pressable>;
     if (!datos) return <ActivityIndicator style={base.flexible} color={p.primario} />;
 
+    const form = datos.codSistemaRiego && conAgua(borrador)
+        ? { ...borrador, sistema: datos.codSistemaRiego } : borrador;
     const { inicio, fin, areas, productos, metodo } = form;
     const total = superficie(areas);
     const esVerde = verde(form);
@@ -105,6 +109,7 @@ export default function PAñadirFertilizacion({ route, navigation }) {
     return <ScrollView style={base.pantallaConMargen} contentContainerStyle={[base.contenido, s.bloque]}
         nestedScrollEnabled keyboardShouldPersistTaps="handled" {...fuera}>
         <Text style={s.titulo}>{nomCampo || 'Fertilización'}</Text>
+        <LeyendaObligatorios />
         {desdeRiego ? <Text style={f.etiquetaCampo}>Datos del riego · {inicio} – {fin} · {decimal(total)} ha · {desdeRiego.agua} {desdeRiego.unidad}</Text> : <>
         <View style={s.fila}>
             <Fecha titulo="Fecha de inicio" valor={inicio} cambiar={d => cambiar({ inicio: d, fin: fin === inicio || fin < d ? d : fin })} />
@@ -114,24 +119,24 @@ export default function PAñadirFertilizacion({ route, navigation }) {
             titulo="Superficie abonada por cultivo" resumen="Total abonado" />
         </>}
         <View style={s.tarjeta}>
-            <Eleccion titulo="¿Realizas una gestión sostenible de los insumos?" valor={form.gestion} cambiar={gestion => cambiar({ gestion })} />
-            <Eleccion titulo="¿Declaras buenas prácticas?" valor={form.declara}
+            <Eleccion obligatorio titulo="¿Realizas una gestión sostenible de los insumos?" valor={form.gestion} cambiar={gestion => cambiar({ gestion })} />
+            <Eleccion obligatorio titulo="¿Declaras buenas prácticas?" valor={form.declara}
                 cambiar={declara => cambiar({ declara, practicas: declara ? form.practicas : [] })} />
-            {form.declara && <Selector titulo="Buenas prácticas" multiple control={picker('practicas')}
+            {form.declara && <Selector obligatorio titulo="Buenas prácticas" multiple control={picker('practicas')}
                 opciones={items(datos.buenasPracticas,'BuenaPractica').filter(x => x.value !== '0' && (!desdeRiego || x.value !== '20'))}
                 valor={form.practicas} cambiar={practicas => cambiar({ practicas })} />}
         </View>
         {esVerde ? <Text style={f.etiquetaCampo}>Abonado en verde. Se guardará sin productos ni datos de aplicación.</Text> : <>
-            <Selector titulo="Tipo de fertilización" control={picker('tipo')} opciones={items(datos.tipos,'TipoFertilizacion')}
+            <Selector obligatorio titulo="Tipo de fertilización" control={picker('tipo')} opciones={items(datos.tipos,'TipoFertilizacion')}
                 valor={form.tipo} cambiar={tipo => cambiar({ tipo })} />
-            {!desdeRiego && <Eleccion titulo="¿Es fertirrigación?" valor={Boolean(fertirriego)}
+            {!desdeRiego && <Eleccion obligatorio titulo="¿Es fertirrigación?" valor={Boolean(fertirriego)}
                 cambiar={v => {
                     if (v !== Boolean(fertirriego)) cambiar({ ...sinAgua, metodo: null, vincularRiego: v, riegoConfirmado: false });
                 }} />}
-            <Selector titulo="Método de aplicación" control={picker('metodo')} opciones={metodos}
+            <Selector obligatorio titulo="Método de aplicación" control={picker('metodo')} opciones={metodos}
                 valor={metodo} cambiar={m => cambiar({ metodo: m })} />
             <View style={s.tarjeta}>
-                <Text style={f.etiquetaCampo}>Productos aplicados ({productos.length})</Text>
+                <Text style={f.etiquetaCampo}>Productos aplicados ({productos.length})<Obligatorio /></Text>
                 {productos.map((item, i) => {
                     const compra = datos.compras.find(c => c.codGasto === item.codGasto);
                     return <View key={item.codGasto}>
@@ -154,7 +159,7 @@ export default function PAñadirFertilizacion({ route, navigation }) {
                     : <Text style={f.textoInfo}>{productos.length ? 'No quedan más compras disponibles.' : 'No tienes compras de fertilizantes con stock disponible.'}</Text>}
             </View>
             <Entrada titulo="Código REGFER de la empresa de servicios (si procede)" valor={form.regfer} cambiar={regfer => cambiar({ regfer })} />
-            {!fertirriego && <Eleccion titulo="¿Es de regadío?" valor={form.regadio} cambiar={regadio => cambiar({ regadio })} />}
+            {!fertirriego && <Eleccion obligatorio titulo="¿Es de regadío?" valor={form.regadio} cambiar={regadio => cambiar({ regadio })} />}
             {fertirriego && !desdeRiego && <View style={s.tarjeta}>
                 {!!form.sistema && <Text style={f.textoInfo}>{form.agua} {form.unidad} · {decimal(total)} ha</Text>}
                 <Pressable style={[f.entrada, s.activo]} onPress={() => {
@@ -167,12 +172,12 @@ export default function PAñadirFertilizacion({ route, navigation }) {
             </View>}
             {!fertirriego && conAgua(form) && <View style={s.tarjeta}>
                 <Text style={f.etiquetaCampo}>Agua de riego</Text>
-                <Selector titulo="Sistema de riego" control={picker('sistema')} opciones={items(datos.sistemas,'SistemaRiego')}
-                    valor={form.sistema} cambiar={sistema => cambiar({ sistema })} />
-                <Entrada titulo="Volumen de agua" numerica valor={form.agua} cambiar={agua => cambiar({ agua })} />
-                <Eleccion titulo="Unidad" opciones={[['m³','m³'],['L','L']]} valor={form.unidad} cambiar={unidad => cambiar({ unidad })} />
-                <Entrada titulo="Nitrógeno nítrico (mg/L)" numerica valor={form.nitrico} cambiar={nitrico => cambiar({ nitrico })} />
-                <Entrada titulo="P₂O₅ soluble (mg/L)" numerica valor={form.fosforo} cambiar={fosforo => cambiar({ fosforo })} />
+                <SistemaRiego datos={datos} control={picker('sistema')} valor={form.sistema}
+                cambiar={sistema => cambiar({ sistema })} />
+                <Entrada obligatorio titulo="Volumen de agua" numerica valor={form.agua} cambiar={agua => cambiar({ agua })} />
+                <Eleccion obligatorio titulo="Unidad" opciones={[['m³','m³'],['L','L']]} valor={form.unidad} cambiar={unidad => cambiar({ unidad })} />
+                <Entrada obligatorio titulo="Nitrógeno nítrico (mg/L)" numerica valor={form.nitrico} cambiar={nitrico => cambiar({ nitrico })} />
+                <Entrada obligatorio titulo="P₂O₅ soluble (mg/L)" numerica valor={form.fosforo} cambiar={fosforo => cambiar({ fosforo })} />
             </View>}
         </>}
         {indice !== null && <PProductoFertilizacion datos={datos} total={total} productos={productos} indice={indice}

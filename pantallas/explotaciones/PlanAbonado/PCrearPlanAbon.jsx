@@ -1,3 +1,4 @@
+import { Obligatorio, LeyendaObligatorios } from '../../../src/components/Obligatorio';
 import { cantidadProductoValida } from '../../../src/utils/planAbonado';
 import { base } from '../../../src/styles/base';
 import { formularios } from '../../../src/styles/formularios';
@@ -346,7 +347,8 @@ export default function PCrearPlanAbon({ navigation, route }) {
           <View style={styles.modalContent}>
             <Text style={styles.modalTitulo}>Agregar producto</Text>
 
-            <Text style={styles.label}>Clase de producto</Text>
+            <LeyendaObligatorios />
+            <Text style={styles.label}>Clase de producto<Obligatorio /></Text>
             <View style={[styles.pickerContainer, { zIndex: 3000 }]}>
               <DropDownPicker
                 open={openProd}
@@ -369,7 +371,7 @@ export default function PCrearPlanAbon({ navigation, route }) {
             </View>
 
             <View style={planAbonado.campoModal}>
-              <Text style={styles.label}>Cantidad utilizada</Text>
+              <Text style={styles.label}>Cantidad utilizada<Obligatorio /></Text>
               <TextInput
                 style={styles.input}
                 value={cantidad}

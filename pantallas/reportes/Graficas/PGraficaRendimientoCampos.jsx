@@ -1,5 +1,7 @@
+import { ajustarBarras, alturaBarras } from '../../../src/utils/graficasBarras';
+import { LabelLayout } from 'echarts/features';
 import { graficas } from '../../../src/styles/graficas';
-import { paleta } from '../../../src/styles/paleta';
+import { coloresGrafica } from '../../../src/styles/commonStyles';
 import { View, Text, StyleSheet } from 'react-native';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useFonts } from 'expo-font';
@@ -9,11 +11,8 @@ import * as echarts from 'echarts/core';
 import { BarChart } from 'echarts/charts';
 import { GridComponent } from 'echarts/components';
 
-echarts.use([SVGRenderer, BarChart, GridComponent]);
+echarts.use([SVGRenderer, BarChart, GridComponent, LabelLayout]);
 
-const COLOR_RENDIMIENTO = '#356B3D';
-const ALTO_POR_CAMPO = 34;
-const MIN_CAMPOS_VISUALES = 4;
 const CAMPOS_VACIOS = [];
 
 const formatearNumero = (valor) =>
@@ -63,17 +62,10 @@ const calcularEje = (datos) => {
 
 function GraficaBarrasRendimiento({ datos, ancho, altura, minEje, maxEje }) {
     const chartRef = useRef(null);
-    const opciones = useMemo(() => ({
+    const opciones = useMemo(() => ajustarBarras(ancho, altura, {
         animation: true,
         animationDuration: 600,
 
-        grid: {
-            top: 10,
-            bottom: 24,
-            left: 115,
-            right: 50,
-            containLabel: false,
-        },
         xAxis: {
             type: 'value',
             min: minEje,
@@ -81,11 +73,11 @@ function GraficaBarrasRendimiento({ datos, ancho, altura, minEje, maxEje }) {
             splitNumber: 2,
             axisLine: {
                 show: true,
-                lineStyle: { color: paleta.arena },
+                lineStyle: { color: coloresGrafica.eje },
             },
             axisTick: { show: false },
             axisLabel: {
-                color: paleta.grisSuave,
+                color: coloresGrafica.etiqueta,
                 fontSize: 10,
                 fontFamily: 'Roboto',
                 formatter: valor => formatearNumero(valor),
@@ -99,10 +91,9 @@ function GraficaBarrasRendimiento({ datos, ancho, altura, minEje, maxEje }) {
             axisLine: { show: false },
             axisTick: { show: false },
             axisLabel: {
-                color: paleta.grisOscuro,
+                color: coloresGrafica.etiqueta,
                 fontSize: 10,
                 fontFamily: 'Roboto',
-                width: 105,
                 overflow: 'truncate',
                 margin: 8,
             },
@@ -111,19 +102,14 @@ function GraficaBarrasRendimiento({ datos, ancho, altura, minEje, maxEje }) {
             {
                 name: 'Rendimiento',
                 type: 'bar',
-                barWidth: 8,
                 data: datos.map(campo => ({
                     value: campo.rendimiento,
-                    itemStyle: campo.rendimiento < 0 ? { color: '#B84235' } : undefined,
-                    label: {
-                        position: campo.rendimiento < 0 ? 'left' : 'right',
-                    },
+                    itemStyle: campo.rendimiento < 0 ? { color: coloresGrafica.negativo } : undefined,
                 })),
-                itemStyle: { color: COLOR_RENDIMIENTO },
+                itemStyle: { color: coloresGrafica.positivo },
                 label: {
                     show: true,
-                    distance: 4,
-                    color: paleta.grisOscuro,
+                    color: coloresGrafica.valor,
                     fontSize: 10,
                     fontFamily: 'Roboto',
                     formatter: params => {
@@ -135,7 +121,7 @@ function GraficaBarrasRendimiento({ datos, ancho, altura, minEje, maxEje }) {
                 },
             },
         ],
-    }), [datos, minEje, maxEje]);
+    }), [ancho, altura, datos, minEje, maxEje]);
 
     useEffect(() => {
         if (!chartRef.current || ancho <= 0) return;
@@ -184,11 +170,7 @@ export function GraficaRendimiento({ registros, categoria }) {
         };
     }), [registros, categoria]);
 
-    const numeroCamposVisuales = Math.max(
-        datosRendimiento.length,
-        MIN_CAMPOS_VISUALES
-    );
-    const alturaGrafica = numeroCamposVisuales * ALTO_POR_CAMPO;
+    const alturaGrafica = alturaBarras(anchoGrafica, datosRendimiento.length);
     const { minEje, maxEje } = useMemo(
         () => calcularEje(datosRendimiento),
         [datosRendimiento]

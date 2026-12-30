@@ -1,3 +1,4 @@
+import { Obligatorio, LeyendaObligatorios } from '../../../src/components/Obligatorio';
 import { esPositivo, fechaMovimiento } from '../../../src/utils/movimientos';
 import { base } from '../../../src/styles/base';
 import { formularios } from '../../../src/styles/formularios';
@@ -196,11 +197,12 @@ export default function PAñadirTarea({ navigation, route }) {
             keyboardShouldPersistTaps="handled"
             nestedScrollEnabled={true}>
 
+            <LeyendaObligatorios />
             <View style={styles.card}>
 
                 <View style={[styles.objeto, { zIndex: 3000 }]}>
                     <View style={styles.fila}>
-                        <Text style={styles.texto}>Tercero</Text>
+                        <Text style={styles.texto}>Tercero<Obligatorio /></Text>
                     </View>
 
                     <View style={styles.pickerContainer}>
@@ -248,7 +250,7 @@ export default function PAñadirTarea({ navigation, route }) {
 
                 <View style={[styles.objeto, { zIndex: 2000 }]}>
                     <View style={styles.fila}>
-                        <Text style={styles.texto}>Tarea realizada</Text>
+                        <Text style={styles.texto}>Tarea realizada<Obligatorio /></Text>
                     </View>
                     <View style={styles.pickerContainer}>
                         <DropDownPicker
@@ -295,7 +297,7 @@ export default function PAñadirTarea({ navigation, route }) {
 
                 <View style={[styles.objeto, { zIndex: 1000 }]}>
                     <View style={styles.fila}>
-                        <Text style={styles.texto}>Activos</Text>
+                        <Text style={styles.texto}>Activos{!!usoActivo && <Obligatorio />}</Text>
                     </View>
 
 
@@ -346,7 +348,7 @@ export default function PAñadirTarea({ navigation, route }) {
 
                 <View style={styles.objeto}>
                     <View style={styles.fila}>
-                        <Text style={styles.texto}>Horas dedicadas</Text>
+                        <Text style={styles.texto}>Horas dedicadas<Obligatorio /></Text>
                     </View>
                     <TextInput
                         placeholder='Indique el numero de horas'
@@ -358,7 +360,7 @@ export default function PAñadirTarea({ navigation, route }) {
 
                 <View style={styles.objeto}>
                     <View style={styles.fila}>
-                        <Text style={styles.texto}>Fecha</Text>
+                        <Text style={styles.texto}>Fecha<Obligatorio /></Text>
                     </View>
                     <TouchableOpacity
                         style={styles.textInput}

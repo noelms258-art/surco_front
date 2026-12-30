@@ -1,5 +1,7 @@
+import { ajustarBarras, alturaBarras } from '../../../src/utils/graficasBarras';
+import { LabelLayout } from 'echarts/features';
 import { graficas } from '../../../src/styles/graficas';
-import { paleta } from '../../../src/styles/paleta';
+import { coloresGrafica } from '../../../src/styles/commonStyles';
 import { View, Text, StyleSheet } from 'react-native';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import SvgChart, { SVGRenderer } from '@wuba/react-native-echarts/svgChart';
@@ -7,11 +9,7 @@ import * as echarts from 'echarts/core';
 import { BarChart } from 'echarts/charts';
 import { GridComponent } from 'echarts/components';
 
-echarts.use([SVGRenderer, BarChart, GridComponent]);
-
-const ALTO_POR_CAMPO = 34;
-const MIN_CAMPOS_VISUALES = 4;
-const COLOR_MARGEN = '#356B3D';
+echarts.use([SVGRenderer, BarChart, GridComponent, LabelLayout]);
 
 const calcularEje = (datos) => {
     if (!datos.length) {
@@ -54,16 +52,9 @@ const calcularEje = (datos) => {
 
 function GraficaBarrasMargen({ datos, ancho, altura, minEje, maxEje }) {
     const chartRef = useRef(null);
-    const opciones = useMemo(() => ({
+    const opciones = useMemo(() => ajustarBarras(ancho, altura, {
         animation: true,
         animationDuration: 600,
-        grid: {
-            top: 10,
-            bottom: 20,
-            left: 115,
-            right: 45,
-            containLabel: false,
-        },
         xAxis: {
             type: 'value',
             min: minEje,
@@ -72,11 +63,11 @@ function GraficaBarrasMargen({ datos, ancho, altura, minEje, maxEje }) {
             axisLine: {
                 show: true,
                 onZero: true,
-                lineStyle: { color: paleta.arena },
+                lineStyle: { color: coloresGrafica.eje },
             },
             axisTick: { show: false },
             axisLabel: {
-                color: paleta.grisSuave,
+                color: coloresGrafica.etiqueta,
                 fontSize: 10,
                 formatter: value => String(Math.round(Number(value))),
             },
@@ -89,9 +80,8 @@ function GraficaBarrasMargen({ datos, ancho, altura, minEje, maxEje }) {
             axisLine: { show: false },
             axisTick: { show: false },
             axisLabel: {
-                color: paleta.grisOscuro,
+                color: coloresGrafica.etiqueta,
                 fontSize: 10,
-                width: 105,
                 overflow: 'truncate',
                 margin: 8,
             },
@@ -100,20 +90,14 @@ function GraficaBarrasMargen({ datos, ancho, altura, minEje, maxEje }) {
             {
                 name: 'Margen',
                 type: 'bar',
-                barWidth: 8,
-                barCategoryGap: '35%',
                 data: datos.map(campo => ({
                     value: campo.margen,
-                    itemStyle: campo.margen < 0 ? { color: '#B84235' } : undefined,
-                    label: {
-                        position: campo.margen < 0 ? 'left' : 'right',
-                    },
+                    itemStyle: campo.margen < 0 ? { color: coloresGrafica.negativo } : undefined,
                 })),
-                itemStyle: { color: COLOR_MARGEN },
+                itemStyle: { color: coloresGrafica.positivo },
                 label: {
                     show: true,
-                    distance: 4,
-                    color: paleta.grisOscuro,
+                    color: coloresGrafica.valor,
                     fontSize: 10,
                     formatter: params => {
                         const valor = Number(params.value);
@@ -125,7 +109,7 @@ function GraficaBarrasMargen({ datos, ancho, altura, minEje, maxEje }) {
                 },
             },
         ],
-    }), [datos, minEje, maxEje]);
+    }), [ancho, altura, datos, minEje, maxEje]);
 
     useEffect(() => {
         if (!chartRef.current || ancho <= 0) return;
@@ -166,11 +150,7 @@ export function GraficaMargen({ registros, categoria }) {
         return { nombre, margen };
     }), [registros, categoria]);
 
-    const numeroCamposVisuales = Math.max(
-        datosMargen.length,
-        MIN_CAMPOS_VISUALES
-    );
-    const alturaGrafica = numeroCamposVisuales * ALTO_POR_CAMPO;
+    const alturaGrafica = alturaBarras(anchoGrafica, datosMargen.length);
 
     const { minEje, maxEje } = useMemo(
         () => calcularEje(datosMargen),

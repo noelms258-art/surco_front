@@ -1,3 +1,4 @@
+import { Obligatorio, LeyendaObligatorios } from '../../../src/components/Obligatorio';
 import { base } from '../../../src/styles/base';
 import { formularios } from '../../../src/styles/formularios';
 import { listas } from '../../../src/styles/listas';
@@ -30,10 +31,11 @@ export default function PModificarExplotacion({ navigation, route }) {
         <ScrollView style={styles.container}
             contentContainerStyle={styles.content}
             showsVerticalScrollIndicator={false}>
+            <LeyendaObligatorios />
             <View style={styles.card}>
                 <View style={styles.objeto}>
                     <View style={styles.fila}>
-                        <Text style={styles.texto}>Nombre campo</Text>
+                        <Text style={styles.texto}>Nombre campo<Obligatorio /></Text>
                     </View>
 
                     <TextInput
@@ -52,7 +54,7 @@ export default function PModificarExplotacion({ navigation, route }) {
 
                 <View style={styles.objeto}>
                     <View style={styles.fila}>
-                        <Text style={styles.texto}>Cultivos</Text>
+                        <Text style={styles.texto}>Cultivos<Obligatorio /></Text>
                     </View>
 
                     <View style={styles.cultivosContainer}>
@@ -112,7 +114,7 @@ export default function PModificarExplotacion({ navigation, route }) {
 
                     <View style={styles.objeto}>
                         <View style={styles.fila}>
-                            <Text style={styles.texto}>Coste alquiler</Text>
+                            <Text style={styles.texto}>Coste alquiler{campo?.alquilado && <Obligatorio />}</Text>
                         </View>
 
                         <TextInput

@@ -1,3 +1,4 @@
+import { Obligatorio, LeyendaObligatorios } from '../../../src/components/Obligatorio';
 import { base } from '../../../src/styles/base';
 import { formularios } from '../../../src/styles/formularios';
 import { paleta } from '../../../src/styles/paleta';
@@ -29,7 +30,7 @@ function Fecha({ titulo, valor, cambiar }) {
     const [abierto, abrir] = useState(false);
     const fecha = new Date(valor + 'T12:00:00');
     return <View style={styles.objeto}>
-        <Text style={styles.texto}>{titulo}</Text>
+        <Text style={styles.texto}>{titulo}<Obligatorio /></Text>
         {Platform.OS === 'web'
             ? <input type="date" value={valor} onChange={e => e.target.value && cambiar(e.target.value)} />
             : <TouchableOpacity style={styles.textInput} onPress={() => abrir(true)}>
@@ -295,11 +296,12 @@ export default function PAñadirTratamientos({ navigation, route }) {
             keyboardShouldPersistTaps="handled"
             nestedScrollEnabled={true}>
 
+            <LeyendaObligatorios />
             {errorCarga ? <Text style={styles.aviso}>{errorCarga}</Text> : null}
             <View style={styles.card}>
                 <View style={styles.objeto}>
                     <View style={styles.fila}>
-                        <Text style={styles.texto}>Producto y compra</Text>
+                        <Text style={styles.texto}>Producto y compra<Obligatorio /></Text>
                         <Pressable style={styles.infoIcon} onPress={() => setVisible(true)}>
                             <Text style={styles.infoText}>i</Text>
                         </Pressable>
@@ -355,7 +357,7 @@ export default function PAñadirTratamientos({ navigation, route }) {
 
                 <View style={styles.objeto}>
                     <View style={styles.fila}>
-                        <Text style={styles.texto}>Tipo de problema</Text>
+                        <Text style={styles.texto}>Tipo de problema<Obligatorio /></Text>
                     </View>
                     <View style={styles.pickerContainer}>
                         <DropDownPicker
@@ -382,7 +384,7 @@ export default function PAñadirTratamientos({ navigation, route }) {
 
                 <View style={styles.objeto}>
                     <View style={styles.fila}>
-                        <Text style={styles.texto}>Problema</Text>
+                        <Text style={styles.texto}>Problema<Obligatorio /></Text>
                     </View>
                     <View style={styles.pickerContainer}>
                         <DropDownPicker
@@ -415,7 +417,7 @@ export default function PAñadirTratamientos({ navigation, route }) {
 
                 <View style={styles.objeto}>
                     <View style={styles.fila}>
-                        <Text style={styles.texto}>Justificación</Text>
+                        <Text style={styles.texto}>Justificación<Obligatorio /></Text>
                     </View>
                     <DropDownPicker open={openMotivo} setOpen={setOpenMotivo}
                         value={motivo} setValue={setMotivo} items={motivos}
@@ -429,7 +431,7 @@ export default function PAñadirTratamientos({ navigation, route }) {
                 </View>
                 <View style={styles.objeto}>
                     <View style={styles.fila}>
-                        <Text style={styles.texto}>Eficacia del tratamiento</Text>
+                        <Text style={styles.texto}>Eficacia del tratamiento<Obligatorio /></Text>
                     </View>
                     <View style={styles.pickerContainer}>
                         <DropDownPicker
@@ -457,7 +459,7 @@ export default function PAñadirTratamientos({ navigation, route }) {
 
                 <View style={styles.objeto}>
                     <View style={styles.fila}>
-                        <Text style={styles.texto}>Aplicación</Text>
+                        <Text style={styles.texto}>Aplicación<Obligatorio /></Text>
                     </View>
                     <View style={styles.fila}>
                         {[true, false].map(v => <Pressable key={String(v)}
@@ -470,7 +472,7 @@ export default function PAñadirTratamientos({ navigation, route }) {
                 </View>
                 {!manual && <View style={styles.objeto}>
                     <View style={styles.fila}>
-                        <Text style={styles.texto}>Activo</Text>
+                        <Text style={styles.texto}>Activo<Obligatorio /></Text>
                     </View>
                     <View style={styles.pickerContainer}>
                         <DropDownPicker
@@ -502,7 +504,7 @@ export default function PAñadirTratamientos({ navigation, route }) {
                 </View>}
                 <View style={styles.objeto}>
                     <View style={styles.fila}>
-                        <Text style={styles.texto}>Cantidad utilizada</Text>
+                        <Text style={styles.texto}>Cantidad utilizada<Obligatorio /></Text>
                         {selProd && <Text style={styles.unidad}>Disponible: {mostrarSaldo(selProd)}</Text>}
                     </View>
                     <View style={styles.inputContainer}>
@@ -518,7 +520,7 @@ export default function PAñadirTratamientos({ navigation, route }) {
 
                 <View style={styles.objeto}>
                     <View style={styles.fila}>
-                        <Text style={styles.texto}>Superficie tratada por cultivo (ha)</Text>
+                        <Text style={styles.texto}>Superficie tratada por cultivo (ha)<Obligatorio /></Text>
                     </View>
                     <Text style={styles.textoInfo}>Deja en blanco los cultivos sin tratar.</Text>
                     {cultivos.map(c => <View key={c.codFruta} style={styles.inputContainer}>

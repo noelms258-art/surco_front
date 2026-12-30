@@ -16,9 +16,10 @@ import { useRegistro } from '../../../src/utils/RegistroContext';
 
 
 
-export default function PRegistroTerceros({ navigation, route }) {
+export default function PRegistroTerceros({ navigation, route, datos }) {
 
-    const { datosRegistro, actualizarRegistro } = useRegistro();
+    const consulta = datos !== undefined;
+    const { actualizarRegistro } = useRegistro();
 
     const [terceros, setTerceros] = useState([]);
 
@@ -55,6 +56,7 @@ export default function PRegistroTerceros({ navigation, route }) {
     };
     
     useEffect(() => {
+        if (consulta) return;
 
         if (
             terceros.length === 0 &&
@@ -67,6 +69,7 @@ export default function PRegistroTerceros({ navigation, route }) {
         }
 
     }, [
+        consulta,
         terceros.length,
         route.params?.tercero,
         navigation
@@ -74,15 +77,18 @@ export default function PRegistroTerceros({ navigation, route }) {
 
     return (
         <ScrollView
-            style={styles.container}
+            style={consulta && datos.length ? base.pantalla : styles.container}
             contentContainerStyle={styles.content}
             showsVerticalScrollIndicator={false}>
-            {terceros.map((tercero, index) => (
+            {consulta && datos.length === 0 && <Text>No hay terceros registrados.</Text>}
+            {(consulta ? datos : terceros).map((tercero, index) => (
                 <TouchableOpacity
-                    key={`${tercero.nomCampo}-${index}`}
-                    style={styles.card}
-                    onPress={() =>
-                        navigation.navigate(
+                    key={tercero.codTercero ?? index}
+                    style={consulta ? [listas.botonMenu, listas.contenidoDatos] : styles.card}
+                    accessibilityRole="button"
+                    onPress={() => consulta
+                        ? navigation.navigate('Datos tercero', { tercero })
+                        : navigation.navigate(
                             'Añadir tercero',
                             {
                                 tercero: tercero,
@@ -90,38 +96,57 @@ export default function PRegistroTerceros({ navigation, route }) {
                                 onUpdate: updateTerceros,
                                 primeraEntrada: false
                             })}>
-                    <Text style={styles.textCard}>{tercero.nomTercero}</Text>
+                    {consulta ? (
+                        <>
+                            <View style={listas.fila}>
+                                <Text style={listas.textoTarjetaCampo}>
+                                    {[tercero.nomTercero, tercero.apellTercero].filter(Boolean).join(' ') || 'Tercero'}
+                                </Text>
+                                <Ionicons name="chevron-forward" size={20} color={paleta.gris} />
+                            </View>
+                            <Text style={listas.detalleDatos}>{tercero.dniTercero}</Text>
+                            <Text style={listas.detalleDatos}>{tercero.correoTercero}</Text>
+                            {tercero.asalariado ? <>
+                                <Text style={listas.detalleDatos}>Salario anual: {tercero.salario ? tercero.salario + ' €' : 'Sin indicar'}</Text>
+                                <Text style={listas.detalleDatos}>Horas al mes: {tercero.horario || 'Sin indicar'}</Text>
+                            </> : <Text style={listas.detalleDatos}>No asalariado</Text>}
+                        </>
+                    ) : <Text style={styles.textCard}>{tercero.nomTercero}</Text>}
                 </TouchableOpacity>
             ))}
 
-            <View style={styles.addIcono}>
-                <TouchableOpacity
-                    style={styles.icon}
-                    activeOpacity={0.7}
-                    onPress={() =>
-                        navigation.navigate(
-                            'Añadir tercero',
-                            {
-                                onAdd: addTerceros,
-                                primeraEntrada: false
-                            })}>
-                    <Ionicons
-                        name="add"
-                        size={25}
-                        color={paleta.iconoNuevo} />
-                </TouchableOpacity>
+            {!consulta && (
+                <>
+                    <View style={styles.addIcono}>
+                        <TouchableOpacity
+                            style={styles.icon}
+                            activeOpacity={0.7}
+                            onPress={() =>
+                                navigation.navigate(
+                                    'Añadir tercero',
+                                    {
+                                        onAdd: addTerceros,
+                                        primeraEntrada: false
+                                    })}>
+                            <Ionicons
+                                name="add"
+                                size={25}
+                                color={paleta.iconoNuevo} />
+                        </TouchableOpacity>
 
 
-                <Text style={styles.textNvProd}>Introducir un nuevo tercero</Text>
+                        <Text style={styles.textNvProd}>Introducir un nuevo tercero</Text>
 
-            </View>
+                    </View>
 
-            <TouchableOpacity
-                onPress={guardar}
-                style={styles.buttonGuardar}
-                activeOpacity={0.8}>
-                <Text style={styles.textGuardar}> Siguiente </Text>
-            </TouchableOpacity>
+                    <TouchableOpacity
+                        onPress={guardar}
+                        style={styles.buttonGuardar}
+                        activeOpacity={0.8}>
+                        <Text style={styles.textGuardar}> Siguiente </Text>
+                    </TouchableOpacity>
+                </>
+            )}
 
             <Toast />
 

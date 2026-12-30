@@ -1,7 +1,9 @@
+import { ajustarBarras, alturaBarras } from '../../../src/utils/graficasBarras';
+import { LabelLayout } from 'echarts/features';
 import { base } from '../../../src/styles/base';
 import { desglose } from '../../../src/styles/desglose';
 import { graficas } from '../../../src/styles/graficas';
-import { paleta } from '../../../src/styles/paleta';
+import { coloresGrafica } from '../../../src/styles/commonStyles';
 import { View, Text, StyleSheet, TouchableOpacity,} from 'react-native';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigation } from '@react-navigation/native';
@@ -15,13 +17,8 @@ echarts.use([
     SVGRenderer,
     BarChart,
     GridComponent,
+    LabelLayout,
 ]);
-
-const MIN_CAMPOS_VISUALES = 5;
-const ALTO_POR_CAMPO = 34;
-
-const COLOR_INGRESOS = '#356B3D';
-const COLOR_GASTOS = '#C39A69';
 
 const calcularEje = (datos) => {
     if (!datos.length) {
@@ -82,17 +79,9 @@ function GraficaBarrasCampos({
 }) {
     const chartRef = useRef(null);
 
-    const opciones = useMemo(() => ({
+    const opciones = useMemo(() => ajustarBarras(ancho, altura, {
         animation: true,
         animationDuration: 600,
-
-        grid: {
-            top: 10,
-            bottom: 25,
-            left: 115,
-            right: 32,
-            containLabel: false,
-        },
 
         xAxis: {
             type: 'value',
@@ -103,7 +92,7 @@ function GraficaBarrasCampos({
             axisLine: {
                 show: true,
                 lineStyle: {
-                    color: paleta.arena,
+                    color: coloresGrafica.eje,
                 },
             },
 
@@ -112,7 +101,7 @@ function GraficaBarrasCampos({
             },
 
             axisLabel: {
-                color: paleta.grisSuave,
+                color: coloresGrafica.etiqueta,
                 fontSize: 10,
                 formatter: value => {
                     return String(Math.round(value));
@@ -137,9 +126,8 @@ function GraficaBarrasCampos({
                 show: false,
             },
             axisLabel: {
-                color: paleta.grisOscuro,
+                color: coloresGrafica.etiqueta,
                 fontSize: 10,
-                width: 105,
                 overflow: 'truncate',
                 margin: 8,
             },
@@ -149,17 +137,12 @@ function GraficaBarrasCampos({
                 name: 'Ingresos',
                 type: 'bar',
                 data: datos.map(campo => campo.ingresos),
-                barWidth: 8,
-                barGap: '15%',
-                barCategoryGap: '35%',
                 itemStyle: {
-                    color: COLOR_INGRESOS,
+                    color: coloresGrafica.ingresos,
                 },
                 label: {
                     show: true,
-                    position: 'right',
-                    distance: 3,
-                    color: paleta.grisOscuro,
+                    color: coloresGrafica.valor,
                     fontSize: 9,
                     formatter: params => params.value > 0 ? String(Number(params.value.toFixed(1))) : '',
                 },
@@ -168,21 +151,18 @@ function GraficaBarrasCampos({
                 name: 'Gastos',
                 type: 'bar',
                 data: datos.map(campo => campo.gastos),
-                barWidth: 8,
                 itemStyle: {
-                    color: COLOR_GASTOS,
+                    color: coloresGrafica.gastos,
                 },
                 label: {
                     show: true,
-                    position: 'right',
-                    distance: 3,
-                    color: paleta.grisOscuro,
+                    color: coloresGrafica.valor,
                     fontSize: 9,
                     formatter: params => params.value > 0 ? String(Number(params.value.toFixed(1))): '',
                 },
             },
         ],
-    }), [datos, maxEje]);
+    }), [ancho, altura, datos, maxEje]);
 
     useEffect(() => {
         if (!chartRef.current || ancho <= 0) return;
@@ -209,12 +189,7 @@ export default function PGraficaCampos({ anioCierre }) {
     const [graficaCampos, setGraficaCampos] = useState([]);
     const [anchoGrafica, setAnchoGrafica] = useState(0);
 
-    const numeroCamposVisuales = Math.max(
-        graficaCampos.length,
-        MIN_CAMPOS_VISUALES
-    );
-
-    const alturaGrafica = numeroCamposVisuales * ALTO_POR_CAMPO;
+    const alturaGrafica = alturaBarras(anchoGrafica, graficaCampos.length, true);
 
     const obtenerGraficaCampos = async () => {
         try {
@@ -271,7 +246,7 @@ export default function PGraficaCampos({ anioCierre }) {
                                         styles.cuadroLeyenda,
                                         {
                                             backgroundColor:
-                                                COLOR_INGRESOS,
+                                                coloresGrafica.ingresos,
                                         },
                                     ]}/>
                                 <Text style={styles.textoLeyenda}>Ingresos</Text>
@@ -283,7 +258,7 @@ export default function PGraficaCampos({ anioCierre }) {
                                         styles.cuadroLeyenda,
                                         {
                                             backgroundColor:
-                                                COLOR_GASTOS,
+                                                coloresGrafica.gastos,
                                         },
                                     ]}/>
                                 <Text style={styles.textoLeyenda}>Gastos</Text>

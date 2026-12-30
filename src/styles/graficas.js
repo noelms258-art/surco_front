@@ -14,7 +14,7 @@ export const graficas = StyleSheet.create({
 
     cardGrafica: {
         width: '100%',
-        backgroundColor: 'white',
+        backgroundColor: paleta.superficie,
         borderRadius: 18,
         padding: 16,
         borderColor: paleta.linea

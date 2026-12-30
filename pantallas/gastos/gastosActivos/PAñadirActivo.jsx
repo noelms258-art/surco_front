@@ -1,3 +1,4 @@
+import { Obligatorio, LeyendaObligatorios } from '../../../src/components/Obligatorio';
 import { esPositivo, fechaMovimiento } from '../../../src/utils/movimientos';
 import { base } from '../../../src/styles/base';
 import { formularios } from '../../../src/styles/formularios';
@@ -18,6 +19,7 @@ export default function PAñadirActivo({ navigation, route }) {
     const [selTipActivo, setSelActivo] = useState('');
 
     const [txtNomActivo, setTxtNomActivo] = useState(activoEditar?.nomActivo ?? '');
+    const [codRoma, setCodRoma] = useState(activoEditar?.codRoma ?? '');
     const [txtImporte, setTxtImporte] = useState(activoEditar?.txtImp ?? '');
     const [txtVidaUtil, setTxtVidaUtil] = useState(activoEditar?.txtVidaUtil ?? '');
 
@@ -49,6 +51,7 @@ export default function PAñadirActivo({ navigation, route }) {
         const activo = {
             codTipActivo: selTipActivo?.codTipActivo,
             nomActivo: txtNomActivo,
+            codRoma: codRoma.trim() || null,
             txtImp: txtImporte,
             txtVidaUtil: txtVidaUtil,
             fechaActivo: fechaMovimiento(date),
@@ -66,6 +69,7 @@ export default function PAñadirActivo({ navigation, route }) {
 
         setSelActivo('');
         setTxtNomActivo('');
+        setCodRoma('');
         setTxtImporte('');
         setTxtVidaUtil('');
         setDate(null);
@@ -119,10 +123,11 @@ export default function PAñadirActivo({ navigation, route }) {
             showsVerticalScrollIndicator={false}
             nestedScrollEnabled={true}
             keyboardShouldPersistTaps="handled">
+            <LeyendaObligatorios />
             <View style={styles.card}>
                 <View style={[styles.objeto, { zIndex: 3000 }]}>
                     <View style={styles.fila}>
-                        <Text style={styles.texto}>Tipo activo</Text>
+                        <Text style={styles.texto}>Tipo activo<Obligatorio /></Text>
                     </View>
 
                     <View style={styles.pickerContainer}>
@@ -169,7 +174,7 @@ export default function PAñadirActivo({ navigation, route }) {
 
                 <View style={styles.objeto}>
                     <View style={styles.fila}>
-                        <Text style={styles.texto}>Nombre activo</Text>
+                        <Text style={styles.texto}>Nombre activo<Obligatorio /></Text>
                     </View>
                     <TextInput
                         placeholder='Indroduce el nombre del activo'
@@ -178,10 +183,22 @@ export default function PAñadirActivo({ navigation, route }) {
                         onChangeText={setTxtNomActivo} />
                 </View>
 
+                <View style={styles.objeto}>
+                    <Text style={styles.texto}>Código ROMA</Text>
+                    <TextInput
+                        accessibilityLabel="Código ROMA"
+                        placeholder="Introduce el código ROMA"
+                        style={styles.textInput}
+                        autoCorrect={false}
+                        autoCapitalize="none"
+                        value={codRoma}
+                        onChangeText={setCodRoma} />
+                </View>
+
                 <View style={styles.dobleFila}>
                     <View style={styles.objeto}>
                         <View style={styles.fila}>
-                            <Text style={styles.texto}>Precio compra activo</Text>
+                            <Text style={styles.texto}>Precio compra activo<Obligatorio /></Text>
                         </View>
                         <TextInput
                             placeholder='0,00€'
@@ -193,7 +210,7 @@ export default function PAñadirActivo({ navigation, route }) {
 
                     <View style={styles.objeto}>
                         <View style={styles.fila}>
-                            <Text style={styles.texto}>Años vida útil</Text>
+                            <Text style={styles.texto}>Años vida útil<Obligatorio /></Text>
                         </View>
                         <TextInput
                             placeholder='0'
@@ -206,7 +223,7 @@ export default function PAñadirActivo({ navigation, route }) {
 
                 <View style={styles.objeto}>
                     <View style={styles.fila}>
-                        <Text style={styles.texto}>Fecha</Text>
+                        <Text style={styles.texto}>Fecha<Obligatorio /></Text>
                     </View>
                     <TouchableOpacity
                         style={styles.textInput}
@@ -232,7 +249,7 @@ export default function PAñadirActivo({ navigation, route }) {
             <TouchableOpacity
                 onPress={guardarActivo}
                 style={styles.buttonGuardar}>
-                <Text style={styles.textGuardar}>Guardar producto</Text>
+                <Text style={styles.textGuardar}>Guardar activo</Text>
             </TouchableOpacity>
 
             <TouchableOpacity

@@ -16,9 +16,10 @@ import { useRegistro } from '../../../src/utils/RegistroContext';
 
 
 
-export default function PRegistroExplotaciones({ navigation, route }) {
+export default function PRegistroExplotaciones({ navigation, route, datos }) {
 
-    const { datosRegistro, actualizarRegistro } = useRegistro();
+    const consulta = datos !== undefined;
+    const { actualizarRegistro } = useRegistro();
 
     const [explotaciones, setExplotaciones] = useState([]);
 
@@ -71,6 +72,7 @@ export default function PRegistroExplotaciones({ navigation, route }) {
     }
 
     useEffect(() => {
+        if (consulta) return;
 
         if (
             explotaciones.length === 0 &&
@@ -83,6 +85,7 @@ export default function PRegistroExplotaciones({ navigation, route }) {
         }
 
     }, [
+        consulta,
         explotaciones.length,
         route.params?.explotacion,
         navigation
@@ -90,15 +93,17 @@ export default function PRegistroExplotaciones({ navigation, route }) {
 
     return (
         <ScrollView
-            style={styles.container}
+            style={consulta && datos.length ? base.pantalla : styles.container}
             contentContainerStyle={styles.content}
             showsVerticalScrollIndicator={false}>
-            {explotaciones.map((explotacion, index) => (
+            {consulta && datos.length === 0 && <Text>No hay explotaciones registradas.</Text>}
+            {(consulta ? datos : explotaciones).map((explotacion, index) => (
                 <TouchableOpacity
-                    key={`${explotacion.nomCampo}-${index}`}
-                    style={styles.card}
-                    onPress={() =>
-                        navigation.navigate(
+                    key={explotacion.codCampo ?? index}
+                    style={consulta ? [listas.botonMenu, listas.contenidoDatos] : styles.card}
+                    onPress={() => consulta
+                        ? navigation.navigate('Datos explotacion', { codCampo: explotacion.codCampo })
+                        : navigation.navigate(
                             'Añadir explotacion',
                             {
                                 explotacion: explotacion,
@@ -106,38 +111,44 @@ export default function PRegistroExplotaciones({ navigation, route }) {
                                 onUpdate: updateExplotacion,
                                 primeraEntrada: false
                             })}>
-                    <Text style={styles.textCard}>{explotacion.nomCampo}</Text>
+                    <Text style={consulta ? listas.textoMenu : styles.textCard}>{explotacion.nomCampo}</Text>
+                    {!!explotacion.nomSistemaRiego && <Text style={consulta ? listas.detalleDatos : undefined}>Riego · {explotacion.nomSistemaRiego}</Text>}
+                    <Text style={consulta ? listas.detalleDatos : undefined}>{explotacion.superficie} ha · {explotacion.cultivos?.map(c => c.nomVar).join(', ')}</Text>
                 </TouchableOpacity>
             ))}
 
-            <View style={styles.addIcono}>
-                <TouchableOpacity
-                    style={styles.icon}
-                    activeOpacity={0.7}
-                    onPress={() =>
-                        navigation.navigate(
-                            'Añadir explotacion',
-                            {
-                                onAdd: addExplotacion,
-                                primeraEntrada: false
-                            })}>
-                    <Ionicons
-                        name="add"
-                        size={25}
-                        color={paleta.iconoNuevo} />
-                </TouchableOpacity>
+            {!consulta && (
+                <>
+                    <View style={styles.addIcono}>
+                        <TouchableOpacity
+                            style={styles.icon}
+                            activeOpacity={0.7}
+                            onPress={() =>
+                                navigation.navigate(
+                                    'Añadir explotacion',
+                                    {
+                                        onAdd: addExplotacion,
+                                        primeraEntrada: false
+                                    })}>
+                            <Ionicons
+                                name="add"
+                                size={25}
+                                color={paleta.iconoNuevo} />
+                        </TouchableOpacity>
 
 
-                <Text style={styles.textNvProd}>Introducir nueva explotacion</Text>
+                        <Text style={styles.textNvProd}>Introducir nueva explotacion</Text>
 
-            </View>
+                    </View>
 
-            <TouchableOpacity
-                onPress={guardar}
-                style={styles.buttonGuardar}
-                activeOpacity={0.8}>
-                <Text style={styles.textGuardar}> Siguiente </Text>
-            </TouchableOpacity>
+                    <TouchableOpacity
+                        onPress={guardar}
+                        style={styles.buttonGuardar}
+                        activeOpacity={0.8}>
+                        <Text style={styles.textGuardar}> Siguiente </Text>
+                    </TouchableOpacity>
+                </>
+            )}
 
             <Toast />
 
